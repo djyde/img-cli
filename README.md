@@ -27,14 +27,10 @@ This installs `vibetoken` into `~/.local/bin`. Run it again to upgrade. Optional
 In PowerShell:
 
 ```powershell
-$dir = "$env:LOCALAPPDATA\Programs\vibetoken"
-New-Item -ItemType Directory -Force $dir | Out-Null
-Invoke-WebRequest https://github.com/djyde/vibetoken-cli/releases/latest/download/vibetoken_windows_amd64.zip -OutFile "$env:TEMP\vibetoken.zip"
-Expand-Archive "$env:TEMP\vibetoken.zip" $dir -Force
-[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$dir", "User")
+irm https://vt-cli.lutaonan.com/install.ps1 | iex
 ```
 
-Open a new terminal afterwards. On ARM devices, use `vibetoken_windows_arm64.zip`. You can also download the zip from [Releases](https://github.com/djyde/vibetoken-cli/releases) and put `vibetoken.exe` anywhere on your `PATH`.
+It picks the build for your CPU (x64 or ARM), checks its SHA-256, installs it to `%LOCALAPPDATA%\Programs\vibetoken`, and adds that folder to your `PATH`. The same `VIBETOKEN_*` variables as above choose the version, folder, or mirror. You can also download the zip from [Releases](https://github.com/djyde/vibetoken-cli/releases) and put `vibetoken.exe` anywhere on your `PATH`.
 
 ### From source
 

@@ -27,14 +27,10 @@ curl -fsSL https://vt-cli.lutaonan.com/install.sh | bash
 在 PowerShell 中运行：
 
 ```powershell
-$dir = "$env:LOCALAPPDATA\Programs\vibetoken"
-New-Item -ItemType Directory -Force $dir | Out-Null
-Invoke-WebRequest https://github.com/djyde/vibetoken-cli/releases/latest/download/vibetoken_windows_amd64.zip -OutFile "$env:TEMP\vibetoken.zip"
-Expand-Archive "$env:TEMP\vibetoken.zip" $dir -Force
-[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$dir", "User")
+irm https://vt-cli.lutaonan.com/install.ps1 | iex
 ```
 
-完成后打开一个新的终端。ARM 设备请改用 `vibetoken_windows_arm64.zip`。也可以从 [Releases](https://github.com/djyde/vibetoken-cli/releases) 手动下载 zip，把 `vibetoken.exe` 放到 `PATH` 中的任意目录。
+脚本会按 CPU（x64 或 ARM）选择对应的构建，校验 SHA-256，安装到 `%LOCALAPPDATA%\Programs\vibetoken`，并把这个目录加入 `PATH`。上面的 `VIBETOKEN_*` 变量同样可以指定版本、目录或镜像。也可以从 [Releases](https://github.com/djyde/vibetoken-cli/releases) 手动下载 zip，把 `vibetoken.exe` 放到 `PATH` 中的任意目录。
 
 ### 从源码安装
 

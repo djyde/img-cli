@@ -5,15 +5,10 @@ const ref = "https://vibetoken.cn/ref/1a64d03b-c1cd-40e4-ac6d-267f48426b76";
 export const github = "https://github.com/djyde/vibetoken-cli";
 export const site = "https://vt-cli.lutaonan.com";
 
-const windowsInstall = `$dir = "$env:LOCALAPPDATA\\Programs\\vibetoken"
-New-Item -ItemType Directory -Force $dir | Out-Null
-Invoke-WebRequest https://github.com/djyde/vibetoken-cli/releases/latest/download/vibetoken_windows_amd64.zip -OutFile "$env:TEMP\\vibetoken.zip"
-Expand-Archive "$env:TEMP\\vibetoken.zip" $dir -Force
-[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$dir", "User")`;
 
 export const installCommands = {
   unix: "curl -fsSL https://vt-cli.lutaonan.com/install.sh | bash",
-  windows: windowsInstall,
+  windows: "irm https://vt-cli.lutaonan.com/install.ps1 | iex",
   go: "go install github.com/djyde/vibetoken-cli/cmd/vibetoken@latest",
 };
 
@@ -85,7 +80,7 @@ export const langs = {
       description: "A single binary for macOS, Linux, and Windows. No runtime to set up.",
       tabsLabel: "Platform",
       tabs: { unix: "macOS and Linux", windows: "Windows", go: "Go" },
-      windowsNote: "Run it in PowerShell, then open a new terminal.",
+      windowsNote: "Run it in PowerShell.",
     },
     features: {
       title: "Built for scripts and agents",
@@ -164,7 +159,7 @@ vibetoken image create -m bytedance/seedream-5.0-flash \\
       description: "macOS、Linux 和 Windows 上都是一个独立的可执行文件，不需要安装运行时。",
       tabsLabel: "平台",
       tabs: { unix: "macOS 和 Linux", windows: "Windows", go: "Go" },
-      windowsNote: "在 PowerShell 中运行，完成后打开一个新的终端。",
+      windowsNote: "在 PowerShell 中运行。",
     },
     features: {
       title: "为脚本和 agent 设计",

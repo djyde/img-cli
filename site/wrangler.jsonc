@@ -6,7 +6,7 @@
   // The Next.js static export. Static files are served first; the script only runs for
   // paths without a file.
   "assets": { "directory": "./out", "binding": "ASSETS" },
-  // Bundle install.sh from the repository root as a string.
-  "rules": [{ "type": "Text", "globs": ["**/*.sh"], "fallthrough": true }],
+  // Bundle install.sh and install.ps1 from the repository root as strings.
+  "rules": [{ "type": "Text", "globs": ["**/*.sh", "**/*.ps1"], "fallthrough": true }],
   "routes": [{ "pattern": "vt-cli.lutaonan.com", "custom_domain": true }]
 }

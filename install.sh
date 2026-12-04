@@ -54,7 +54,7 @@ main() {
 	case "$(uname -s)" in
 	Linux) os=linux ;;
 	Darwin) os=darwin ;;
-	MINGW* | MSYS* | CYGWIN*) err "on Windows, download vibetoken_windows_amd64.zip from https://github.com/$REPO/releases" ;;
+	MINGW* | MSYS* | CYGWIN*) err "on Windows, run in PowerShell: irm https://vt-cli.lutaonan.com/install.ps1 | iex" ;;
 	*) err "unsupported OS: $(uname -s)" ;;
 	esac
 
