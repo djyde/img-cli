@@ -1,0 +1,48 @@
+# GoReleaser config: https://goreleaser.com/customization/
+version: 2
+
+project_name: vibetoken
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: vibetoken
+    main: ./cmd/vibetoken
+    binary: vibetoken
+    env:
+      - CGO_ENABLED=0
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+
+archives:
+  - id: vibetoken
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    # No version in the name, so .../releases/latest/download/<name> always
+    # points at the newest build. install.sh depends on this pattern.
+    name_template: "{{ .ProjectName }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - README.md
+
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+
+release:
+  extra_files:
+    - glob: ./install.sh

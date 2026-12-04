@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "vibetoken-cli-site",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-01",
+  // The Next.js static export. Static files are served first; the script only runs for
+  // paths without a file.
+  "assets": { "directory": "./out", "binding": "ASSETS" },
+  // Bundle install.sh from the repository root as a string.
+  "rules": [{ "type": "Text", "globs": ["**/*.sh"], "fallthrough": true }],
+  "routes": [{ "pattern": "vt-cli.lutaonan.com", "custom_domain": true }]
+}
