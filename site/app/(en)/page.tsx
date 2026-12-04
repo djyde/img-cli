@@ -1,5 +1,29 @@
 import { Home } from "@/components/site/home";
+import { langs, github, site } from "@/lib/i18n";
+import { localePath, pageMetadata } from "@/lib/seo";
+
+const l = langs.en;
+export const metadata = pageMetadata("en", "/", l.meta.title, l.meta.description);
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "vibetoken-cli",
+  description: l.meta.description,
+  url: site + localePath("en", "/"),
+  image: site + "/og.jpg",
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "macOS, Linux, Windows",
+  inLanguage: l.html,
+  codeRepository: github,
+  offers: { "@type": "Offer", price: "0" },
+};
 
 export default function Page() {
-  return <Home lang="en" />;
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <Home lang="en" />
+    </>
+  );
 }
