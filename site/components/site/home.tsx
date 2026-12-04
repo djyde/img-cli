@@ -1,7 +1,9 @@
 import { CtaSection } from "@/components/arc/blocks/cta-section/cta-section";
 import { HeroContent } from "@/components/arc/blocks/hero-section/hero-section";
 import { CodeBlock } from "@/components/arc/code-block/code-block";
+import { ArrowUpRight } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/arc/tabs/tabs";
+import { highlightLines } from "@/lib/highlight";
 import { type Lang, github, installCommands, langs } from "@/lib/i18n";
 import { Footer, Header } from "./chrome";
 import { Showcase } from "./demo";
@@ -17,7 +19,15 @@ export function Home({ lang }: { lang: Lang }) {
         <HeroContent
             layout="centered"
             className={styles.hero}
-            announcement={{ label: l.hero.announcement, href: l.ref }}
+            announcement={
+              <a className={styles.sponsor} href="https://nowdex.app/?utm_source=vibetoken&utm_medium=sponsorship&utm_campaign=vibetoken-cli&utm_content=hero" target="_blank" rel="sponsored noopener">
+                <img className={styles.sponsorIcon} src="/sponsors/nowdex.png" width={20} height={20} alt="" />
+                <span className={styles.sponsorLabel}>{l.sponsor.label}</span>
+                <span className={styles.sponsorName}>Nowdex</span>
+                <span className={styles.sponsorDesc}>{l.sponsor.description}</span>
+                <ArrowUpRight className={styles.sponsorArrow} size={14} strokeWidth={1.75} aria-hidden="true" />
+              </a>
+            }
             title={
               <>
                 {l.hero.title.before}
@@ -57,14 +67,14 @@ export function Home({ lang }: { lang: Lang }) {
               <TabsTrigger value="go">{l.install.tabs.go}</TabsTrigger>
             </TabsList>
             <TabsContent value="unix">
-              <CodeBlock code={installCommands.unix} filename="Terminal" language="sh" />
+              <CodeBlock code={installCommands.unix} html={highlightLines(installCommands.unix, "sh")} filename="Terminal" language="sh" />
             </TabsContent>
             <TabsContent value="windows">
-              <CodeBlock code={installCommands.windows} filename="PowerShell" language="powershell" />
+              <CodeBlock code={installCommands.windows} html={highlightLines(installCommands.windows, "powershell")} filename="PowerShell" language="powershell" />
               <p className={styles.note}>{l.install.windowsNote}</p>
             </TabsContent>
             <TabsContent value="go">
-              <CodeBlock code={installCommands.go} filename="Terminal" language="sh" />
+              <CodeBlock code={installCommands.go} html={highlightLines(installCommands.go, "sh")} filename="Terminal" language="sh" />
             </TabsContent>
           </Tabs>
         </section>
@@ -105,7 +115,7 @@ export function Home({ lang }: { lang: Lang }) {
               {l.start.link} <span aria-hidden="true">→</span>
             </a>
           </div>
-          <CodeBlock code={l.start.code} filename={l.start.file} language="sh" />
+          <CodeBlock code={l.start.code} html={highlightLines(l.start.code, "sh")} filename={l.start.file} language="sh" />
         </section>
 
         <div className={styles.ctaFrame}>

@@ -36,7 +36,7 @@ export function Footer({ lang }: { lang: Lang }) {
     <SiteFooter
       variant="minimal"
       brand={{ name: "vibetoken-cli", href: l.home, mark: <Mark /> }}
-      tagline={l.footer.tagline}
+      copyright={false}
       links={[
         { label: l.nav.docs, href: `${l.docsBase}installation/` },
         { label: l.footer.vibetoken, href: l.ref, external: true },

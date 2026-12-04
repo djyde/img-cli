@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import SegmentedControl from "../../segmented-control/segmented-control";
 import { HeroLumen } from "./hero-lumen";
 import { HeroRelay } from "./hero-relay";
@@ -36,7 +36,7 @@ export interface HeroSectionProps {
    */
   title?: ReactNode;
   description?: string;
-  announcement?: HeroAction | null;
+  announcement?: HeroAction | ReactElement | null;
   /** Install commands for your own content; the first one is shown with a copy button. */
   install?: HeroInstallCommand[] | null;
   /** A visual beside your own content in the split layout. */

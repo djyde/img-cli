@@ -50,7 +50,6 @@ export const langs = {
     },
     nav: { docs: "Docs", github: "GitHub", install: "Install" },
     hero: {
-      announcement: "An unofficial client for VibeToken",
       title: { before: "The CLI for ", after: "" },
       description: "Generate images, video, 3D models, and speech from your terminal. Built for scripts and AI agents.",
       primary: "Install the CLI",
@@ -113,7 +112,8 @@ vibetoken image create -m bytedance/seedream-5.0-flash \\
       primary: "Read the docs",
       secondary: "View on GitHub",
     },
-    footer: { tagline: "An unofficial client for VibeToken.", vibetoken: "VibeToken" },
+    sponsor: { label: "Sponsored by", description: "Your AI quotas on iPhone and Android" },
+    footer: { vibetoken: "VibeToken" },
     docs: { title: "Docs", onThisPage: "On this page", backToTop: "Back to top", previous: "Previous", next: "Next", edit: "Edit this page on GitHub" },
   },
   zh: {
@@ -129,7 +129,6 @@ vibetoken image create -m bytedance/seedream-5.0-flash \\
     },
     nav: { docs: "文档", github: "GitHub", install: "安装" },
     hero: {
-      announcement: "非官方的 VibeToken 客户端",
       title: { before: "", after: " 的 CLI" },
       description: "在终端里生成图像、视频、3D 模型和语音。为脚本和 AI agent 设计。",
       primary: "安装 CLI",
@@ -192,7 +191,8 @@ vibetoken image create -m bytedance/seedream-5.0-flash \\
       primary: "阅读文档",
       secondary: "在 GitHub 上查看",
     },
-    footer: { tagline: "非官方的 VibeToken 客户端。", vibetoken: "VibeToken" },
+    sponsor: { label: "赞助商", description: "在 iPhone 和 Android 上显示你的 AI 额度" },
+    footer: { vibetoken: "VibeToken" },
     docs: { title: "文档", onThisPage: "本页内容", backToTop: "回到顶部", previous: "上一页", next: "下一页", edit: "在 GitHub 上编辑此页" },
   },
 };

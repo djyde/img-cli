@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import type { ReactNode } from "react";
+import { isValidElement, useEffect, useState } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { MotionConfig, motion } from "motion/react";
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { Button } from "../../button/button";
@@ -28,7 +28,8 @@ export interface HeroInstallCommand {
 
 export interface HeroContentProps {
   layout: "centered" | "split" | "minimal";
-  announcement?: HeroAction | null;
+  /** A short link above the title, or your own element in its place, such as a sponsor. */
+  announcement?: HeroAction | ReactElement | null;
   /** Text, or a node when part of the headline is a link. */
   title: ReactNode;
   description?: string;
@@ -69,7 +70,7 @@ export function HeroContent({ layout, announcement, title, description, primaryA
     <div className={styles.inner}>
       <motion.div className={styles.copy} variants={heroGroup} initial={animateIn ? "hidden" : false} animate="shown">
         {announcement && <motion.div variants={item}>
-          {announcement.href
+          {isValidElement(announcement) ? announcement : announcement.href
             ? <a className={styles.announcement} href={announcement.href} onClick={announcement.onClick}>{announcement.label}<ArrowRight className={styles.arrow} size={14} strokeWidth={1.75} aria-hidden="true" /></a>
             : <button type="button" className={styles.announcement} onClick={announcement.onClick}>{announcement.label}<ArrowRight className={styles.arrow} size={14} strokeWidth={1.75} aria-hidden="true" /></button>}
         </motion.div>}

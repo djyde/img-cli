@@ -34,3 +34,11 @@ body {
 :root[data-theme="dark"] {
   color-scheme: dark;
 }
+
+/* Shiki emits both themes' colors as variables; pick one by theme. */
+.shiki span[style], code .line span[style] {
+  color: var(--shiki-light);
+}
+:root[data-theme="dark"] :is(.shiki, code) span[style] {
+  color: var(--shiki-dark);
+}

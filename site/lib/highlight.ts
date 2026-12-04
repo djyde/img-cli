@@ -9,7 +9,7 @@ const highlighter = await createHighlighter({ themes: Object.values(themes), lan
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 // Returns only the highlighted lines, for a <pre> the page already has.
-function highlightLines(code: string, lang: string): string {
+export function highlightLines(code: string, lang: string): string {
   if (lang === "console") return consoleLines(code);
   if (lang === "sh" || lang === "bash") lang = "shellscript";
   if (!langs.includes(lang)) return code.split("\n").map((l) => `<span class="line">${esc(l)}</span>`).join("\n");

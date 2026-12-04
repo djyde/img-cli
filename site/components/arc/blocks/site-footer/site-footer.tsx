@@ -47,6 +47,8 @@ export interface SiteFooterProps {
   newsletter?: SiteFooterNewsletter | null;
   /** A system status link. Pass null to hide it. */
   status?: { label: string; tone?: "success" | "warning" | "danger"; href?: string } | null;
+  /** Shows the "© year brand" line. Defaults to true. */
+  copyright?: boolean;
   /** Year in the copyright line. */
   year?: number;
   /** Called for every link that is pressed. Links without an href render as buttons and only call this. */
@@ -161,6 +163,7 @@ export const SiteFooter = forwardRef<HTMLElement, SiteFooterProps>(function Site
   newsletter = { title: "Get the monthly release notes", description: "One email a month. Unsubscribe anytime." },
   status = { label: "All systems normal", tone: "success" },
   year = new Date().getFullYear(),
+  copyright = true,
   onNavigate,
   className,
 }, ref) {
@@ -174,7 +177,7 @@ export const SiteFooter = forwardRef<HTMLElement, SiteFooterProps>(function Site
   const socialNode = socials.length > 0 && <ul className={styles.inline} aria-label="Social">{socials.map(link => <li key={link.label}><FooterLink link={link} onNavigate={onNavigate} /></li>)}</ul>;
   const legalRow = <div className={styles.bottom}>
     <div className={styles.bottomStart}>
-      <span className={styles.copyright}>© {year} {brand.name}</span>
+      {copyright && <span className={styles.copyright}>© {year} {brand.name}</span>}
       {legal.length > 0 && <ul className={styles.inline} aria-label="Legal">{legal.map(link => <li key={link.label}><FooterLink link={link} onNavigate={onNavigate} /></li>)}</ul>}
     </div>
     <div className={styles.bottomEnd}>{statusNode}{socialNode}</div>
@@ -193,10 +196,10 @@ export const SiteFooter = forwardRef<HTMLElement, SiteFooterProps>(function Site
         {brandWithMark}
         <nav aria-label="Footer"><ul className={styles.inline}>{rowLinks.map(link => <li key={link.label}><FooterLink link={link} onNavigate={onNavigate} /></li>)}</ul></nav>
       </div>
-      <div className={styles.minimalRow}>
-        <span className={styles.copyright}>© {year} {brand.name}. {tagline}</span>
+      {(copyright || statusNode || socialNode) && <div className={styles.minimalRow}>
+        {copyright && <span className={styles.copyright}>© {year} {brand.name}. {tagline}</span>}
         <div className={styles.bottomEnd}>{statusNode}{socialNode}</div>
-      </div>
+      </div>}
     </footer>;
   }
 

@@ -54,8 +54,6 @@
 .prose :global(pre) { margin: var(--space-5) 0; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--surface-muted); padding: var(--space-4) var(--space-5); color: var(--foreground); font-family: var(--font-mono); font-size: var(--text-sm); line-height: 1.7; }
 .prose :global(pre code) { font: inherit; }
 .prose :global(pre [data-prompt]), .prose :global(pre [data-output]) { color: var(--text-muted); }
-.prose :global(.shiki span[style]) { color: var(--shiki-light); }
-:global(:root[data-theme="dark"]) .prose :global(.shiki span[style]) { color: var(--shiki-dark); }
 .prose :global(blockquote) { margin: var(--space-5) 0; border-radius: var(--radius-control); background: var(--surface-muted); padding: var(--space-1) var(--space-5); }
 .prose :global(table) { display: block; width: 100%; margin: var(--space-5) 0; overflow-x: auto; border-collapse: collapse; font-size: var(--text-sm); }
 .prose :global(th) { border-bottom: 1px solid var(--border); padding: var(--space-2) var(--space-4) var(--space-2) 0; color: var(--foreground); font-weight: 500; text-align: left; }
