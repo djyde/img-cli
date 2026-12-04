@@ -34,12 +34,6 @@ const pages: { slug: string; en: Source; zh: Source }[] = [
 
 export const docSlugs = pages.map((p) => p.slug);
 
-// Every source file a page comes from, mapped to its URL, for link rewriting.
-const urls = new Map<string, string>();
-for (const p of pages) {
-  for (const lang of ["en", "zh"] as const) urls.set(path.join(repo, p[lang].file), langs[lang].docsBase + p.slug + "/");
-}
-
 const slugify = (s: string) =>
   s
     .trim()
@@ -47,24 +41,41 @@ const slugify = (s: string) =>
     .replace(/[^\p{L}\p{N}]+/gu, "-")
     .replace(/^-|-$/g, "");
 
+// Every source file a page comes from, mapped to its URL, for link rewriting.
+// A page made from one section is also keyed by "file#section", since a link
+// to that section lands on the page itself.
+const urls = new Map<string, string>();
+for (const p of pages) {
+  for (const lang of ["en", "zh"] as const) {
+    const { file, section } = p[lang];
+    const url = langs[lang].docsBase + p.slug + "/";
+    urls.set(path.join(repo, file) + (section ? "#" + slugify(section) : ""), url);
+  }
+}
+
 const md = new MarkdownIt({
   html: false,
   linkify: true,
   highlight: (code, lang) => (lang ? highlight(code.replace(/\n$/, ""), lang) : ""),
 }).use(anchor, { level: [2, 3], slugify });
 
-// Rewrite relative .md links to site URLs, or to GitHub for files the site
-// does not render.
+// Resolve a relative .md link to its site URL, or to GitHub for files the site
+// does not render. Absolute URLs, anchors, and root paths stay as they are.
+function resolveLink(href: string, fromFile: string): string {
+  if (/^[a-z]+:|^#|^\//i.test(href)) return href;
+  const [file, hash] = href.split("#");
+  const abs = path.resolve(path.dirname(fromFile), file);
+  const section = hash && urls.get(abs + "#" + slugify(decodeURIComponent(hash)));
+  if (section) return section;
+  const url = urls.get(abs) ?? github + path.relative(repo, abs);
+  return url + (hash ? "#" + hash : "");
+}
+
 type Rule = NonNullable<typeof md.renderer.rules.link_open>;
 const renderLink: Rule = md.renderer.rules.link_open ?? ((t, i, o, _e, self) => self.renderToken(t, i, o));
 const linkOpen: Rule = (tokens, i, opts, env, self) => {
   const href = tokens[i].attrGet("href") as string | null;
-  if (href && !/^[a-z]+:|^#|^\//i.test(href)) {
-    const [file, hash] = href.split("#");
-    const abs = path.resolve(path.dirname((env as { file: string }).file), file);
-    const url = urls.get(abs) ?? github + path.relative(repo, abs);
-    tokens[i].attrSet("href", url + (hash ? "#" + hash : ""));
-  }
+  if (href) tokens[i].attrSet("href", resolveLink(href, (env as { file: string }).file));
   return renderLink(tokens, i, opts, env, self);
 };
 md.renderer.rules.link_open = linkOpen;
@@ -87,6 +98,21 @@ export type Doc = DocLink & { lead?: string; html: string; toc: { id: string; ti
 
 export function docNav(lang: Lang): DocLink[] {
   return pages.map((p) => ({ slug: p.slug, title: p[lang].title ?? source(p[lang]).match(/^# (.+)$/m)![1] }));
+}
+
+// Every doc page in one language as a single Markdown file, in sidebar order,
+// with relative links made absolute so it reads on its own (served as /llms.txt).
+export function allDocsMarkdown(lang: Lang, site: string): string {
+  return pages
+    .map((p) => {
+      const file = path.join(repo, p[lang].file);
+      const text = source(p[lang]).replace(/\]\(([^)\s]+)\)/g, (_, href: string) => {
+        const url = resolveLink(href, file);
+        return `](${url.startsWith("/") ? site + url : url})`;
+      });
+      return `<!-- ${site}${langs[lang].docsBase}${p.slug}/ -->\n${text.trim()}\n`;
+    })
+    .join("\n");
 }
 
 export function getDoc(lang: Lang, slug: string): Doc {
