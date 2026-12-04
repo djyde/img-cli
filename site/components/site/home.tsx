@@ -5,6 +5,8 @@ import { ArrowUpRight } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/arc/tabs/tabs";
 import { highlightLines } from "@/lib/highlight";
 import { type Lang, github, installCommands, langs } from "@/lib/i18n";
+import { agentPrompt } from "@/lib/agent-prompt";
+import { AgentInstall } from "./agent-install";
 import { Footer, Header } from "./chrome";
 import { Showcase } from "./demo";
 import styles from "./home.module.css";
@@ -39,7 +41,7 @@ export function Home({ lang }: { lang: Lang }) {
             }
             description={l.hero.description}
             primaryAction={{ label: l.hero.primary, href: "#install" }}
-            secondaryAction={{ label: l.hero.secondary, href: docs }}
+            secondaryAction={<AgentInstall copy={l.agentInstall} prompt={agentPrompt(lang)} />}
             install={[{ label: "sh", command: installCommands.unix }]}
           />
 

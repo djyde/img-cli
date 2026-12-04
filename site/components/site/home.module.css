@@ -54,3 +54,16 @@
 @media (prefers-reduced-motion: reduce) {
   .sponsor, .sponsorArrow { transition: none; }
 }
+
+/* Hero button that opens the agent prompt; matches the hero's secondary action. */
+.agentButton { display: inline-flex; height: var(--control-height-md); align-items: center; justify-content: center; gap: var(--space-2); border: 1px solid var(--border); border-radius: var(--radius-control); padding: 0 var(--space-5); background: var(--surface); color: var(--foreground); font: inherit; font-size: var(--text-sm); font-weight: 500; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
+.agentButton:active { transform: scale(.97); }
+@media (hover: hover) and (pointer: fine) { .agentButton:hover { background: var(--surface-muted); } }
+@media (max-width: 560px) { .agentButton { flex: 1 1 auto; } }
+
+/* The dialog is wider than Arc's default so the prompt reads comfortably. */
+.agentDialog[role="dialog"] { width: min(calc(100vw - var(--space-8)), 640px); }
+.agentPrompt { max-height: min(52vh, 420px); margin: 0; overflow: auto; border: 1px solid var(--border); border-radius: calc(var(--radius-surface) - var(--space-6) + 4px); background: var(--surface-muted); padding: var(--space-4); color: var(--foreground); font-family: var(--font-mono); font-size: 12px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.agentFooter { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-4); color: var(--text-muted); font-size: var(--text-xs); }
+.agentFooter > span { flex: 1 1 220px; }
+@media (prefers-reduced-motion: reduce) { .agentButton { transition: none; } .agentButton:active { transform: none; } }

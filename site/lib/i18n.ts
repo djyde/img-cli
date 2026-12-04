@@ -53,7 +53,6 @@ export const langs = {
       title: { before: "The CLI for ", after: "" },
       description: "Generate images, video, 3D models, and speech from your terminal. Built for scripts and AI agents.",
       primary: "Install the CLI",
-      secondary: "Read the docs",
       alts: ["A paper boat on a still lake at dawn", "A ceramic teapot in a sunlit studio", "A neon-lit Tokyo alley in the rain"],
     },
     demo: {
@@ -112,6 +111,13 @@ vibetoken image create -m bytedance/seedream-5.0-flash \\
       primary: "Read the docs",
       secondary: "View on GitHub",
     },
+    agentInstall: {
+      button: "Install with your agent",
+      title: "Install with your agent",
+      description: "Paste this prompt into your AI agent. It installs the CLI, helps you sign in, and learns how to use it.",
+      works: "Works with Claude Code, Codex, Cursor, and other agents that can run commands.",
+      copy: "Copy prompt",
+    },
     sponsor: { label: "Sponsored by", description: "Your AI quotas on iPhone and Android" },
     footer: { vibetoken: "VibeToken" },
     docs: { title: "Docs", onThisPage: "On this page", backToTop: "Back to top", previous: "Previous", next: "Next", edit: "Edit this page on GitHub" },
@@ -132,7 +138,6 @@ vibetoken image create -m bytedance/seedream-5.0-flash \\
       title: { before: "", after: " 的 CLI" },
       description: "在终端里生成图像、视频、3D 模型和语音。为脚本和 AI agent 设计。",
       primary: "安装 CLI",
-      secondary: "阅读文档",
       alts: ["黎明时静谧湖面上的纸船", "阳光下工作室里的陶瓷茶壶", "雨中霓虹闪烁的东京小巷"],
     },
     demo: {
@@ -190,6 +195,13 @@ vibetoken image create -m bytedance/seedream-5.0-flash \\
       description: "安装 CLI，保存 VibeToken key，然后运行一条命令。",
       primary: "阅读文档",
       secondary: "在 GitHub 上查看",
+    },
+    agentInstall: {
+      button: "让 AI agent 安装",
+      title: "让 AI agent 安装",
+      description: "把这段 prompt 粘贴给你的 AI agent。它会安装 CLI、帮你登录，并学会怎么使用。",
+      works: "适用于 Claude Code、Codex、Cursor 等能运行命令的 agent。",
+      copy: "复制 prompt",
     },
     sponsor: { label: "赞助商", description: "在 iPhone 和 Android 上显示你的 AI 额度" },
     footer: { vibetoken: "VibeToken" },

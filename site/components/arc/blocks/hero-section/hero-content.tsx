@@ -34,7 +34,8 @@ export interface HeroContentProps {
   title: ReactNode;
   description?: string;
   primaryAction?: HeroAction | null;
-  secondaryAction?: HeroAction | null;
+  /** The second action, or your own element in its place, such as a button that opens a dialog. */
+  secondaryAction?: HeroAction | ReactElement | null;
   install?: HeroInstallCommand[] | null;
   media?: ReactNode;
   meta?: string[];
@@ -69,7 +70,7 @@ export function HeroContent({ layout, announcement, title, description, primaryA
   return <MotionConfig reducedMotion="user"><section className={[shell.hero, styles.hero, styles[layout], className].filter(Boolean).join(" ")}>
     <div className={styles.inner}>
       <motion.div className={styles.copy} variants={heroGroup} initial={animateIn ? "hidden" : false} animate="shown">
-        {announcement && <motion.div variants={item}>
+        {announcement && <motion.div variants={item} className={styles.announcementSlot}>
           {isValidElement(announcement) ? announcement : announcement.href
             ? <a className={styles.announcement} href={announcement.href} onClick={announcement.onClick}>{announcement.label}<ArrowRight className={styles.arrow} size={14} strokeWidth={1.75} aria-hidden="true" /></a>
             : <button type="button" className={styles.announcement} onClick={announcement.onClick}>{announcement.label}<ArrowRight className={styles.arrow} size={14} strokeWidth={1.75} aria-hidden="true" /></button>}
@@ -78,7 +79,7 @@ export function HeroContent({ layout, announcement, title, description, primaryA
         {description && <motion.p variants={item} className={[shell.description, styles.description].join(" ")}>{description}</motion.p>}
         {(primaryAction || secondaryAction) && <motion.div variants={item} className={styles.actions}>
           {primaryAction && <ActionLink action={primaryAction} kind="primary" />}
-          {secondaryAction && <ActionLink action={secondaryAction} kind="secondary" />}
+          {secondaryAction && (isValidElement(secondaryAction) ? secondaryAction : <ActionLink action={secondaryAction} kind="secondary" />)}
         </motion.div>}
         {command && <motion.div variants={item} className={styles.install}>
           <span className={styles.prompt} aria-hidden="true">$</span>
