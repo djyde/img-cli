@@ -1,4 +1,4 @@
-// The hero visual: provider plugins on the left flow into one imgplug CLI,
+// The hero visual: provider plugins on the left flow into one img-cli CLI,
 // which produces images, video, and audio on the right. Pure CSS and SVG.
 import { FileCode, Play } from "lucide-react";
 import type { Copy } from "@/lib/i18n";
@@ -54,7 +54,7 @@ export function HeroDiagram({ copy, alts }: { copy: Copy["hero"]["diagram"]; alt
 
       <div className={styles.cli}>
         <div className={styles.cliBar}>
-          <span className={styles.cliMark}>&gt;_</span> imgplug
+          <span className={styles.cliMark}>&gt;_</span> img-cli
         </div>
         <div className={styles.cliBody}>
           {commands.map(([cmd, args]) => (

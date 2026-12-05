@@ -2,7 +2,7 @@
 
 [中文](zh-CN/writing-providers.md)
 
-A provider is one TOML file, and writing one takes no Go and no build step. You copy the request example from the vendor's API docs, replace the values with imgplug's fields, and say where the answer is in the response. This page walks through a real one, Grsai, from an empty file to a working plugin. Every key is listed in the [Provider file reference](provider-reference.md).
+A provider is one TOML file, and writing one takes no Go and no build step. You copy the request example from the vendor's API docs, replace the values with img-cli's fields, and say where the answer is in the response. This page walks through a real one, Grsai, from an empty file to a working plugin. Every key is listed in the [Provider file reference](provider-reference.md).
 
 ## Before you start
 
@@ -42,7 +42,7 @@ type = "bearer"
 key_url = "https://grsai.ai/zh/dashboard/api-keys"
 ```
 
-`name` is what users type in `-m grsai:…` and in `provider login grsai`. `key_url` is shown when imgplug asks for the key.
+`name` is what users type in `-m grsai:…` and in `provider login grsai`. `key_url` is shown when img-cli asks for the key.
 
 ## 2. Write the request
 
@@ -66,7 +66,7 @@ body = '''
 Three rules make this work:
 
 - **Write every value with `json`.** `{{json .Prompt}}` quotes and escapes the prompt, so quotes and newlines in it cannot break the body. Numbers stay numbers.
-- **Unset flags disappear.** An empty value renders as `null`, and imgplug drops every `null` field before sending. If the user did not pass `--size`, there is no `imageSize` in the request.
+- **Unset flags disappear.** An empty value renders as `null`, and img-cli drops every `null` field before sending. If the user did not pass `--size`, there is no `imageSize` in the request.
 - **Trailing commas are fine.** The body is read as HuJSON, so a `range` loop can end every item with a comma, and you can add `//` comments.
 
 The templates are Go `text/template`. `{{with .Refs}}…{{end}}` writes the `images` field only when there are reference images; `{{range .}}` repeats for each one. `(or .URL .Base64)` sends a URL as is and a local file as base64, because Grsai accepts both.
@@ -83,7 +83,7 @@ api = "generate"
 ```
 
 ```sh
-imgplug --provider-file grsai.toml image -m grsai:nano-banana-2.1 'a "red" fox' --aspect 16:9 --ref https://example.com/a.png --dry-run
+img-cli --provider-file grsai.toml image -m grsai:nano-banana-2.1 'a "red" fox' --aspect 16:9 --ref https://example.com/a.png --dry-run
 ```
 
 ```json
@@ -105,7 +105,7 @@ Compare it with the vendor's example. If the template renders invalid JSON, the 
 
 ## 4. Read the result
 
-Tell imgplug how to poll and where things are in the responses:
+Tell img-cli how to poll and where things are in the responses:
 
 ```toml
 [apis.generate]
@@ -128,7 +128,7 @@ Status values listed in neither `done` nor `failed`, such as `running`, mean the
 
 ## 5. Declare the models
 
-Each model says which flags it accepts. imgplug rejects anything else before sending a request:
+Each model says which flags it accepts. img-cli rejects anything else before sending a request:
 
 ```toml
 [[models]]
@@ -150,9 +150,9 @@ Leave a flag out of `supports` and it is refused: `--n 2` now fails with `grsai:
 ## 6. Try it for real
 
 ```sh
-imgplug provider add ./grsai.toml
-imgplug provider login grsai
-imgplug image -m grsai:nano-banana-2.1 "a red fox in the snow" --aspect 16:9 -o out/ -v
+img-cli provider add ./grsai.toml
+img-cli provider login grsai
+img-cli image -m grsai:nano-banana-2.1 "a red fox in the snow" --aspect 16:9 -o out/ -v
 ```
 
 `-v` logs every HTTP request and response status. Check that the task finishes, the file is saved, and the cost is shown. Then try a failure, such as a prompt the vendor refuses, and check that the error message comes through.
@@ -193,7 +193,7 @@ body = '''
 media = "url"
 ```
 
-`upper` turns imgplug's `768p` into the `768P` this API wants. `media = "url"` tells imgplug the API only fetches public URLs, so a local file is refused with a clear message instead of a vendor error.
+`upper` turns img-cli's `768p` into the `768P` this API wants. `media = "url"` tells img-cli the API only fetches public URLs, so a local file is refused with a clear message instead of a vendor error.
 
 ### The models come from the vendor's API
 
@@ -219,7 +219,7 @@ fields = { aspect = "ratio" }
 cn = "https://grsai.dakka.com.cn"
 ```
 
-Users switch with `imgplug provider host grsai cn`.
+Users switch with `img-cli provider host grsai cn`.
 
 ### Two services on the same backend
 
@@ -235,34 +235,34 @@ currency = "USD"
 
 ### Retries and double charges
 
-If the API deduplicates submits with a header, declare it, and imgplug sends a fresh key with each submit and retries it safely after network and server errors:
+If the API deduplicates submits with a header, declare it, and img-cli sends a fresh key with each submit and retries it safely after network and server errors:
 
 ```toml
 idempotency = "Idempotency-Key"
 ```
 
-Without it, imgplug never retries a submit, because the vendor may already have started, and charged for, the first one.
+Without it, img-cli never retries a submit, because the vendor may already have started, and charged for, the first one.
 
 ## What a provider cannot do
 
-- Send flags that are not part of imgplug's command line. Vendor-only options are left out on purpose, so the CLI stays the same everywhere.
+- Send flags that are not part of img-cli's command line. Vendor-only options are left out on purpose, so the CLI stays the same everywhere.
 - Sign requests, as with AK/SK or JWT authentication. Only bearer tokens, a custom header, or a query parameter are supported.
 - Branch on complex logic. Templates have `if`, `with`, and `range`, but if a vendor needs much more, it is likely a candidate for a built-in protocol; open an issue.
 
 ## Share it
 
-The easiest way to share a provider is a GitHub repository with the file at its root, named `imgplug.toml`. Anyone can then install it by the repository's name:
+The easiest way to share a provider is a GitHub repository with the file at its root, named `img-cli.toml`. Anyone can then install it by the repository's name:
 
 ```sh
-imgplug provider add you/imgplug-acme
-imgplug provider add you/imgplug-acme@v1.0.0   # a tagged version
+img-cli provider add you/img-cli-acme
+img-cli provider add you/img-cli-acme@v1.0.0   # a tagged version
 ```
 
 A repository can hold several providers in other paths: `you/providers/acme.toml`. Tag releases so users can pin a version, and `provider update` brings them the newest one.
 
 Fill in `description`, `homepage`, and `author` at the top of the file. `add` shows them, with the hosts that will receive the user's key, before it installs.
 
-Add the GitHub topic `imgplug-provider` to the repository so others can find it. A file at any other URL works too: `imgplug provider add https://…/acme.toml`. To add it to the official list, open a pull request that adds it to [`providers/`](../providers).
+Add the GitHub topic `img-cli-provider` to the repository so others can find it. A file at any other URL works too: `img-cli provider add https://…/acme.toml`. To add it to the official list, open a pull request that adds it to [`providers/`](../providers).
 
 Before sharing, check:
 

@@ -1,4 +1,4 @@
-// Command imgplug generates images, video, and speech through provider files.
+// Command img-cli generates images, video, and speech through provider files.
 package main
 
 import (

@@ -9,7 +9,7 @@ Every key a provider file can have. For a walkthrough, see [Writing a provider](
 | Key | Required | Meaning |
 | - | - | - |
 | `schema` | yes | File format version. Always `1`. |
-| `name` | yes | Lowercase letters, digits, and dashes. Used in `-m name:model`, `provider login name`, and `$IMGPLUG_<NAME>_KEY`. |
+| `name` | yes | Lowercase letters, digits, and dashes. Used in `-m name:model`, `provider login name`, and `$IMG_CLI_<NAME>_KEY`. |
 | `title` | | Display name. |
 | `description` | | One sentence on what the provider offers. Shown when installing from GitHub or a URL. |
 | `homepage` | | The vendor's or the file's web page. |
@@ -25,12 +25,12 @@ Every key a provider file can have. For a walkthrough, see [Writing a provider](
 | `type` | `bearer` (default) sends `Authorization: Bearer <key>`; `header` sends the key in the header named by `header`; `query` adds it as the query parameter named by `query`. |
 | `header` | Header name, for `type = "header"`, such as `x-goog-api-key`. |
 | `query` | Parameter name, for `type = "query"`. |
-| `env` | An extra environment variable to read the key from, such as `LAOZHANG_API_KEY`. `$IMGPLUG_<NAME>_KEY` is always read first. |
+| `env` | An extra environment variable to read the key from, such as `LAOZHANG_API_KEY`. `$IMG_CLI_<NAME>_KEY` is always read first. |
 | `key_url` | Where users create a key; shown by `provider login`. |
 
 ## `[hosts]`
 
-Alternative origins by name, picked with `imgplug provider host <name> <host>`:
+Alternative origins by name, picked with `img-cli provider host <name> <host>`:
 
 ```toml
 [hosts]
@@ -48,7 +48,7 @@ One request shape. Models refer to it by name with `api = "<name>"`.
 | `poll` | `"METHOD /path"`, a template. Checks a task. Omit for a synchronous API. |
 | `poll_every` | Time between polls, such as `"10s"`. Default 3s for images and speech, 5s for video. |
 | `media` | `"url"` when the API accepts only public URLs for input files; local files are then refused. |
-| `idempotency` | Header name, when the API deduplicates submits by a key in it. imgplug then sends a new UUID with each submit and retries the submit after network and server errors. Without it, submits are never retried. |
+| `idempotency` | Header name, when the API deduplicates submits by a key in it. img-cli then sends a new UUID with each submit and retries the submit after network and server errors. Without it, submits are never retried. |
 
 ### `[apis.<name>.result]`
 
@@ -169,7 +169,7 @@ Authentication still comes from the provider's `[auth]`, so `gemini` works with 
 | `items` | Path to the array of models; empty when the response is the array. |
 | `id` | Path to the id within an item. Default `id`. |
 | `kind` | Path to the vendor's modality within an item. |
-| `kinds` | Map from the vendor's modality to imgplug's kind, such as `{ audio = "speech" }`. |
+| `kinds` | Map from the vendor's modality to img-cli's kind, such as `{ audio = "speech" }`. |
 | `apis` | Map from kind to the API to use. Models of kinds not in this map are skipped. |
 | `cache` | How long to keep the list, such as `"6h"`. Default 24h. |
 
@@ -200,7 +200,7 @@ template = '''
 '''
 ```
 
-If the detail request fails, imgplug warns and sends flags unchecked.
+If the detail request fails, img-cli warns and sends flags unchecked.
 
 ## `[balance]`
 

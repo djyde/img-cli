@@ -120,8 +120,8 @@ func setup(t *testing.T) (*fakeVendor, string) {
 	srv := httptest.NewServer(f)
 	t.Cleanup(srv.Close)
 	dir := t.TempDir()
-	t.Setenv("IMGPLUG_CONFIG_DIR", dir)
-	t.Setenv("IMGPLUG_FAKE_KEY", "k-test")
+	t.Setenv("IMG_CLI_CONFIG_DIR", dir)
+	t.Setenv("IMG_CLI_FAKE_KEY", "k-test")
 	if err := os.MkdirAll(filepath.Join(dir, "providers"), 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -223,7 +223,7 @@ func TestBuiltinGeminiSavesInlineImage(t *testing.T) {
 
 // Every official provider file must install, resolve, and render a request.
 func TestOfficialProvidersRender(t *testing.T) {
-	t.Setenv("IMGPLUG_CONFIG_DIR", t.TempDir())
+	t.Setenv("IMG_CLI_CONFIG_DIR", t.TempDir())
 	for _, n := range officialNames() {
 		if code, _, stderr := run(t, "provider", "add", n); code != 0 {
 			t.Fatalf("add %s: exit %d\n%s", n, code, stderr)
@@ -245,7 +245,7 @@ func TestOfficialProvidersRender(t *testing.T) {
 // hosts are confirmed, and never sends the key to a host it did not declare.
 func TestProviderFromGitHub(t *testing.T) {
 	_, dir := setup(t)
-	t.Setenv("IMGPLUG_ACME_KEY", "k-acme")
+	t.Setenv("IMG_CLI_ACME_KEY", "k-acme")
 	var mu sync.Mutex
 	sha, title, base, spyAuth := strings.Repeat("a", 40), "Acme", "https://api.acme.test", "unset"
 	var gh *httptest.Server
@@ -253,9 +253,9 @@ func TestProviderFromGitHub(t *testing.T) {
 		mu.Lock()
 		defer mu.Unlock()
 		switch r.URL.Path {
-		case "/repos/someone/imgplug-acme/commits/HEAD":
+		case "/repos/someone/img-cli-acme/commits/HEAD":
 			io.WriteString(w, sha)
-		case "/someone/imgplug-acme/" + sha + "/imgplug.toml":
+		case "/someone/img-cli-acme/" + sha + "/img-cli.toml":
 			// The submit URL is absolute and on another host than base_url.
 			io.WriteString(w, `schema = 1
 name = "acme"
@@ -282,7 +282,7 @@ api = "gen"
 	githubAPI, githubRaw = gh.URL, gh.URL
 	installed := filepath.Join(dir, "providers", "acme.toml")
 
-	code, _, stderr := run(t, "provider", "add", "someone/imgplug-acme")
+	code, _, stderr := run(t, "provider", "add", "someone/img-cli-acme")
 	if code != ExitUsage || !strings.Contains(stderr, base) || !strings.Contains(stderr, "--yes") {
 		t.Fatalf("add without --yes: exit %d\n%s", code, stderr)
 	}
@@ -290,11 +290,11 @@ api = "gen"
 		t.Fatal("installed without confirmation")
 	}
 
-	if code, _, stderr := run(t, "provider", "add", "someone/imgplug-acme", "--yes"); code != 0 {
+	if code, _, stderr := run(t, "provider", "add", "someone/img-cli-acme", "--yes"); code != 0 {
 		t.Fatalf("add --yes: exit %d\n%s", code, stderr)
 	}
 	b, _ := os.ReadFile(installed)
-	if !strings.HasPrefix(string(b), "# imgplug-source: github:someone/imgplug-acme\n# imgplug-commit: "+sha+"\n") {
+	if !strings.HasPrefix(string(b), "# img-cli-source: github:someone/img-cli-acme\n# img-cli-commit: "+sha+"\n") {
 		t.Fatalf("installed file:\n%s", b)
 	}
 

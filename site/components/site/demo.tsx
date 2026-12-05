@@ -17,7 +17,7 @@ type DemoCopy = Copy["demo"];
 type Scene = "terminal" | "chat";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const cmdFor = (prompt: string) => `imgplug image -m vibetoken:bytedance/seedream-5.0-flash "${prompt}" -o out`;
+const cmdFor = (prompt: string) => `img-cli image -m vibetoken:bytedance/seedream-5.0-flash "${prompt}" -o out`;
 
 // Runs `play` while the element is on screen and motion is allowed. `play`
 // gets a wait() that throws once the loop should stop.
@@ -232,7 +232,7 @@ function Chat({ copy }: { copy: DemoCopy }) {
         {step >= 2 && (
           <ToolCall
             label={step < 3 ? copy.checking : copy.checked}
-            command="imgplug models show vibetoken:bytedance/seedream-5.0-flash-edit"
+            command="img-cli models show vibetoken:bytedance/seedream-5.0-flash-edit"
             output={step >= 3 ? "--aspect  auto, 1:1, 4:3, 16:9, …\n--ref     up to 10 files" : undefined}
             running={step < 3}
             folded={step >= 4}
@@ -241,7 +241,7 @@ function Chat({ copy }: { copy: DemoCopy }) {
         {step >= 4 && (
           <ToolCall
             label={step < 5 ? copy.running : copy.ran}
-            command={`imgplug image -m vibetoken:bytedance/seedream-5.0-flash-edit \\\n  --ref living-room.jpg --ref sofa.jpg \\\n  "${copy.editPrompt}" -o out`}
+            command={`img-cli image -m vibetoken:bytedance/seedream-5.0-flash-edit \\\n  --ref living-room.jpg --ref sofa.jpg \\\n  "${copy.editPrompt}" -o out`}
             output={step >= 5 ? `succeeded after ${seconds}s\nsaved out/3c0e51d2a7f9.jpg` : undefined}
             running={step < 5}
             status={step < 5 ? `${seconds}s` : undefined}

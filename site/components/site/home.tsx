@@ -21,7 +21,7 @@ export function Home({ lang }: { lang: Lang }) {
             layout="centered"
             className={styles.hero}
             announcement={
-              <a className={styles.sponsor} href="https://nowdex.app/?utm_source=imgplug&utm_medium=sponsorship&utm_campaign=imgplug&utm_content=hero" target="_blank" rel="sponsored noopener">
+              <a className={styles.sponsor} href="https://nowdex.app/?utm_source=img-cli&utm_medium=sponsorship&utm_campaign=img-cli&utm_content=hero" target="_blank" rel="sponsored noopener">
                 <img className={styles.sponsorIcon} src="/sponsors/nowdex.png" width={20} height={20} alt="" />
                 <span className={styles.sponsorLabel}>{l.sponsor.label}</span>
                 <span className={styles.sponsorName}>Nowdex</span>

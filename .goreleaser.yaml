@@ -1,16 +1,16 @@
 # GoReleaser config: https://goreleaser.com/customization/
 version: 2
 
-project_name: imgplug
+project_name: img-cli
 
 before:
   hooks:
     - go mod tidy
 
 builds:
-  - id: imgplug
-    main: ./cmd/imgplug
-    binary: imgplug
+  - id: img-cli
+    main: ./cmd/img-cli
+    binary: img-cli
     env:
       - CGO_ENABLED=0
     goos: [linux, darwin, windows]
@@ -21,7 +21,7 @@ builds:
       - -s -w -X main.version={{ .Version }}
 
 archives:
-  - id: imgplug
+  - id: img-cli
     formats: [tar.gz]
     format_overrides:
       - goos: windows

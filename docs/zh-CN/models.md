@@ -2,29 +2,29 @@
 
 [English](../models.md)
 
-每个模型都属于一个 provider，并声明它接受哪些参数。imgplug 在发送任何请求之前，都会按这份声明检查你的命令。
+每个模型都属于一个 provider，并声明它接受哪些参数。img-cli 在发送任何请求之前，都会按这份声明检查你的命令。
 
 ## 指定模型
 
 模型总是写成 `provider:model`：
 
 ```sh
-imgplug image -m vibetoken:bytedance/seedream-5.0-flash "a fox"
-imgplug image -m grsai:nano-banana-2.1 "a fox"
+img-cli image -m vibetoken:bytedance/seedream-5.0-flash "a fox"
+img-cli image -m grsai:nano-banana-2.1 "a fox"
 ```
 
-model 部分是厂商自己的 id。运行 `imgplug provider default <name>` 之后，`-m` 可以只写模型：
+model 部分是厂商自己的 id。运行 `img-cli provider default <name>` 之后，`-m` 可以只写模型：
 
 ```sh
-imgplug provider default vibetoken
-imgplug image -m bytedance/seedream-5.0-flash "a fox"
+img-cli provider default vibetoken
+img-cli image -m bytedance/seedream-5.0-flash "a fox"
 ```
 
 ## 查找模型
 
 ```sh
-imgplug models list                                   # every installed provider
-imgplug models list --provider grsai --kind image     # one provider, one kind
+img-cli models list                                   # every installed provider
+img-cli models list --provider grsai --kind image     # one provider, one kind
 ```
 
 类型有 `image`、`video` 和 `speech`。
@@ -32,7 +32,7 @@ imgplug models list --provider grsai --kind image     # one provider, one kind
 ## 模型接受哪些参数
 
 ```sh
-imgplug models show vibetoken:bytedance/seedance-2-t2v
+img-cli models show vibetoken:bytedance/seedance-2-t2v
 ```
 
 ```text
@@ -54,11 +54,11 @@ FLAG          VALUES
 模型没有列出的参数，或者不在取值列表中的值，会立即报错，退出码为 2，不会发送请求，也不会扣费：
 
 ```text
-$ imgplug video -m laozhang:MiniMax-H3 "a cat" --resolution 1080p
+$ img-cli video -m laozhang:MiniMax-H3 "a cat" --resolution 1080p
 error: laozhang:MiniMax-H3: --resolution 1080p is not supported; use one of: 768p, 2k
 ```
 
-取值匹配不区分大小写。如果模型的写法不同，比如 `720P`，你仍然写 `720p`；imgplug 会按模型的写法发送。
+取值匹配不区分大小写。如果模型的写法不同，比如 `720P`，你仍然写 `720p`；img-cli 会按模型的写法发送。
 
 ## 模型列表从哪里来
 
@@ -67,6 +67,6 @@ error: laozhang:MiniMax-H3: --resolution 1080p is not supported; use one of: 768
 从 API 读取的列表和参数会缓存一天。想更早看到新模型：
 
 ```sh
-imgplug models refresh            # every provider
-imgplug models refresh vibetoken
+img-cli models refresh            # every provider
+img-cli models refresh vibetoken
 ```

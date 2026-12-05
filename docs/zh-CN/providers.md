@@ -2,7 +2,7 @@
 
 [English](../providers.md)
 
-provider 是把 imgplug 连接到某一家厂商的插件。本页介绍如何安装 provider、保存 API key，以及在多个 provider 之间选择。想自己写一个，见[编写 provider](writing-providers.md)。
+provider 是把 img-cli 连接到某一家厂商的插件。本页介绍如何安装 provider、保存 API key，以及在多个 provider 之间选择。想自己写一个，见[编写 provider](writing-providers.md)。
 
 ## 官方 provider
 
@@ -18,13 +18,13 @@ provider 是把 imgplug 连接到某一家厂商的插件。本页介绍如何�
 ## 安装
 
 ```sh
-imgplug provider add vibetoken                          # 官方 provider
-imgplug provider add someone/imgplug-acme               # GitHub 仓库里的 imgplug.toml
-imgplug provider add ./acme.toml                        # 本地文件
-imgplug provider add https://example.com/acme.toml      # URL
+img-cli provider add vibetoken                          # 官方 provider
+img-cli provider add someone/img-cli-acme               # GitHub 仓库里的 img-cli.toml
+img-cli provider add ./acme.toml                        # 本地文件
+img-cli provider add https://example.com/acme.toml      # URL
 ```
 
-`add` 会检查文件，并把它复制到 providers 目录。从 GitHub 或 URL 安装时，它会先显示你的 API key 会被发送到哪里，并询问是否继续。`imgplug provider update` 会从来源重新拉取已安装的 provider。
+`add` 会检查文件，并把它复制到 providers 目录。从 GitHub 或 URL 安装时，它会先显示你的 API key 会被发送到哪里，并询问是否继续。`img-cli provider update` 会从来源重新拉取已安装的 provider。
 
 一个 provider 可以继承另一个，比如 `routerbase` 继承 `vibetoken`。父 provider 也需要安装；`add` 会提醒你。
 
@@ -33,15 +33,15 @@ imgplug provider add https://example.com/acme.toml      # URL
 ## 保存 API key
 
 ```sh
-imgplug provider login grsai
+img-cli provider login grsai
 ```
 
-每个 provider 有自己的 API key。key 存在哪里、imgplug 按什么顺序查找，见[认证](authentication.md)。
+每个 provider 有自己的 API key。key 存在哪里、img-cli 按什么顺序查找，见[认证](authentication.md)。
 
 ## 查看已安装的 provider
 
 ```sh
-$ imgplug provider list
+$ img-cli provider list
 NAME         TITLE         BASE URL                 KEY
 grsai        Grsai         https://grsaiapi.com     keyring
 laozhang     LaoZhang API  https://api.laozhang.ai  env
@@ -55,8 +55,8 @@ vibetoken *  VibeToken     https://vibetoken.cn     keyring
 每个模型引用都要写明 provider：`-m grsai:nano-banana-2.1`。设置默认 provider 后就可以省略：
 
 ```sh
-imgplug provider default vibetoken
-imgplug image -m bytedance/seedream-5.0-flash "a fox"
+img-cli provider default vibetoken
+img-cli image -m bytedance/seedream-5.0-flash "a fox"
 ```
 
 ## 区域 host
@@ -64,30 +64,30 @@ imgplug image -m bytedance/seedream-5.0-flash "a fox"
 有些厂商提供不止一个接入地址。插件在 `[hosts]` 下列出它们；每个 provider 可以选一个：
 
 ```sh
-$ imgplug provider host grsai
+$ img-cli provider host grsai
 * default  https://grsaiapi.com
   cn       https://grsai.dakka.com.cn
-$ imgplug provider host grsai cn
+$ img-cli provider host grsai cn
 ```
 
-`imgplug provider host grsai default` 切换回默认地址。task 会记住它被发送到的 host。
+`img-cli provider host grsai default` 切换回默认地址。task 会记住它被发送到的 host。
 
 ## 模型列表
 
-有些插件在文件中列出模型；另一些从厂商的 API 读取，并缓存一天。`imgplug models refresh` 可以更早看到新模型，见[模型与参数](models.md#模型列表从哪里来)。
+有些插件在文件中列出模型；另一些从厂商的 API 读取，并缓存一天。`img-cli models refresh` 可以更早看到新模型，见[模型与参数](models.md#模型列表从哪里来)。
 
 ## 不安装就试用 provider
 
 `--provider-file` 为单条命令加载一个文件，替代已安装的同名 provider。配合 `--dry-run`，可以准确看到插件会发送什么：
 
 ```sh
-imgplug --provider-file ./acme.toml image -m acme:pic-1 "a fox" --dry-run
+img-cli --provider-file ./acme.toml image -m acme:pic-1 "a fox" --dry-run
 ```
 
 ## 移除
 
 ```sh
-imgplug provider remove grsai
+img-cli provider remove grsai
 ```
 
 这会删除插件文件、它已保存的 key 和缓存的模型列表。task 记录会保留。
@@ -96,9 +96,9 @@ imgplug provider remove grsai
 
 | 内容 | 位置 |
 | - | - |
-| 已安装的 provider | `<config>/imgplug/providers/<name>.toml` |
-| 配置（默认 provider、host、存在文件中的 key） | `<config>/imgplug/config.json` |
-| task 记录 | `<config>/imgplug/tasks/` |
-| 模型列表缓存 | `<cache>/imgplug/<name>/` |
+| 已安装的 provider | `<config>/img-cli/providers/<name>.toml` |
+| 配置（默认 provider、host、存在文件中的 key） | `<config>/img-cli/config.json` |
+| task 记录 | `<config>/img-cli/tasks/` |
+| 模型列表缓存 | `<cache>/img-cli/<name>/` |
 
-`<config>` 在 macOS 上是 `~/Library/Application Support`，在 Linux 上是 `~/.config`，在 Windows 上是 `%AppData%`；`<cache>` 是对应的缓存目录。设置 `IMGPLUG_CONFIG_DIR` 可以把所有内容放到同一个目录中。
+`<config>` 在 macOS 上是 `~/Library/Application Support`，在 Linux 上是 `~/.config`，在 Windows 上是 `%AppData%`；`<cache>` 是对应的缓存目录。设置 `IMG_CLI_CONFIG_DIR` 可以把所有内容放到同一个目录中。

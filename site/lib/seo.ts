@@ -7,7 +7,7 @@ const ogImage = {
   url: "/og.jpg",
   width: 1200,
   height: 630,
-  alt: "imgplug: one CLI for every image, video, and speech API",
+  alt: "img-cli: one CLI for every image, video, and speech API",
 };
 
 const locales = { en: "en_US", zh: "zh_CN" } as const;
@@ -26,7 +26,7 @@ export function pageMetadata(lang: Lang, path: string, title: string, descriptio
     },
     openGraph: {
       type: "website",
-      siteName: "imgplug",
+      siteName: "img-cli",
       title,
       description,
       url,

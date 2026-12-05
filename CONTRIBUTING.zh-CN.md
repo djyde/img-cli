@@ -5,7 +5,7 @@
 ## 目录结构
 
 ```
-cmd/imgplug/          entry point
+cmd/img-cli/          entry point
 internal/cli/         cobra command tree, output, and exit codes
 internal/engine/      runs a provider: validation, submit, poll, results, catalog
 internal/tmpl/        template rendering and response paths
@@ -17,7 +17,7 @@ internal/config/      config file, keychain, task records
 providers/            official provider files, embedded in the binary
 install.sh            the curl | bash installer
 install.ps1           the irm | iex installer for Windows
-site/                 vt-cli.lutaonan.com (Next.js, Cloudflare Workers)
+site/                 img-cli.dev (Next.js, Cloudflare Workers)
 ```
 
 引擎不能知道任何具体厂商。厂商之间的差异放在 provider 文件里；如果某种 API 格式被很多厂商照搬，而模板又表达不了，可以考虑把它做成内置协议。
@@ -25,7 +25,7 @@ site/                 vt-cli.lutaonan.com (Next.js, Cloudflare Workers)
 ## 构建和测试
 
 ```sh
-make build   # ./bin/imgplug
+make build   # ./bin/img-cli
 make test    # go vet + go test
 ```
 
@@ -43,7 +43,7 @@ git tag v0.2.0 && git push origin v0.2.0
 
 GitHub Actions 会运行测试，用 GoReleaser 构建 linux、darwin 和 windows 的 amd64 与 arm64 版本，并发布一个 GitHub Release。
 
-发布包的文件名里不带版本号（`imgplug_<os>_<arch>.tar.gz`），`install.sh` 和 `install.ps1` 依赖这一点，所以要改就一起改。
+发布包的文件名里不带版本号（`img-cli_<os>_<arch>.tar.gz`），`install.sh` 和 `install.ps1` 依赖这一点，所以要改就一起改。
 
 ## 网站
 

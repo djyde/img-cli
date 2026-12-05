@@ -7,14 +7,14 @@
 ## 快速上手
 
 ```sh
-imgplug image -m vibetoken:bytedance/seedream-5.0-flash "a red apple" --aspect 16:9 -o out/
-imgplug image -m grsai:nano-banana-2.1 "make it watercolor" --ref photo.jpg --size 2K
+img-cli image -m vibetoken:bytedance/seedream-5.0-flash "a red apple" --aspect 16:9 -o out/
+img-cli image -m grsai:nano-banana-2.1 "make it watercolor" --ref photo.jpg --size 2K
 ```
 
 ## 用法
 
 ```sh
-imgplug image [prompt...] -m <provider:model> [flags]
+img-cli image [prompt...] -m <provider:model> [flags]
 ```
 
 prompt 可以作为参数传入，也可以用 `--prompt` 传入，或者传 `-` 从 stdin 读取。
@@ -36,7 +36,7 @@ prompt 可以作为参数传入，也可以用 `--prompt` 传入，或者传 `-`
 | `--timeout` | 等待结果的时长（默认 20m） |
 | `--poll-interval` | 查询状态的间隔（默认取 provider 的设置，或 3s） |
 
-此外还有[全局参数](overview.md#全局参数)。每个模型只接受其中一部分；`imgplug models show <provider:model>` 会列出是哪些。
+此外还有[全局参数](overview.md#全局参数)。每个模型只接受其中一部分；`img-cli models show <provider:model>` 会列出是哪些。
 
 ## 另见
 

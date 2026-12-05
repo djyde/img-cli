@@ -25,7 +25,7 @@ export function ProvidersPage({ lang }: { lang: Lang }) {
           <div className={styles.list}>
             {providers.map((p) => {
               const d = c.details[p.slug];
-              const cmd = `imgplug provider add ${p.slug}`;
+              const cmd = `img-cli provider add ${p.slug}`;
               return (
                 <article key={p.slug} id={p.slug} className={styles.provider}>
                   <div className={styles.info}>

@@ -1,22 +1,22 @@
 #!/bin/sh
-# Install the imgplug CLI from GitHub Releases.
+# Install the img-cli CLI from GitHub Releases.
 #
-#   curl -fsSL https://vt-cli.lutaonan.com/install.sh | bash
+#   curl -fsSL https://img-cli.dev/install.sh | bash
 #
 # Environment:
-#   IMGPLUG_VERSION      release tag to install, such as v0.1.0 (default: latest)
-#   IMGPLUG_INSTALL_DIR  where to put the binary (default: $HOME/.local/bin)
-#   IMGPLUG_DOWNLOAD_URL base URL holding the release files, for a mirror
-#                          (default: the GitHub release for IMGPLUG_VERSION)
+#   IMG_CLI_VERSION      release tag to install, such as v0.1.0 (default: latest)
+#   IMG_CLI_INSTALL_DIR  where to put the binary (default: $HOME/.local/bin)
+#   IMG_CLI_DOWNLOAD_URL base URL holding the release files, for a mirror
+#                          (default: the GitHub release for IMG_CLI_VERSION)
 #
 # The archive's SHA-256 is checked against the release's checksums.txt.
 
 set -eu
 
 REPO="djyde/vibetoken-cli"
-BIN="imgplug"
-VERSION="${IMGPLUG_VERSION:-latest}"
-INSTALL_DIR="${IMGPLUG_INSTALL_DIR:-$HOME/.local/bin}"
+BIN="img-cli"
+VERSION="${IMG_CLI_VERSION:-latest}"
+INSTALL_DIR="${IMG_CLI_INSTALL_DIR:-$HOME/.local/bin}"
 
 err() {
 	printf 'error: %s\n' "$*" >&2
@@ -54,7 +54,7 @@ main() {
 	case "$(uname -s)" in
 	Linux) os=linux ;;
 	Darwin) os=darwin ;;
-	MINGW* | MSYS* | CYGWIN*) err "on Windows, run in PowerShell: irm https://vt-cli.lutaonan.com/install.ps1 | iex" ;;
+	MINGW* | MSYS* | CYGWIN*) err "on Windows, run in PowerShell: irm https://img-cli.dev/install.ps1 | iex" ;;
 	*) err "unsupported OS: $(uname -s)" ;;
 	esac
 
@@ -68,8 +68,8 @@ main() {
 		arch=arm64
 	fi
 
-	if [ -n "${IMGPLUG_DOWNLOAD_URL:-}" ]; then
-		base="${IMGPLUG_DOWNLOAD_URL%/}"
+	if [ -n "${IMG_CLI_DOWNLOAD_URL:-}" ]; then
+		base="${IMG_CLI_DOWNLOAD_URL%/}"
 	elif [ "$VERSION" = latest ]; then
 		base="https://github.com/$REPO/releases/latest/download"
 	else
@@ -106,7 +106,7 @@ main() {
 		printf '  echo '\''export PATH="%s:$PATH"'\'' >> ~/.%src\n\n' "$INSTALL_DIR" "$(basename "${SHELL:-sh}")"
 		;;
 	esac
-	printf 'Next: imgplug provider add vibetoken\n'
+	printf 'Next: img-cli provider add vibetoken\n'
 }
 
 main "$@"

@@ -7,8 +7,8 @@ Check, wait for, and list generation tasks recorded on this machine.
 ## Quick start
 
 ```sh
-imgplug task list
-imgplug task wait 8a1c2e44b0f1 -o out/
+img-cli task list
+img-cli task wait 8a1c2e44b0f1 -o out/
 ```
 
 ## Subcommands
@@ -20,15 +20,15 @@ imgplug task wait 8a1c2e44b0f1 -o out/
 ## task get
 
 ```sh
-imgplug task get <task> [-o <out>]
+img-cli task get <task> [-o <out>]
 ```
 
-Shows a task. If it isn't finished, imgplug asks the provider once for its current status. `-o` saves its results.
+Shows a task. If it isn't finished, img-cli asks the provider once for its current status. `-o` saves its results.
 
 ## task wait
 
 ```sh
-imgplug task wait <task> [-o <out>] [--timeout <duration>] [--poll-interval <duration>]
+img-cli task wait <task> [-o <out>] [--timeout <duration>] [--poll-interval <duration>]
 ```
 
 Waits until the task finishes, then prints or saves its results. Use it after `--no-wait`, a timeout (exit code 8), or Ctrl-C.
@@ -42,7 +42,7 @@ Waits until the task finishes, then prints or saves its results. Use it after `-
 ## task list
 
 ```sh
-imgplug task list [--limit <n>]
+img-cli task list [--limit <n>]
 ```
 
 Recent tasks, newest first. `--limit` sets how many (default 20; `0` for all).

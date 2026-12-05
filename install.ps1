@@ -1,13 +1,13 @@
-# Install the imgplug CLI on Windows from GitHub Releases.
+# Install the img-cli CLI on Windows from GitHub Releases.
 #
-#   irm https://vt-cli.lutaonan.com/install.ps1 | iex
+#   irm https://img-cli.dev/install.ps1 | iex
 #
 # Environment:
-#   IMGPLUG_VERSION      release tag to install, such as v0.1.0 (default: latest)
-#   IMGPLUG_INSTALL_DIR  where to put imgplug.exe
-#                          (default: %LOCALAPPDATA%\Programs\imgplug)
-#   IMGPLUG_DOWNLOAD_URL base URL holding the release files, for a mirror
-#                          (default: the GitHub release for IMGPLUG_VERSION)
+#   IMG_CLI_VERSION      release tag to install, such as v0.1.0 (default: latest)
+#   IMG_CLI_INSTALL_DIR  where to put img-cli.exe
+#                          (default: %LOCALAPPDATA%\Programs\img-cli)
+#   IMG_CLI_DOWNLOAD_URL base URL holding the release files, for a mirror
+#                          (default: the GitHub release for IMG_CLI_VERSION)
 #
 # The archive's SHA-256 is checked against the release's checksums.txt, and
 # the install directory is added to the user's PATH once.
@@ -23,8 +23,8 @@
 	[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
 	$repo = 'djyde/vibetoken-cli'
-	$version = if ($env:IMGPLUG_VERSION) { $env:IMGPLUG_VERSION } else { 'latest' }
-	$dir = if ($env:IMGPLUG_INSTALL_DIR) { $env:IMGPLUG_INSTALL_DIR } else { Join-Path $env:LOCALAPPDATA 'Programs\imgplug' }
+	$version = if ($env:IMG_CLI_VERSION) { $env:IMG_CLI_VERSION } else { 'latest' }
+	$dir = if ($env:IMG_CLI_INSTALL_DIR) { $env:IMG_CLI_INSTALL_DIR } else { Join-Path $env:LOCALAPPDATA 'Programs\img-cli' }
 
 	# The OS architecture, not the process's: x64 PowerShell on an ARM PC
 	# runs emulated and reports AMD64 in PROCESSOR_ARCHITECTURE.
@@ -35,10 +35,10 @@
 		default { throw "unsupported CPU architecture: $osArch" }
 	}
 
-	$base = if ($env:IMGPLUG_DOWNLOAD_URL) { $env:IMGPLUG_DOWNLOAD_URL.TrimEnd('/') }
+	$base = if ($env:IMG_CLI_DOWNLOAD_URL) { $env:IMG_CLI_DOWNLOAD_URL.TrimEnd('/') }
 	elseif ($version -eq 'latest') { "https://github.com/$repo/releases/latest/download" }
 	else { "https://github.com/$repo/releases/download/$version" }
-	$archive = "imgplug_windows_$arch.zip"
+	$archive = "img-cli_windows_$arch.zip"
 
 	$tmp = Join-Path ([IO.Path]::GetTempPath()) ([Guid]::NewGuid())
 	New-Item -ItemType Directory $tmp | Out-Null
@@ -57,11 +57,11 @@
 
 		Expand-Archive (Join-Path $tmp $archive) (Join-Path $tmp 'x') -Force
 		New-Item -ItemType Directory -Force $dir | Out-Null
-		Copy-Item (Join-Path $tmp 'x\imgplug.exe') (Join-Path $dir 'imgplug.exe') -Force
+		Copy-Item (Join-Path $tmp 'x\img-cli.exe') (Join-Path $dir 'img-cli.exe') -Force
 	} finally {
 		Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
 	}
-	$exe = Join-Path $dir 'imgplug.exe'
+	$exe = Join-Path $dir 'img-cli.exe'
 	Write-Host "Installed $(& $exe version)"
 
 	# Read and write the user PATH in the registry as stored: through
@@ -76,8 +76,8 @@
 		# Setting a variable through [Environment] tells running programs,
 		# such as Explorer, that the environment changed; this one is removed
 		# right away.
-		[Environment]::SetEnvironmentVariable('IMGPLUG_INSTALLER', '1', 'User')
-		[Environment]::SetEnvironmentVariable('IMGPLUG_INSTALLER', $null, 'User')
+		[Environment]::SetEnvironmentVariable('IMG_CLI_INSTALLER', '1', 'User')
+		[Environment]::SetEnvironmentVariable('IMG_CLI_INSTALLER', $null, 'User')
 		Write-Host "Added $dir to your PATH. Terminals that were already open need a restart."
 	}
 	$key.Close()
@@ -85,5 +85,5 @@
 	if (-not (($env:Path -split ';') | Where-Object { $_.TrimEnd('\') -ieq $dir.TrimEnd('\') })) {
 		$env:Path = "$env:Path;$dir"
 	}
-	Write-Host 'Next: imgplug provider add vibetoken'
+	Write-Host 'Next: img-cli provider add vibetoken'
 }

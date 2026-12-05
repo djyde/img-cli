@@ -39,7 +39,7 @@ API key and asks to continue; --yes skips the question. The key is only ever
 sent to the hosts the file declares. Installing a provider that extends
 another does not install the parent; add it too.`,
 		Example: `  ` + config.App + ` provider add vibetoken
-  ` + config.App + ` provider add someone/imgplug-acme
+  ` + config.App + ` provider add someone/img-cli-acme
   ` + config.App + ` provider add someone/providers/acme.toml@v1.2.0
   ` + config.App + ` provider add ./my-provider.toml
   ` + config.App + ` provider add https://example.com/grsai.toml`,
@@ -156,7 +156,7 @@ replaced; --yes skips the question.`,
 (mode 0600) when there is none or --file is set. The key is read from a
 hidden prompt, or from stdin when piped.
 
-Keys are looked up in $IMGPLUG_<NAME>_KEY, then the provider's own variable
+Keys are looked up in $IMG_CLI_<NAME>_KEY, then the provider's own variable
 (auth.env), then the keychain, then the config file.`,
 		Example: `  ` + config.App + ` provider login vibetoken
   echo "$KEY" | ` + config.App + ` provider login grsai`,

@@ -7,8 +7,8 @@
 ## 快速上手
 
 ```sh
-imgplug models list --kind video
-imgplug models show vibetoken:bytedance/seedance-2-t2v
+img-cli models list --kind video
+img-cli models show vibetoken:bytedance/seedance-2-t2v
 ```
 
 ## 子命令
@@ -20,7 +20,7 @@ imgplug models show vibetoken:bytedance/seedance-2-t2v
 ## models list
 
 ```sh
-imgplug models list [--provider <name>] [--kind image|video|speech]
+img-cli models list [--provider <name>] [--kind image|video|speech]
 ```
 
 | 参数 | 含义 |
@@ -31,7 +31,7 @@ imgplug models list [--provider <name>] [--kind image|video|speech]
 ## models show
 
 ```sh
-imgplug models show <provider:model>
+img-cli models show <provider:model>
 ```
 
 打印模型的类型、使用的 API，以及它支持的每个参数和允许的取值。见[模型与参数](../models.md#模型接受哪些参数)。
@@ -39,7 +39,7 @@ imgplug models show <provider:model>
 ## models refresh
 
 ```sh
-imgplug models refresh [provider]
+img-cli models refresh [provider]
 ```
 
 从厂商 API 读取的模型列表和参数会缓存一天。这条命令清除某一个 provider 或全部 provider 的缓存。

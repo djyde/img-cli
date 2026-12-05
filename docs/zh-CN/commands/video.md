@@ -7,14 +7,14 @@
 ## 快速上手
 
 ```sh
-imgplug video -m vibetoken:bytedance/seedance-2-t2v "a cat playing piano" --duration 5 --aspect 16:9
-imgplug video -m laozhang:MiniMax-H3 "camera zooms out" --first-frame https://example.com/a.png --resolution 768p --duration 6
+img-cli video -m vibetoken:bytedance/seedance-2-t2v "a cat playing piano" --duration 5 --aspect 16:9
+img-cli video -m laozhang:MiniMax-H3 "camera zooms out" --first-frame https://example.com/a.png --resolution 768p --duration 6
 ```
 
 ## 用法
 
 ```sh
-imgplug video [prompt...] -m <provider:model> [flags]
+img-cli video [prompt...] -m <provider:model> [flags]
 ```
 
 prompt 可以作为参数传入，也可以用 `--prompt` 传入，或者传 `-` 从 stdin 读取。
@@ -39,7 +39,7 @@ prompt 可以作为参数传入，也可以用 `--prompt` 传入，或者传 `-`
 | `--timeout` | 等待结果的时长（默认 20m） |
 | `--poll-interval` | 查询状态的间隔（默认取 provider 的设置，或 5s） |
 
-此外还有[全局参数](overview.md#全局参数)。每个模型只接受其中一部分；`imgplug models show <provider:model>` 会列出是哪些。
+此外还有[全局参数](overview.md#全局参数)。每个模型只接受其中一部分；`img-cli models show <provider:model>` 会列出是哪些。
 
 ## 另见
 

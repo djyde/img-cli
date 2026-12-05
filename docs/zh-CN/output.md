@@ -2,7 +2,7 @@
 
 [English](../output.md)
 
-无论哪个 provider 运行了 task，imgplug 的输出和退出码都一样。脚本和 agent 依赖的就是本页的内容。
+无论哪个 provider 运行了 task，img-cli 的输出和退出码都一样。脚本和 agent 依赖的就是本页的内容。
 
 ## 文本与 JSON
 
@@ -50,9 +50,9 @@
 | 0 | 成功 | |
 | 1 | 其他错误 | 阅读错误信息 |
 | 2 | 命令、参数、取值、模型或 task 无效；没有发送任何请求 | 修正它；查看 `models show` |
-| 3 | 缺少 API key 或 key 被拒绝 | `imgplug provider login <name>` |
+| 3 | 缺少 API key 或 key 被拒绝 | `img-cli provider login <name>` |
 | 4 | provider 表示找不到 | 检查模型或 task |
-| 5 | 被限流，imgplug 自身的重试也已用完 | 稍等后重新运行；请求被拒绝了，不会扣费 |
+| 5 | 被限流，img-cli 自身的重试也已用完 | 稍等后重新运行；请求被拒绝了，不会扣费 |
 | 6 | 余额不足 | 充值；重试没有用 |
 | 7 | 生成失败 | 修改 prompt 或选项 |
 | 8 | 等待超时 | task 仍在运行；运行 `task wait <task>` |
@@ -61,6 +61,6 @@
 
 ## 重试与重复扣费
 
-在安全的情况下，imgplug 会自动重试：每次轮询和模型列表读取、每个被限流的请求，以及向会对提交去重的 API 发起的提交（插件声明了 `idempotency`；VibeToken 和 RouterBase 都声明了）。`--max-retries` 设置重试次数（默认 2）。
+在安全的情况下，img-cli 会自动重试：每次轮询和模型列表读取、每个被限流的请求，以及向会对提交去重的 API 发起的提交（插件声明了 `idempotency`；VibeToken 和 RouterBase 都声明了）。`--max-retries` 设置重试次数（默认 2）。
 
-对于其他 API，一次因网络失败的提交可能已经在 provider 那边启动了 task，再次提交会启动第二个 task 并再次计费。imgplug 从不重试这类提交；你的脚本在没有先确认之前，也不应该重试。
+对于其他 API，一次因网络失败的提交可能已经在 provider 那边启动了 task，再次提交会启动第二个 task 并再次计费。img-cli 从不重试这类提交；你的脚本在没有先确认之前，也不应该重试。

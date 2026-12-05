@@ -7,8 +7,8 @@ List the models of installed providers and the flags each one accepts.
 ## Quick start
 
 ```sh
-imgplug models list --kind video
-imgplug models show vibetoken:bytedance/seedance-2-t2v
+img-cli models list --kind video
+img-cli models show vibetoken:bytedance/seedance-2-t2v
 ```
 
 ## Subcommands
@@ -20,7 +20,7 @@ imgplug models show vibetoken:bytedance/seedance-2-t2v
 ## models list
 
 ```sh
-imgplug models list [--provider <name>] [--kind image|video|speech]
+img-cli models list [--provider <name>] [--kind image|video|speech]
 ```
 
 | Flag | Meaning |
@@ -31,7 +31,7 @@ imgplug models list [--provider <name>] [--kind image|video|speech]
 ## models show
 
 ```sh
-imgplug models show <provider:model>
+img-cli models show <provider:model>
 ```
 
 Prints the model's kind, the API it uses, and each flag it supports with its allowed values. See [Models and parameters](../models.md#what-a-model-accepts).
@@ -39,7 +39,7 @@ Prints the model's kind, the API it uses, and each flag it supports with its all
 ## models refresh
 
 ```sh
-imgplug models refresh [provider]
+img-cli models refresh [provider]
 ```
 
 Model lists and parameters read from a vendor's API are cached for a day. This clears the cache for one provider, or all of them.

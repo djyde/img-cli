@@ -6,7 +6,7 @@ import { htmlToText, pageMetadata } from "@/lib/seo";
 
 export function generateMetadata(): Metadata {
   const doc = getDoc("zh", "");
-  return pageMetadata("zh", "/docs/", `${doc.title} · imgplug`, doc.lead ? htmlToText(doc.lead) : langs.zh.meta.description);
+  return pageMetadata("zh", "/docs/", `${doc.title} · img-cli`, doc.lead ? htmlToText(doc.lead) : langs.zh.meta.description);
 }
 
 export default function Page() {

@@ -18,7 +18,7 @@ export function Header({ lang, current, otherHref }: { lang: Lang; current?: "do
   return (
     <SiteHeader
       variant="simple"
-      brand={{ name: "imgplug", href: l.home, mark: <Mark /> }}
+      brand={{ name: "img-cli", href: l.home, mark: <Mark /> }}
       items={[
         { value: "docs", label: l.nav.docs, href: l.docsBase },
         { value: "plugins", label: l.nav.plugins, href: `${l.home}providers/` },
@@ -38,7 +38,7 @@ export function Footer({ lang }: { lang: Lang }) {
   return (
     <SiteFooter
       variant="columns"
-      brand={{ name: "imgplug", href: l.home, mark: <Mark /> }}
+      brand={{ name: "img-cli", href: l.home, mark: <Mark /> }}
       tagline={f.tagline}
       columns={[
         {

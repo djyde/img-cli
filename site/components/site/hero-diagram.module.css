@@ -1,4 +1,4 @@
-/* Providers -> imgplug -> results. The columns share one height so the
+/* Providers -> img-cli -> results. The columns share one height so the
    curves, drawn per row, meet the middle of each card. */
 .diagram { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(48px, .55fr) minmax(320px, 1.6fr) minmax(48px, .55fr) minmax(180px, 1.1fr); width: 100%; max-width: 1080px; height: 380px; margin: var(--space-16) auto 0; padding-top: var(--space-8); text-align: left; }
 

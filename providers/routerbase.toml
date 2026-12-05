@@ -4,7 +4,7 @@ name = "routerbase"
 title = "RouterBase"
 description = "VibeToken's international service, billed in USD."
 homepage = "https://routerbase.com"
-author = "imgplug"
+author = "img-cli"
 base_url = "https://routerbase.com"
 currency = "USD"
 

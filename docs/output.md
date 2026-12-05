@@ -2,7 +2,7 @@
 
 [中文](zh-CN/output.md)
 
-imgplug prints the same output, and exits with the same codes, whichever provider ran the task. Scripts and agents rely on this page.
+img-cli prints the same output, and exits with the same codes, whichever provider ran the task. Scripts and agents rely on this page.
 
 ## Text and JSON
 
@@ -50,9 +50,9 @@ When the provider returned the error, `status` holds the HTTP status. A failed t
 | 0 | Success | |
 | 1 | Other error | Read the message |
 | 2 | Invalid command, flag, value, model, or task; nothing was sent | Fix it; check `models show` |
-| 3 | Missing or rejected API key | `imgplug provider login <name>` |
+| 3 | Missing or rejected API key | `img-cli provider login <name>` |
 | 4 | The provider says it was not found | Check the model or task |
-| 5 | Rate limited, after imgplug's own retries | Wait, then rerun; the request was refused, not charged |
+| 5 | Rate limited, after img-cli's own retries | Wait, then rerun; the request was refused, not charged |
 | 6 | Insufficient balance | Top up; retrying won't help |
 | 7 | Generation failed | Change the prompt or options |
 | 8 | Timed out waiting | The task is still running; run `task wait <task>` |
@@ -61,6 +61,6 @@ When the provider returned the error, `status` holds the HTTP status. A failed t
 
 ## Retries and double charges
 
-imgplug retries on its own where it is safe: every poll and model-list read, every rate-limited request, and submits to APIs that deduplicate them (the plugin declares `idempotency`; VibeToken and RouterBase do). `--max-retries` sets how many times (default 2).
+img-cli retries on its own where it is safe: every poll and model-list read, every rate-limited request, and submits to APIs that deduplicate them (the plugin declares `idempotency`; VibeToken and RouterBase do). `--max-retries` sets how many times (default 2).
 
-For other APIs, a submit that fails on the network may still have started a task at the provider, and submitting again would start, and bill, a second one. imgplug never retries those, and neither should your script without checking first.
+For other APIs, a submit that fails on the network may still have started a task at the provider, and submitting again would start, and bill, a second one. img-cli never retries those, and neither should your script without checking first.

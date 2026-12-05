@@ -2,7 +2,7 @@
 
 [English](../writing-providers.md)
 
-一个 provider 就是一个 TOML 文件，写它不需要 Go，也不需要构建。你从厂商的 API 文档里复制请求示例，把其中的值换成 imgplug 的字段，再说明结果在响应里的什么位置。本页以真实的 Grsai 为例，从一个空文件一路写成可用的插件。所有键都列在 [Provider 文件参考](provider-reference.md)中。
+一个 provider 就是一个 TOML 文件，写它不需要 Go，也不需要构建。你从厂商的 API 文档里复制请求示例，把其中的值换成 img-cli 的字段，再说明结果在响应里的什么位置。本页以真实的 Grsai 为例，从一个空文件一路写成可用的插件。所有键都列在 [Provider 文件参考](provider-reference.md)中。
 
 ## 开始之前
 
@@ -42,7 +42,7 @@ type = "bearer"
 key_url = "https://grsai.ai/zh/dashboard/api-keys"
 ```
 
-`name` 是用户在 `-m grsai:…` 和 `provider login grsai` 中输入的名字。imgplug 提示输入 key 时会显示 `key_url`。
+`name` 是用户在 `-m grsai:…` 和 `provider login grsai` 中输入的名字。img-cli 提示输入 key 时会显示 `key_url`。
 
 ## 2. 编写请求
 
@@ -66,7 +66,7 @@ body = '''
 这依赖三条规则：
 
 - **每个值都用 `json` 写。** `{{json .Prompt}}` 会给 prompt 加引号并转义，所以 prompt 里的引号和换行不会破坏请求体。数字仍然是数字。
-- **未设置的参数会消失。** 空值渲染为 `null`，imgplug 在发送前会删掉所有值为 `null` 的字段。如果用户没有传 `--size`，请求里就没有 `imageSize`。
+- **未设置的参数会消失。** 空值渲染为 `null`，img-cli 在发送前会删掉所有值为 `null` 的字段。如果用户没有传 `--size`，请求里就没有 `imageSize`。
 - **允许尾逗号。** 请求体按 HuJSON 解析，所以 `range` 循环可以在每一项后面都加逗号，你也可以写 `//` 注释。
 
 模板是 Go 的 `text/template`。`{{with .Refs}}…{{end}}` 只在有参考图时才写出 `images` 字段；`{{range .}}` 对每张参考图重复一次。`(or .URL .Base64)` 对 URL 原样发送，对本地文件发送 base64，因为 Grsai 两种都接受。
@@ -83,7 +83,7 @@ api = "generate"
 ```
 
 ```sh
-imgplug --provider-file grsai.toml image -m grsai:nano-banana-2.1 'a "red" fox' --aspect 16:9 --ref https://example.com/a.png --dry-run
+img-cli --provider-file grsai.toml image -m grsai:nano-banana-2.1 'a "red" fox' --aspect 16:9 --ref https://example.com/a.png --dry-run
 ```
 
 ```json
@@ -105,7 +105,7 @@ imgplug --provider-file grsai.toml image -m grsai:nano-banana-2.1 'a "red" fox' 
 
 ## 4. 读取结果
 
-告诉 imgplug 如何轮询，以及各项内容在响应中的位置：
+告诉 img-cli 如何轮询，以及各项内容在响应中的位置：
 
 ```toml
 [apis.generate]
@@ -128,7 +128,7 @@ cost = "usage.credits"
 
 ## 5. 声明模型
 
-每个模型声明自己接受哪些参数。其他参数 imgplug 会在发送请求前拒绝：
+每个模型声明自己接受哪些参数。其他参数 img-cli 会在发送请求前拒绝：
 
 ```toml
 [[models]]
@@ -150,9 +150,9 @@ supports = { aspect = ["auto", "1:1", "16:9", "9:16", "4:3", "3:4", "21:9"], siz
 ## 6. 实际试一下
 
 ```sh
-imgplug provider add ./grsai.toml
-imgplug provider login grsai
-imgplug image -m grsai:nano-banana-2.1 "a red fox in the snow" --aspect 16:9 -o out/ -v
+img-cli provider add ./grsai.toml
+img-cli provider login grsai
+img-cli image -m grsai:nano-banana-2.1 "a red fox in the snow" --aspect 16:9 -o out/ -v
 ```
 
 `-v` 会记录每个 HTTP 请求和响应状态。检查 task 是否完成、文件是否保存、费用是否显示。然后试一个失败的情况，比如厂商会拒绝的 prompt，检查错误信息是否能正确传出来。
@@ -193,7 +193,7 @@ body = '''
 media = "url"
 ```
 
-`upper` 把 imgplug 的 `768p` 变成这个 API 要求的 `768P`。`media = "url"` 告诉 imgplug 这个 API 只能拉取公开 URL，所以本地文件会被拒绝并给出明确提示，而不是得到一个厂商报错。
+`upper` 把 img-cli 的 `768p` 变成这个 API 要求的 `768P`。`media = "url"` 告诉 img-cli 这个 API 只能拉取公开 URL，所以本地文件会被拒绝并给出明确提示，而不是得到一个厂商报错。
 
 ### 模型来自厂商的 API
 
@@ -219,7 +219,7 @@ fields = { aspect = "ratio" }
 cn = "https://grsai.dakka.com.cn"
 ```
 
-用户用 `imgplug provider host grsai cn` 切换。
+用户用 `img-cli provider host grsai cn` 切换。
 
 ### 同一后端上的两个服务
 
@@ -235,34 +235,34 @@ currency = "USD"
 
 ### 重试与重复扣费
 
-如果 API 通过某个请求头对提交去重，就声明它。imgplug 会在每次提交时发送一个新的 key，并在网络错误和服务器错误后安全地重试：
+如果 API 通过某个请求头对提交去重，就声明它。img-cli 会在每次提交时发送一个新的 key，并在网络错误和服务器错误后安全地重试：
 
 ```toml
 idempotency = "Idempotency-Key"
 ```
 
-没有声明时，imgplug 从不重试提交，因为厂商可能已经启动了第一次请求，并为它计费。
+没有声明时，img-cli 从不重试提交，因为厂商可能已经启动了第一次请求，并为它计费。
 
 ## provider 做不到的事
 
-- 发送 imgplug 命令行之外的参数。厂商独有的选项是有意不支持的，这样 CLI 在哪里都保持一致。
+- 发送 img-cli 命令行之外的参数。厂商独有的选项是有意不支持的，这样 CLI 在哪里都保持一致。
 - 对请求签名，比如 AK/SK 或 JWT 认证。只支持 bearer token、自定义请求头或查询参数。
 - 根据复杂逻辑分支。模板有 `if`、`with` 和 `range`，但如果某家厂商需要的远不止这些，它很可能适合做成内置协议；请提一个 issue。
 
 ## 分享
 
-分享 provider 最简单的方式是建一个 GitHub 仓库，把文件放在根目录，命名为 `imgplug.toml`。之后任何人都能用仓库名安装：
+分享 provider 最简单的方式是建一个 GitHub 仓库，把文件放在根目录，命名为 `img-cli.toml`。之后任何人都能用仓库名安装：
 
 ```sh
-imgplug provider add you/imgplug-acme
-imgplug provider add you/imgplug-acme@v1.0.0   # 指定 tag 版本
+img-cli provider add you/img-cli-acme
+img-cli provider add you/img-cli-acme@v1.0.0   # 指定 tag 版本
 ```
 
 一个仓库也可以在其他路径放多个 provider：`you/providers/acme.toml`。给版本打 tag，用户就能固定版本，`provider update` 会给他们带来最新版。
 
 在文件顶部填写 `description`、`homepage` 和 `author`。`add` 安装前会显示它们，以及会收到用户 key 的 host。
 
-给仓库加上 GitHub topic `imgplug-provider`，方便别人找到。放在其他 URL 上的文件也可以：`imgplug provider add https://…/acme.toml`。想加入官方列表，就提一个 pull request，把它加到 [`providers/`](../../providers)。
+给仓库加上 GitHub topic `img-cli-provider`，方便别人找到。放在其他 URL 上的文件也可以：`img-cli provider add https://…/acme.toml`。想加入官方列表，就提一个 pull request，把它加到 [`providers/`](../../providers)。
 
 分享之前，检查：
 

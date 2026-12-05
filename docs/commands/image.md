@@ -7,14 +7,14 @@ Generate images from a prompt, optionally with reference images.
 ## Quick start
 
 ```sh
-imgplug image -m vibetoken:bytedance/seedream-5.0-flash "a red apple" --aspect 16:9 -o out/
-imgplug image -m grsai:nano-banana-2.1 "make it watercolor" --ref photo.jpg --size 2K
+img-cli image -m vibetoken:bytedance/seedream-5.0-flash "a red apple" --aspect 16:9 -o out/
+img-cli image -m grsai:nano-banana-2.1 "make it watercolor" --ref photo.jpg --size 2K
 ```
 
 ## Usage
 
 ```sh
-imgplug image [prompt...] -m <provider:model> [flags]
+img-cli image [prompt...] -m <provider:model> [flags]
 ```
 
 Pass the prompt as arguments, with `--prompt`, or as `-` to read stdin.
@@ -36,7 +36,7 @@ Pass the prompt as arguments, with `--prompt`, or as `-` to read stdin.
 | `--timeout` | How long to wait for the result (default 20m) |
 | `--poll-interval` | Time between status checks (default: the provider's, or 3s) |
 
-Plus the [global flags](overview.md#global-flags). A model accepts only some of these; `imgplug models show <provider:model>` lists which.
+Plus the [global flags](overview.md#global-flags). A model accepts only some of these; `img-cli models show <provider:model>` lists which.
 
 ## See also
 

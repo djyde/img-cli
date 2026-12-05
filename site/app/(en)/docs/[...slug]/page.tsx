@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const slug = (await params).slug.join("/");
   const doc = getDoc("en", slug);
   const description = doc.lead ? htmlToText(doc.lead) : langs.en.meta.description;
-  return pageMetadata("en", `/docs/${slug}/`, `${doc.title} · imgplug`, description);
+  return pageMetadata("en", `/docs/${slug}/`, `${doc.title} · img-cli`, description);
 }
 
 export default async function Page({ params }: Props) {

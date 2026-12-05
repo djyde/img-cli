@@ -9,7 +9,7 @@ provider 文件可以包含的所有键。分步讲解见[编写 provider](writi
 | 键 | 必填 | 含义 |
 | - | - | - |
 | `schema` | 是 | 文件格式版本。总是 `1`。 |
-| `name` | 是 | 小写字母、数字和短横线。用于 `-m name:model`、`provider login name` 和 `$IMGPLUG_<NAME>_KEY`。 |
+| `name` | 是 | 小写字母、数字和短横线。用于 `-m name:model`、`provider login name` 和 `$IMG_CLI_<NAME>_KEY`。 |
 | `title` | | 显示名称。 |
 | `description` | | 用一句话说明这个 provider 提供什么。从 GitHub 或 URL 安装时会显示。 |
 | `homepage` | | 厂商或这个文件的网页。 |
@@ -25,12 +25,12 @@ provider 文件可以包含的所有键。分步讲解见[编写 provider](writi
 | `type` | `bearer`（默认）发送 `Authorization: Bearer <key>`；`header` 把 key 放在 `header` 指定的请求头中发送；`query` 把它作为 `query` 指定的查询参数添加。 |
 | `header` | 请求头名称，用于 `type = "header"`，例如 `x-goog-api-key`。 |
 | `query` | 参数名称，用于 `type = "query"`。 |
-| `env` | 额外读取 key 的环境变量，例如 `LAOZHANG_API_KEY`。`$IMGPLUG_<NAME>_KEY` 总是最先读取。 |
+| `env` | 额外读取 key 的环境变量，例如 `LAOZHANG_API_KEY`。`$IMG_CLI_<NAME>_KEY` 总是最先读取。 |
 | `key_url` | 用户创建 key 的地址；`provider login` 会显示它。 |
 
 ## `[hosts]`
 
-按名称列出的备用 origin，用 `imgplug provider host <name> <host>` 选择：
+按名称列出的备用 origin，用 `img-cli provider host <name> <host>` 选择：
 
 ```toml
 [hosts]
@@ -48,7 +48,7 @@ cn = "https://grsai.dakka.com.cn"
 | `poll` | `"METHOD /path"`，是模板。查询 task。同步 API 省略。 |
 | `poll_every` | 两次轮询的间隔，例如 `"10s"`。图像和语音默认 3s，视频默认 5s。 |
 | `media` | API 对输入文件只接受公开 URL 时设为 `"url"`；此时本地文件会被拒绝。 |
-| `idempotency` | 请求头名称，用于 API 按其中的 key 对提交去重的情况。设置后 imgplug 每次提交都发送一个新的 UUID，并在网络错误和服务器错误后重试提交。不设置时，提交从不重试。 |
+| `idempotency` | 请求头名称，用于 API 按其中的 key 对提交去重的情况。设置后 img-cli 每次提交都发送一个新的 UUID，并在网络错误和服务器错误后重试提交。不设置时，提交从不重试。 |
 
 ### `[apis.<name>.result]`
 
@@ -169,7 +169,7 @@ Go 的内置函数同样可用：`if`、`with`、`range`、`or`、`and`、`eq`�
 | `items` | 模型数组的路径；响应本身就是数组时留空。 |
 | `id` | 条目中 id 的路径。默认 `id`。 |
 | `kind` | 条目中厂商模态的路径。 |
-| `kinds` | 从厂商模态到 imgplug kind 的映射，例如 `{ audio = "speech" }`。 |
+| `kinds` | 从厂商模态到 img-cli kind 的映射，例如 `{ audio = "speech" }`。 |
 | `apis` | 从 kind 到所用 API 的映射。kind 不在此映射中的模型会被跳过。 |
 | `cache` | 列表保留多久，例如 `"6h"`。默认 24h。 |
 
@@ -200,7 +200,7 @@ template = '''
 '''
 ```
 
-如果详情请求失败，imgplug 会给出警告，并不加检查地发送参数。
+如果详情请求失败，img-cli 会给出警告，并不加检查地发送参数。
 
 ## `[balance]`
 

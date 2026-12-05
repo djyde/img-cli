@@ -7,14 +7,14 @@
 ## 快速上手
 
 ```sh
-imgplug balance
-imgplug balance --provider vibetoken
+img-cli balance
+img-cli balance --provider vibetoken
 ```
 
 ## 用法
 
 ```sh
-imgplug balance [--provider <name>]
+img-cli balance [--provider <name>]
 ```
 
 | 参数 | 含义 |

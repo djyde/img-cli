@@ -7,13 +7,13 @@
 ## 快速上手
 
 ```sh
-imgplug speech -m vibetoken:minimax/speech-2.8-hd "Welcome back." --voice English_Graceful_Lady -o hello.mp3
+img-cli speech -m vibetoken:minimax/speech-2.8-hd "Welcome back." --voice English_Graceful_Lady -o hello.mp3
 ```
 
 ## 用法
 
 ```sh
-imgplug speech [text...] -m <provider:model> [flags]
+img-cli speech [text...] -m <provider:model> [flags]
 ```
 
 文本可以作为参数传入，也可以用 `--prompt` 传入，或者传 `-` 从 stdin 读取。
@@ -31,7 +31,7 @@ imgplug speech [text...] -m <provider:model> [flags]
 | `--timeout` | 等待结果的时长（默认 20m） |
 | `--poll-interval` | 查询状态的间隔，用于以 task 方式生成语音的 provider |
 
-此外还有[全局参数](overview.md#全局参数)。`imgplug models show <provider:model>` 会列出模型的音色和格式。
+此外还有[全局参数](overview.md#全局参数)。`img-cli models show <provider:model>` 会列出模型的音色和格式。
 
 ## 另见
 

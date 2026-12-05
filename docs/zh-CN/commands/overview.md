@@ -2,19 +2,19 @@
 
 [English](../../commands/overview.md)
 
-imgplug 的全部命令，按用途分组。`imgplug <command> --help` 会显示同样的内容，并附带示例。
+img-cli 的全部命令，按用途分组。`img-cli <command> --help` 会显示同样的内容，并附带示例。
 
 ## 命令结构
 
 ```sh
-imgplug <command> [subcommand] [arguments] [flags]
+img-cli <command> [subcommand] [arguments] [flags]
 ```
 
 全局参数可以放在命令之前，也可以放在之后：
 
 ```sh
-imgplug --json image -m grsai:nano-banana-2.1 "a fox"
-imgplug image -m grsai:nano-banana-2.1 "a fox" --json
+img-cli --json image -m grsai:nano-banana-2.1 "a fox"
+img-cli image -m grsai:nano-banana-2.1 "a fox" --json
 ```
 
 ## 命令分组
@@ -53,9 +53,9 @@ imgplug image -m grsai:nano-banana-2.1 "a fox" --json
 
 | 变量 | 含义 |
 | - | - |
-| `IMGPLUG_<NAME>_KEY` | provider `<name>` 的 API key；短横线换成下划线 |
-| `IMGPLUG_CONFIG_DIR` | 把配置、provider、task 和缓存都放在这个目录中 |
-| `IMGPLUG_VERSION`, `IMGPLUG_INSTALL_DIR`, `IMGPLUG_DOWNLOAD_URL` | 安装脚本的选项；见[安装](../installation.md) |
+| `IMG_CLI_<NAME>_KEY` | provider `<name>` 的 API key；短横线换成下划线 |
+| `IMG_CLI_CONFIG_DIR` | 把配置、provider、task 和缓存都放在这个目录中 |
+| `IMG_CLI_VERSION`, `IMG_CLI_INSTALL_DIR`, `IMG_CLI_DOWNLOAD_URL` | 安装脚本的选项；见[安装](../installation.md) |
 
 ## 退出码
 

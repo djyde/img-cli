@@ -7,8 +7,8 @@
 ## 快速上手
 
 ```sh
-imgplug task list
-imgplug task wait 8a1c2e44b0f1 -o out/
+img-cli task list
+img-cli task wait 8a1c2e44b0f1 -o out/
 ```
 
 ## 子命令
@@ -20,15 +20,15 @@ imgplug task wait 8a1c2e44b0f1 -o out/
 ## task get
 
 ```sh
-imgplug task get <task> [-o <out>]
+img-cli task get <task> [-o <out>]
 ```
 
-显示一个 task。如果它还没完成，imgplug 会向 provider 查询一次当前状态。`-o` 保存它的结果。
+显示一个 task。如果它还没完成，img-cli 会向 provider 查询一次当前状态。`-o` 保存它的结果。
 
 ## task wait
 
 ```sh
-imgplug task wait <task> [-o <out>] [--timeout <duration>] [--poll-interval <duration>]
+img-cli task wait <task> [-o <out>] [--timeout <duration>] [--poll-interval <duration>]
 ```
 
 等到 task 完成，然后输出或保存结果。在用了 `--no-wait`、等待超时（退出码 8）或按了 Ctrl-C 之后使用。
@@ -42,7 +42,7 @@ imgplug task wait <task> [-o <out>] [--timeout <duration>] [--poll-interval <dur
 ## task list
 
 ```sh
-imgplug task list [--limit <n>]
+img-cli task list [--limit <n>]
 ```
 
 最近的 task，最新的在前。`--limit` 设置数量（默认 20；`0` 表示全部）。

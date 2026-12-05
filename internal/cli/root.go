@@ -1,4 +1,4 @@
-// Package cli is the imgplug command line. Its commands and flags are fixed;
+// Package cli is the img-cli command line. Its commands and flags are fixed;
 // provider files adapt them to each vendor at run time.
 package cli
 

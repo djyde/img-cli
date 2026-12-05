@@ -7,14 +7,14 @@ Generate a video from a prompt, frames, or reference images.
 ## Quick start
 
 ```sh
-imgplug video -m vibetoken:bytedance/seedance-2-t2v "a cat playing piano" --duration 5 --aspect 16:9
-imgplug video -m laozhang:MiniMax-H3 "camera zooms out" --first-frame https://example.com/a.png --resolution 768p --duration 6
+img-cli video -m vibetoken:bytedance/seedance-2-t2v "a cat playing piano" --duration 5 --aspect 16:9
+img-cli video -m laozhang:MiniMax-H3 "camera zooms out" --first-frame https://example.com/a.png --resolution 768p --duration 6
 ```
 
 ## Usage
 
 ```sh
-imgplug video [prompt...] -m <provider:model> [flags]
+img-cli video [prompt...] -m <provider:model> [flags]
 ```
 
 Pass the prompt as arguments, with `--prompt`, or as `-` to read stdin.
@@ -39,7 +39,7 @@ Pass the prompt as arguments, with `--prompt`, or as `-` to read stdin.
 | `--timeout` | How long to wait for the result (default 20m) |
 | `--poll-interval` | Time between status checks (default: the provider's, or 5s) |
 
-Plus the [global flags](overview.md#global-flags). A model accepts only some of these; `imgplug models show <provider:model>` lists which.
+Plus the [global flags](overview.md#global-flags). A model accepts only some of these; `img-cli models show <provider:model>` lists which.
 
 ## See also
 

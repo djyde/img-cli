@@ -1,6 +1,6 @@
 // Serves the static site, plus the installers straight from the repository,
-// so `curl -fsSL https://vt-cli.lutaonan.com/install.sh | bash` and
-// `irm https://vt-cli.lutaonan.com/install.ps1 | iex` always run the
+// so `curl -fsSL https://img-cli.dev/install.sh | bash` and
+// `irm https://img-cli.dev/install.ps1 | iex` always run the
 // committed scripts.
 import installSh from "../../install.sh";
 import installPs1 from "../../install.ps1";

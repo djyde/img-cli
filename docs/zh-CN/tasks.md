@@ -2,7 +2,7 @@
 
 [English](../tasks.md)
 
-每次生成都是一个 task。imgplug 提交它、等待它、保存结果，并在本地留下记录，方便你以后回来查看。
+每次生成都是一个 task。img-cli 提交它、等待它、保存结果，并在本地留下记录，方便你以后回来查看。
 
 ## 等待
 
@@ -20,15 +20,15 @@ submitted image task 272c496cf2cc (remote id 5d3d823c-…)
 `--no-wait` 在提交后立即返回 task id：
 
 ```sh
-imgplug video -m vibetoken:bytedance/seedance-2-t2v "a cat playing piano" --no-wait
-imgplug task wait 8a1c2e44b0f1 -o out/
+img-cli video -m vibetoken:bytedance/seedance-2-t2v "a cat playing piano" --no-wait
+img-cli task wait 8a1c2e44b0f1 -o out/
 ```
 
-按 Ctrl-C、关闭终端或等待超时，都只会停止等待。task 仍在 provider 那边运行；`imgplug task wait <task>` 可以接着等。
+按 Ctrl-C、关闭终端或等待超时，都只会停止等待。task 仍在 provider 那边运行；`img-cli task wait <task>` 可以接着等。
 
 ## 保存结果
 
-不加 `-o` 时，imgplug 输出结果的 URL。加上 `-o`：
+不加 `-o` 时，img-cli 输出结果的 URL。加上 `-o`：
 
 - `-o out/` 把所有结果保存到 `out/`，文件名为 `<task>.<ext>`；有多个结果时为 `<task>-1.<ext>`、`<task>-2.<ext>`。
 - `-o cat.png` 把唯一的结果保存到这个文件。
@@ -42,9 +42,9 @@ imgplug task wait 8a1c2e44b0f1 -o out/
 每个 task 都以一个短 id 记录在本地，包括它的 provider、模型、状态、结果和费用：
 
 ```sh
-imgplug task list                 # 20 most recent; --limit 0 for all
-imgplug task get 8a1c2e44b0f1     # one task; asks the provider if it isn't finished
-imgplug task get 8a1c2e44b0f1 -o out/
+img-cli task list                 # 20 most recent; --limit 0 for all
+img-cli task get 8a1c2e44b0f1     # one task; asks the provider if it isn't finished
+img-cli task get 8a1c2e44b0f1 -o out/
 ```
 
 task 会记住它被发送到的 host，所以更改 provider 的 host 不会丢失之前的 task。
@@ -65,4 +65,4 @@ provider 返回费用时，它会记在 task 中，单位是该 provider 的货�
 cost:       0.084 CNY
 ```
 
-`imgplug balance` 显示所有插件支持查询余额的 provider 的账户余额。
+`img-cli balance` 显示所有插件支持查询余额的 provider 的账户余额。

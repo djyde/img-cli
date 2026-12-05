@@ -2,39 +2,39 @@
 
 [中文](zh-CN/authentication.md)
 
-Each provider has its own API key, from that vendor's dashboard. imgplug stores it in your system keychain and sends it only to that provider.
+Each provider has its own API key, from that vendor's dashboard. img-cli stores it in your system keychain and sends it only to that provider.
 
 ## Save a key
 
 Install the provider first, then log in:
 
 ```sh
-imgplug provider add vibetoken
-imgplug provider login vibetoken
+img-cli provider add vibetoken
+img-cli provider login vibetoken
 ```
 
 Paste the key at the hidden prompt. To pass it from a script, pipe it in:
 
 ```sh
-echo "$KEY" | imgplug provider login vibetoken
+echo "$KEY" | img-cli provider login vibetoken
 ```
 
 The key goes into the system keychain: macOS Keychain, Windows Credential Manager, or Secret Service on Linux. Where there is no keychain, or with `--file`, it goes into the config file, readable only by you:
 
 ```sh
-imgplug provider login vibetoken --file
+img-cli provider login vibetoken --file
 ```
 
 ## Where keys come from
 
-For each request imgplug looks for the provider's key in this order:
+For each request img-cli looks for the provider's key in this order:
 
-1. `IMGPLUG_<NAME>_KEY`, such as `IMGPLUG_GRSAI_KEY`; for `my-vendor` it is `IMGPLUG_MY_VENDOR_KEY`.
+1. `IMG_CLI_<NAME>_KEY`, such as `IMG_CLI_GRSAI_KEY`; for `my-vendor` it is `IMG_CLI_MY_VENDOR_KEY`.
 2. The variable the plugin names in `auth.env`, if any. LaoZhang reads `LAOZHANG_API_KEY`.
 3. The system keychain.
 4. The config file.
 
-`imgplug provider list` shows where each provider's key comes from:
+`img-cli provider list` shows where each provider's key comes from:
 
 ```text
 NAME         TITLE         BASE URL                 KEY
@@ -48,8 +48,8 @@ vibetoken *  VibeToken     https://vibetoken.cn     keyring
 Set the environment variable from your CI secrets instead of logging in:
 
 ```sh
-export IMGPLUG_VIBETOKEN_KEY="$VIBETOKEN_API_KEY"
-imgplug image -m vibetoken:bytedance/seedream-5.0-flash "a fox" -o out/
+export IMG_CLI_VIBETOKEN_KEY="$VIBETOKEN_API_KEY"
+img-cli image -m vibetoken:bytedance/seedream-5.0-flash "a fox" -o out/
 ```
 
 See [Scripts and CI](ci.md).
@@ -61,15 +61,15 @@ Log in yourself, in your own terminal. Don't paste an API key into a chat with a
 ## Remove a key
 
 ```sh
-imgplug provider logout vibetoken
+img-cli provider logout vibetoken
 ```
 
-`imgplug provider remove <name>` also deletes the key, along with the plugin.
+`img-cli provider remove <name>` also deletes the key, along with the plugin.
 
 ## Errors
 
 A missing or rejected key exits with code 3:
 
 ```text
-error: no API key for vibetoken: run `imgplug provider login vibetoken` or set $IMGPLUG_VIBETOKEN_KEY
+error: no API key for vibetoken: run `img-cli provider login vibetoken` or set $IMG_CLI_VIBETOKEN_KEY
 ```

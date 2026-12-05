@@ -5,7 +5,7 @@
 ## Layout
 
 ```
-cmd/imgplug/          entry point
+cmd/img-cli/          entry point
 internal/cli/         cobra command tree, output, and exit codes
 internal/engine/      runs a provider: validation, submit, poll, results, catalog
 internal/tmpl/        template rendering and response paths
@@ -17,7 +17,7 @@ internal/config/      config file, keychain, task records
 providers/            official provider files, embedded in the binary
 install.sh            the curl | bash installer
 install.ps1           the irm | iex installer for Windows
-site/                 vt-cli.lutaonan.com (Next.js, Cloudflare Workers)
+site/                 img-cli.dev (Next.js, Cloudflare Workers)
 ```
 
 The engine must not know any vendor. Vendor differences belong in provider files; an API format that many vendors copy and that templates cannot express may become a built-in protocol.
@@ -25,7 +25,7 @@ The engine must not know any vendor. Vendor differences belong in provider files
 ## Build and test
 
 ```sh
-make build   # ./bin/imgplug
+make build   # ./bin/img-cli
 make test    # go vet + go test
 ```
 
@@ -43,7 +43,7 @@ git tag v0.2.0 && git push origin v0.2.0
 
 GitHub Actions runs the tests, builds linux, darwin, and windows for amd64 and arm64 with GoReleaser, and publishes a GitHub Release.
 
-Release archives have no version in their name (`imgplug_<os>_<arch>.tar.gz`) and `install.sh` and `install.ps1` rely on that, so change them together.
+Release archives have no version in their name (`img-cli_<os>_<arch>.tar.gz`) and `install.sh` and `install.ps1` rely on that, so change them together.
 
 ## Website
 

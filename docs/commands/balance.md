@@ -7,14 +7,14 @@ Show the account balance at each provider.
 ## Quick start
 
 ```sh
-imgplug balance
-imgplug balance --provider vibetoken
+img-cli balance
+img-cli balance --provider vibetoken
 ```
 
 ## Usage
 
 ```sh
-imgplug balance [--provider <name>]
+img-cli balance [--provider <name>]
 ```
 
 | Flag | Meaning |

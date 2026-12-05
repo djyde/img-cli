@@ -20,10 +20,10 @@ import (
 )
 
 // EnvConfigDir overrides the configuration directory.
-const EnvConfigDir = "IMGPLUG_CONFIG_DIR"
+const EnvConfigDir = "IMG_CLI_CONFIG_DIR"
 
 // App is the program name, used for directories and the keychain entry.
-const App = "imgplug"
+const App = "img-cli"
 
 // Config is config.json. Every field is optional.
 type Config struct {
@@ -128,12 +128,12 @@ const (
 )
 
 // KeyEnv is the environment variable for a provider's key, such as
-// IMGPLUG_MY_PROVIDER_KEY.
+// IMG_CLI_MY_PROVIDER_KEY.
 func KeyEnv(provider string) string {
-	return "IMGPLUG_" + strings.ToUpper(strings.ReplaceAll(provider, "-", "_")) + "_KEY"
+	return "IMG_CLI_" + strings.ToUpper(strings.ReplaceAll(provider, "-", "_")) + "_KEY"
 }
 
-// Key finds a provider's API key: $IMGPLUG_<NAME>_KEY, then extraEnv (the
+// Key finds a provider's API key: $IMG_CLI_<NAME>_KEY, then extraEnv (the
 // provider file's auth.env), then the keychain, then the config file.
 func (c *Config) Key(provider, extraEnv string) (key, source string) {
 	if k := os.Getenv(KeyEnv(provider)); k != "" {

@@ -25,7 +25,7 @@ var (
 )
 
 // The file a repository shares when add is given only owner/repo.
-const repoFile = "imgplug.toml"
+const repoFile = "img-cli.toml"
 
 var (
 	githubRE = regexp.MustCompile(`^([A-Za-z0-9][A-Za-z0-9-]*)/([A-Za-z0-9._-]+)(/[^@\s]+)?(?:@(\S+))?$`)
@@ -34,8 +34,8 @@ var (
 
 // An installed file starts with these comments, so update can fetch it again.
 const (
-	sourceTag = "# imgplug-source: "
-	commitTag = "# imgplug-commit: "
+	sourceTag = "# img-cli-source: "
+	commitTag = "# img-cli-commit: "
 )
 
 // sourceSpec turns what was passed to provider add into a source recorded in

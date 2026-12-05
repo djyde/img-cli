@@ -2,19 +2,19 @@
 
 [中文](../zh-CN/commands/overview.md)
 
-Every imgplug command, grouped by what it does. `imgplug <command> --help` shows the same with examples.
+Every img-cli command, grouped by what it does. `img-cli <command> --help` shows the same with examples.
 
 ## Command structure
 
 ```sh
-imgplug <command> [subcommand] [arguments] [flags]
+img-cli <command> [subcommand] [arguments] [flags]
 ```
 
 Global flags can go before or after the command:
 
 ```sh
-imgplug --json image -m grsai:nano-banana-2.1 "a fox"
-imgplug image -m grsai:nano-banana-2.1 "a fox" --json
+img-cli --json image -m grsai:nano-banana-2.1 "a fox"
+img-cli image -m grsai:nano-banana-2.1 "a fox" --json
 ```
 
 ## Command families
@@ -53,9 +53,9 @@ imgplug image -m grsai:nano-banana-2.1 "a fox" --json
 
 | Variable | Meaning |
 | - | - |
-| `IMGPLUG_<NAME>_KEY` | API key for provider `<name>`; dashes become underscores |
-| `IMGPLUG_CONFIG_DIR` | Keep config, providers, tasks, and cache in this directory |
-| `IMGPLUG_VERSION`, `IMGPLUG_INSTALL_DIR`, `IMGPLUG_DOWNLOAD_URL` | Installer options; see [Installation](../installation.md) |
+| `IMG_CLI_<NAME>_KEY` | API key for provider `<name>`; dashes become underscores |
+| `IMG_CLI_CONFIG_DIR` | Keep config, providers, tasks, and cache in this directory |
+| `IMG_CLI_VERSION`, `IMG_CLI_INSTALL_DIR`, `IMG_CLI_DOWNLOAD_URL` | Installer options; see [Installation](../installation.md) |
 
 ## Exit codes
 
