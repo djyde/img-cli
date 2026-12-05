@@ -1,0 +1,90 @@
+schema = 1
+name = "azure"
+title = "Azure OpenAI"
+description = "Azure OpenAI in Microsoft Foundry: GPT Image, text to speech, and Sora 2 video on your own resource."
+homepage = "https://learn.microsoft.com/azure/foundry/openai/"
+author = "img-cli"
+# Every Azure resource has its own endpoint. Point img-cli at yours with:
+#   img-cli provider host azure https://<resource>.openai.azure.com/openai
+# (https://<resource>.services.ai.azure.com/openai works too.) Requests go to
+# the OpenAI-compatible v1 API under it, such as /openai/v1/images/generations.
+base_url = "https://YOUR-RESOURCE.openai.azure.com/openai"
+
+[auth]
+type = "header"
+header = "api-key"
+env = "AZURE_OPENAI_API_KEY"
+key_url = "https://portal.azure.com/#view/Microsoft_Azure_ProjectOxford/CognitiveServicesHub/~/OpenAI"
+
+# The v1 API takes no dated api-version. Microsoft's REST reference adds
+# ?api-version=preview to the image, speech, and video paths, while its OpenAI
+# SDK samples send none; this file sends none, like the SDK. Costs are billed
+# to the Azure subscription, not reported per request.
+#
+# The model id is the deployment name. The models below are named after the
+# usual deployment names, which are the model names. A deployment with another
+# name, such as "my-image", needs its own [[models]] entry with that id and
+# the same api and supports as its model.
+
+# GPT Image. --ref sends up to 16 PNG or JPEG images to /v1/images/edits.
+# Images always come back as base64.
+
+# --size is auto or WIDTHxHEIGHT: both edges multiples of 16, at most 3840 px
+# each, 655,360 to 8,294,400 pixels in total, and an aspect ratio within 3:1.
+[[models]]
+id = "gpt-image-2.5-sunburst"
+kind = "image"
+api = "openai-images"
+supports = { size = true, n = "1..10", ref = 16 }
+
+[[models]]
+id = "gpt-image-2.5-flare"
+kind = "image"
+api = "openai-images"
+supports = { size = true, n = "1..10", ref = 16 }
+
+[[models]]
+id = "gpt-image-2"
+kind = "image"
+api = "openai-images"
+supports = { size = true, n = "1..10", ref = 16 }
+
+[[models]]
+id = "gpt-image-1.5"
+kind = "image"
+api = "openai-images"
+supports = { size = ["auto", "1024x1024", "1536x1024", "1024x1536"], n = "1..10", ref = 16 }
+
+[[models]]
+id = "gpt-image-1-mini"
+kind = "image"
+api = "openai-images"
+supports = { size = ["auto", "1024x1024", "1536x1024", "1024x1536"], n = "1..10", ref = 16 }
+
+# Text to speech, up to 4,096 characters. The response body is the audio.
+[[models]]
+id = "gpt-4o-mini-tts"
+kind = "speech"
+api = "openai-speech"
+supports = { voice = ["alloy", "ash", "ballad", "coral", "echo", "fable", "nova", "onyx", "sage", "shimmer", "verse", "marin", "cedar"], speed = "0.25..4", format = ["mp3", "opus", "aac", "flac", "wav", "pcm"] }
+
+# tts and tts-hd retire on 2026-12-15.
+[[models]]
+id = "tts"
+kind = "speech"
+api = "openai-speech"
+supports = { voice = ["alloy", "echo", "fable", "onyx", "nova", "shimmer"], speed = "0.25..4", format = ["mp3", "opus", "aac", "flac", "wav", "pcm"] }
+
+[[models]]
+id = "tts-hd"
+kind = "speech"
+api = "openai-speech"
+supports = { voice = ["alloy", "echo", "fable", "onyx", "nova", "shimmer"], speed = "0.25..4", format = ["mp3", "opus", "aac", "flac", "wav", "pcm"] }
+
+# Sora 2 (preview), with audio. --resolution is 1280x720 or 720x1280; a
+# --first-frame image must have exactly that size.
+[[models]]
+id = "sora-2"
+kind = "video"
+api = "openai-videos"
+supports = { duration = ["4", "8", "12"], resolution = ["1280x720", "720x1280"], first_frame = true }

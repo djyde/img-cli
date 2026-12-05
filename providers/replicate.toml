@@ -1,0 +1,564 @@
+schema = 1
+name = "replicate"
+title = "Replicate"
+description = "Official image, video, speech, and music models on Replicate: FLUX, Nano Banana, Seedream, Veo, Kling, Seedance, MiniMax, Lyria, and more."
+homepage = "https://replicate.com/collections/official"
+author = "img-cli"
+base_url = "https://api.replicate.com"
+
+[auth]
+type = "bearer"
+env = "REPLICATE_API_TOKEN"
+key_url = "https://replicate.com/account/api-tokens"
+
+# Every official model runs at POST /v1/models/{owner}/{name}/predictions, so
+# the model id is "owner/name" and goes into the path as is. The prediction is
+# then polled at GET /v1/predictions/{id}. Inputs go in "input"; each model
+# names them its own way, so a model's `fields` gives the names that differ
+# from the defaults below. Files are sent as URLs, or as data URIs for local
+# files, which Replicate accepts for every file input.
+#
+# `output` is a URL string for some models and an array of URLs for others.
+# A result path reads one shape only, so image models come in two APIs:
+# `image` for a single URL and `images` for an array. Every video, speech,
+# and music model here returns a single URL.
+#
+# Fields used by the templates:
+#   prompt        key of the prompt (default "prompt"; "text" for most speech)
+#   aspect        key of --aspect (default "aspect_ratio")
+#   size          key of --size (default "resolution")
+#   resolution    key of --resolution (default "resolution")
+#   n             key of --n (default "num_outputs")
+#   ref           key of a single reference image, for models that take one
+#   refs          key of the reference image list (default "image_input"
+#                 for images, "reference_images" for video)
+#   first_frame   key of --first-frame (default "image")
+#   last_frame    key of --last-frame (default "last_frame_image")
+#   frames        key of one list that holds the first and last frames
+#   audio         key of --audio (default "generate_audio")
+#   duration_type "string" when the model takes the duration as a string
+#   duration_ms   key of the duration in milliseconds, for music
+#   voice         key of --voice (default "voice")
+#   format        key of --format (default "output_format")
+#   instrumental  key of --instrumental (default "is_instrumental")
+
+[apis.image]
+submit = "POST /v1/models/{{.Model}}/predictions"
+poll = "GET /v1/predictions/{{.ID}}"
+body = '''
+{
+  "input": {
+    {{json (default "prompt" .Fields.prompt)}}: {{json .Prompt}},
+    {{json (default "aspect_ratio" .Fields.aspect)}}: {{json .Aspect}},
+    {{json (default "resolution" .Fields.size)}}: {{json .Size}},
+    {{json (default "num_outputs" .Fields.n)}}: {{json .N}},
+    "seed": {{json .Seed}},
+    "negative_prompt": {{json .Negative}},
+    {{with .Refs}}{{if $.Fields.ref}}
+    {{json $.Fields.ref}}: {{with index . 0}}{{json (or .URL .DataURI)}}{{end}},
+    {{else}}
+    {{json (default "image_input" $.Fields.refs)}}: [{{range .}}{{json (or .URL .DataURI)}},{{end}}],
+    {{end}}{{end}}
+  },
+}
+'''
+
+[apis.image.result]
+id = "id"
+status = "status"
+done = ["succeeded"]
+failed = ["failed", "canceled", "aborted"]
+outputs = "output"
+error = "error"
+
+# The same request for models whose output is an array of URLs.
+[apis.images]
+submit = "POST /v1/models/{{.Model}}/predictions"
+poll = "GET /v1/predictions/{{.ID}}"
+body = '''
+{
+  "input": {
+    {{json (default "prompt" .Fields.prompt)}}: {{json .Prompt}},
+    {{json (default "aspect_ratio" .Fields.aspect)}}: {{json .Aspect}},
+    {{json (default "resolution" .Fields.size)}}: {{json .Size}},
+    {{json (default "num_outputs" .Fields.n)}}: {{json .N}},
+    "seed": {{json .Seed}},
+    "negative_prompt": {{json .Negative}},
+    {{with .Refs}}{{if $.Fields.ref}}
+    {{json $.Fields.ref}}: {{with index . 0}}{{json (or .URL .DataURI)}}{{end}},
+    {{else}}
+    {{json (default "image_input" $.Fields.refs)}}: [{{range .}}{{json (or .URL .DataURI)}},{{end}}],
+    {{end}}{{end}}
+  },
+}
+'''
+
+[apis.images.result]
+id = "id"
+status = "status"
+done = ["succeeded"]
+failed = ["failed", "canceled", "aborted"]
+outputs = "output[]"
+error = "error"
+
+[apis.video]
+submit = "POST /v1/models/{{.Model}}/predictions"
+poll = "GET /v1/predictions/{{.ID}}"
+poll_every = "10s"
+body = '''
+{
+  "input": {
+    "prompt": {{json .Prompt}},
+    {{json (default "aspect_ratio" .Fields.aspect)}}: {{json .Aspect}},
+    {{json (default "resolution" .Fields.resolution)}}: {{json .Resolution}},
+    {{with .Duration}}"duration": {{if eq $.Fields.duration_type "string"}}"{{json .}}"{{else}}{{json .}}{{end}},{{end}}
+    "seed": {{json .Seed}},
+    "negative_prompt": {{json .Negative}},
+    {{json (default "generate_audio" .Fields.audio)}}: {{json .Audio}},
+    {{if .Fields.frames}}{{if or .FirstFrame .LastFrame}}
+    {{json .Fields.frames}}: [
+      {{with .FirstFrame}}{{json (or .URL .DataURI)}},{{end}}
+      {{with .LastFrame}}{{json (or .URL .DataURI)}},{{end}}
+    ],
+    {{end}}{{else}}
+    {{with .FirstFrame}}{{json (default "image" $.Fields.first_frame)}}: {{json (or .URL .DataURI)}},{{end}}
+    {{with .LastFrame}}{{json (default "last_frame_image" $.Fields.last_frame)}}: {{json (or .URL .DataURI)}},{{end}}
+    {{end}}
+    {{with .Refs}}{{json (default "reference_images" $.Fields.refs)}}: [{{range .}}{{json (or .URL .DataURI)}},{{end}}],{{end}}
+  },
+}
+'''
+
+[apis.video.result]
+id = "id"
+status = "status"
+done = ["succeeded"]
+failed = ["failed", "canceled", "aborted"]
+outputs = "output"
+error = "error"
+
+[apis.speech]
+submit = "POST /v1/models/{{.Model}}/predictions"
+poll = "GET /v1/predictions/{{.ID}}"
+body = '''
+{
+  "input": {
+    {{json (default "text" .Fields.prompt)}}: {{json .Prompt}},
+    {{json (default "voice" .Fields.voice)}}: {{json .Voice}},
+    "speed": {{json .Speed}},
+    {{json (default "output_format" .Fields.format)}}: {{json .Format}},
+  },
+}
+'''
+
+[apis.speech.result]
+id = "id"
+status = "status"
+done = ["succeeded"]
+failed = ["failed", "canceled", "aborted"]
+outputs = "output"
+error = "error"
+
+[apis.music]
+submit = "POST /v1/models/{{.Model}}/predictions"
+poll = "GET /v1/predictions/{{.ID}}"
+body = '''
+{
+  "input": {
+    "prompt": {{json .Prompt}},
+    {{if .Fields.duration_ms}}{{json .Fields.duration_ms}}: {{json (mul .Duration 1000)}},{{else}}"duration": {{json .Duration}},{{end}}
+    "lyrics": {{json .Lyrics}},
+    {{json (default "is_instrumental" .Fields.instrumental)}}: {{json .Instrumental}},
+    "seed": {{json .Seed}},
+    "output_format": {{json .Format}},
+  },
+}
+'''
+
+[apis.music.result]
+id = "id"
+status = "status"
+done = ["succeeded"]
+failed = ["failed", "canceled", "aborted"]
+outputs = "output"
+error = "error"
+
+# ---------------------------------------------------------------- image
+
+[[models]]
+id = "google/nano-banana-2.1"
+kind = "image"
+api = "image"
+supports = { aspect = ["1:1", "1:4", "1:8", "2:3", "3:2", "3:4", "4:1", "4:3", "4:5", "5:4", "8:1", "9:16", "16:9", "21:9"], size = ["1K", "2K", "4K"], ref = 14 }
+
+[[models]]
+id = "google/nano-banana-2"
+kind = "image"
+api = "image"
+supports = { aspect = ["1:1", "1:4", "1:8", "2:3", "3:2", "3:4", "4:1", "4:3", "4:5", "5:4", "8:1", "9:16", "16:9", "21:9"], size = ["1K", "2K", "4K"], ref = 14 }
+
+[[models]]
+id = "google/nano-banana-pro"
+kind = "image"
+api = "image"
+supports = { aspect = ["1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9"], size = ["1K", "2K", "4K"], ref = 14 }
+
+[[models]]
+id = "black-forest-labs/flux-3-image"
+kind = "image"
+api = "image"
+fields = { refs = "images" }
+supports = { aspect = ["auto", "21:9", "2:1", "16:9", "3:2", "7:5", "4:3", "5:4", "1:1", "4:5", "3:4", "5:7", "2:3", "9:16", "1:2", "9:21"], size = ["768sq", "1k", "1.5k", "2k", "4k"], ref = 10 }
+
+[[models]]
+id = "black-forest-labs/flux-2-max"
+kind = "image"
+api = "image"
+fields = { refs = "input_images" }
+supports = { aspect = ["1:1", "16:9", "3:2", "2:3", "4:5", "5:4", "9:16", "3:4", "4:3"], size = ["0.5 MP", "1 MP", "2 MP", "4 MP"], seed = true, ref = 8 }
+
+[[models]]
+id = "black-forest-labs/flux-2-pro"
+kind = "image"
+api = "image"
+fields = { refs = "input_images" }
+supports = { aspect = ["1:1", "16:9", "3:2", "2:3", "4:5", "5:4", "9:16", "3:4", "4:3"], size = ["0.5 MP", "1 MP", "2 MP", "4 MP"], seed = true, ref = 8 }
+
+[[models]]
+id = "black-forest-labs/flux-1.1-pro-ultra"
+kind = "image"
+api = "image"
+fields = { ref = "image_prompt" }
+supports = { aspect = ["21:9", "16:9", "3:2", "4:3", "5:4", "1:1", "4:5", "3:4", "2:3", "9:16", "9:21"], seed = true, ref = 1 }
+
+[[models]]
+id = "black-forest-labs/flux-kontext-pro"
+kind = "image"
+api = "image"
+fields = { ref = "input_image" }
+supports = { aspect = ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "4:5", "5:4", "21:9", "9:21", "2:1", "1:2"], seed = true, ref = 1 }
+
+[[models]]
+id = "black-forest-labs/flux-schnell"
+kind = "image"
+api = "images"
+supports = { aspect = ["1:1", "16:9", "21:9", "3:2", "2:3", "4:5", "5:4", "3:4", "4:3", "9:16", "9:21"], n = "1..4", seed = true }
+
+[[models]]
+id = "bytedance/seedream-5-pro"
+kind = "image"
+api = "images"
+fields = { size = "size" }
+supports = { aspect = ["1:1", "4:3", "3:4", "16:9", "9:16", "3:2", "2:3", "21:9"], size = ["1K", "2K"], ref = 10 }
+
+[[models]]
+id = "bytedance/seedream-5-lite"
+kind = "image"
+api = "images"
+fields = { size = "size" }
+supports = { aspect = ["1:1", "4:3", "3:4", "16:9", "9:16", "3:2", "2:3", "21:9"], size = ["2K", "3K"], ref = 14 }
+
+[[models]]
+id = "bytedance/seedream-4.5"
+kind = "image"
+api = "images"
+fields = { size = "size" }
+supports = { aspect = ["1:1", "4:3", "3:4", "4:5", "5:4", "16:9", "9:16", "3:2", "2:3", "21:9", "9:21"], size = ["2K", "4K"], ref = 14 }
+
+[[models]]
+id = "ideogram-ai/ideogram-4-6"
+kind = "image"
+api = "images"
+fields = { size = "size", n = "num_images", refs = "images" }
+supports = { size = ["auto", "auto_2k", "auto_4k", "1024x1024", "2048x2048", "1440x2880", "2880x1440", "1664x2496", "2496x1664", "1792x2240", "2240x1792", "1440x2560", "2560x1440", "1600x2560", "2560x1600", "1728x2304", "2304x1728", "1280x3136", "3136x1280", "1152x2944", "2944x1152", "1248x3328", "3328x1248", "1280x3072", "3072x1280", "4096x4096", "2880x5760", "5760x2880", "3328x4992", "4992x3328", "3584x4480", "4480x3584", "2880x5120", "5120x2880", "3200x5120", "5120x3200", "3456x4608", "4608x3456", "2560x6272", "6272x2560", "2304x5888", "5888x2304", "2496x6656", "6656x2496", "2560x6144", "6144x2560"], n = "1..8", seed = true, ref = 5 }
+
+[[models]]
+id = "ideogram-ai/ideogram-v3-turbo"
+kind = "image"
+api = "image"
+fields = { refs = "style_reference_images" }
+supports = { aspect = ["1:3", "3:1", "1:2", "2:1", "9:16", "16:9", "10:16", "16:10", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "1:1"], seed = true, ref = true }
+
+[[models]]
+id = "recraft-ai/recraft-v4.1"
+kind = "image"
+api = "image"
+fields = { size = "size" }
+supports = { aspect = ["1:1", "4:3", "3:4", "3:2", "2:3", "16:9", "9:16", "1:2", "2:1", "14:10", "10:14", "4:5", "5:4", "6:10"], size = ["1024x1024", "1536x768", "768x1536", "1280x832", "832x1280", "1216x896", "896x1216", "1152x896", "896x1152", "832x1344", "1280x896", "896x1280", "1344x768", "768x1344"] }
+
+[[models]]
+id = "recraft-ai/recraft-v4.1-pro"
+kind = "image"
+api = "image"
+fields = { size = "size" }
+supports = { aspect = ["1:1", "4:3", "3:4", "3:2", "2:3", "16:9", "9:16", "1:2", "2:1", "4:5", "5:4", "6:10", "14:10", "10:14"], size = ["2048x2048", "3072x1536", "1536x3072", "2560x1664", "1664x2560", "2432x1792", "1792x2432", "2304x1792", "1792x2304", "1664x2688", "2560x1792", "1792x2560", "2688x1536", "1536x2688"] }
+
+[[models]]
+id = "openai/gpt-image-2.6-flare"
+kind = "image"
+api = "images"
+fields = { n = "number_of_images", refs = "input_images" }
+supports = { aspect = ["1:1", "3:2", "2:3", "4:3", "3:4", "16:9", "9:16", "auto"], n = "1..10", ref = 16 }
+
+[[models]]
+id = "kwaivgi/kling-v4-image"
+kind = "image"
+api = "images"
+fields = { n = "num_images", refs = "reference_images" }
+supports = { aspect = ["auto", "1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "21:9"], size = ["2k", "4k", "8k"], n = "1..9", ref = 10 }
+
+[[models]]
+id = "wan-video/wan-2.7-image"
+kind = "image"
+api = "images"
+fields = { size = "size", refs = "images" }
+supports = { size = ["1K", "2K", "1024*1024", "2048*2048", "1280*720", "720*1280", "2048*1152", "1152*2048", "1024*768", "768*1024", "2048*1536", "1536*2048"], n = "1..4", seed = true, ref = 9 }
+
+[[models]]
+id = "qwen/qwen-image-2"
+kind = "image"
+api = "image"
+fields = { ref = "image" }
+supports = { aspect = ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "2:1", "1:2"], negative = true, seed = true, ref = 1 }
+
+[[models]]
+id = "xai/grok-imagine-image-2"
+kind = "image"
+api = "image"
+fields = { ref = "image" }
+supports = { aspect = ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "2:1", "1:2", "19.5:9", "9:19.5", "20:9", "9:20", "auto"], size = ["1k", "2k"], ref = 1 }
+
+[[models]]
+id = "minimax/image-01"
+kind = "image"
+api = "images"
+fields = { n = "number_of_images", ref = "subject_reference" }
+supports = { aspect = ["1:1", "16:9", "4:3", "3:2", "2:3", "3:4", "9:16", "21:9"], n = "1..9", ref = 1 }
+
+# ---------------------------------------------------------------- video
+
+[[models]]
+id = "google/veo-3.1"
+kind = "video"
+api = "video"
+fields = { last_frame = "last_frame" }
+supports = { aspect = ["16:9", "9:16"], duration = [4, 6, 8], resolution = ["720p", "1080p"], negative = true, audio = true, seed = true, first_frame = true, last_frame = true, ref = 3 }
+
+[[models]]
+id = "google/veo-3.1-fast"
+kind = "video"
+api = "video"
+fields = { last_frame = "last_frame" }
+supports = { aspect = ["16:9", "9:16"], duration = [4, 6, 8], resolution = ["720p", "1080p"], negative = true, audio = true, seed = true, first_frame = true, last_frame = true }
+
+[[models]]
+id = "black-forest-labs/flux-3"
+kind = "video"
+api = "video"
+fields = { frames = "images", duration_type = "string" }
+supports = { aspect = ["auto", "21:9", "2:1", "16:9", "4:3", "1:1", "3:4", "9:16"], resolution = ["720p", "1080p"], duration = "5..20", audio = true, first_frame = true, last_frame = true }
+
+[[models]]
+id = "kwaivgi/kling-v4.0"
+kind = "video"
+api = "video"
+fields = { first_frame = "start_image", last_frame = "end_image" }
+supports = { aspect = ["16:9", "9:16", "1:1", "21:9"], resolution = ["720p", "1080p"], duration = "3..30", first_frame = true, last_frame = true, ref = 10 }
+
+[[models]]
+id = "kwaivgi/kling-v4-flash"
+kind = "video"
+api = "video"
+fields = { first_frame = "start_image" }
+supports = { aspect = ["16:9", "9:16", "1:1", "21:9"], duration = "3..20", first_frame = true, ref = 10 }
+
+[[models]]
+id = "kwaivgi/kling-v3-video"
+kind = "video"
+api = "video"
+fields = { first_frame = "start_image", last_frame = "end_image" }
+supports = { aspect = ["16:9", "9:16", "1:1"], duration = "3..15", negative = true, audio = true, first_frame = true, last_frame = true }
+
+[[models]]
+id = "bytedance/seedance-2.5"
+kind = "video"
+api = "video"
+supports = { aspect = ["16:9", "4:3", "1:1", "3:4", "9:16", "21:9", "adaptive"], resolution = ["480p", "720p", "4k"], duration = "1..30", audio = true, seed = true, first_frame = true, last_frame = true, ref = 30 }
+
+[[models]]
+id = "bytedance/seedance-2.0"
+kind = "video"
+api = "video"
+supports = { aspect = ["16:9", "4:3", "1:1", "3:4", "9:16", "21:9", "9:21", "adaptive"], resolution = ["480p", "720p", "1080p", "4k"], duration = "1..15", audio = true, seed = true, first_frame = true, last_frame = true, ref = 9 }
+
+[[models]]
+id = "bytedance/seedance-2.0-fast"
+kind = "video"
+api = "video"
+supports = { aspect = ["16:9", "4:3", "1:1", "3:4", "9:16", "21:9", "9:21", "adaptive"], resolution = ["480p", "720p"], duration = "1..15", audio = true, seed = true, first_frame = true, last_frame = true, ref = 9 }
+
+[[models]]
+id = "alibaba/wan-3"
+kind = "video"
+api = "video"
+supports = { aspect = ["adaptive", "16:9", "9:16", "1:1", "4:3", "3:4"], resolution = ["480p", "720p", "1080p"], duration = "2..30", negative = true, seed = true, first_frame = true }
+
+[[models]]
+id = "wan-video/wan-2.7-t2v"
+kind = "video"
+api = "video"
+supports = { aspect = ["16:9", "9:16", "1:1", "4:3", "3:4"], resolution = ["720p", "1080p"], duration = "2..15", negative = true, seed = true }
+
+[[models]]
+id = "wan-video/wan-2.7-i2v"
+kind = "video"
+api = "video"
+fields = { first_frame = "first_frame", last_frame = "last_frame" }
+supports = { resolution = ["720p", "1080p"], duration = "2..15", negative = true, seed = true, first_frame = true, last_frame = true }
+
+[[models]]
+id = "minimax/hailuo-2.3"
+kind = "video"
+api = "video"
+fields = { first_frame = "first_frame_image" }
+supports = { resolution = ["768p", "1080p"], duration = [6, 10], first_frame = true }
+
+[[models]]
+id = "minimax/h3"
+kind = "video"
+api = "video"
+fields = { aspect = "ratio", first_frame = "first_frame_image" }
+supports = { aspect = ["adaptive", "21:9", "16:9", "4:3", "1:1", "3:4", "9:16"], resolution = ["768P", "2K"], duration = "4..15", first_frame = true, last_frame = true }
+
+[[models]]
+id = "xai/grok-imagine-video"
+kind = "video"
+api = "video"
+supports = { aspect = ["auto", "16:9", "4:3", "1:1", "9:16", "3:4", "3:2", "2:3"], resolution = ["720p", "480p"], duration = "1..15", first_frame = true }
+
+[[models]]
+id = "runwayml/gen-4.5"
+kind = "video"
+api = "video"
+supports = { aspect = ["16:9", "9:16", "4:3", "3:4", "1:1", "21:9"], duration = [5, 10], seed = true, first_frame = true }
+
+[[models]]
+id = "luma/ray-3.2"
+kind = "video"
+api = "video"
+fields = { first_frame = "start_image", last_frame = "end_image" }
+supports = { aspect = ["9:16", "3:4", "1:1", "4:3", "16:9", "21:9"], resolution = ["540p", "720p", "1080p"], duration = [5, 10], first_frame = true, last_frame = true }
+
+[[models]]
+id = "lightricks/ltx-2.5-fast"
+kind = "video"
+api = "video"
+supports = { aspect = ["16:9", "9:16"], resolution = ["720p", "1080p", "2k", "4k"], duration = [2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 18, 20], audio = true, first_frame = true, last_frame = true }
+
+[[models]]
+id = "pixverse/pixverse-v6"
+kind = "video"
+api = "video"
+fields = { resolution = "quality", audio = "generate_audio_switch" }
+supports = { aspect = ["16:9", "9:16", "1:1"], resolution = ["360p", "540p", "720p", "1080p"], duration = [5, 8, 10, 15], negative = true, audio = true, seed = true, first_frame = true, last_frame = true }
+
+# ---------------------------------------------------------------- speech
+
+[[models]]
+id = "minimax/speech-2.8-hd"
+kind = "speech"
+api = "speech"
+fields = { voice = "voice_id", format = "audio_format" }
+supports = { voice = true, speed = "0.5..2", format = ["mp3", "wav", "flac", "pcm"] }
+
+[[models]]
+id = "minimax/speech-2.8-turbo"
+kind = "speech"
+api = "speech"
+fields = { voice = "voice_id", format = "audio_format" }
+supports = { voice = true, speed = "0.5..2", format = ["mp3", "wav", "flac", "pcm"] }
+
+[[models]]
+id = "elevenlabs/v3"
+kind = "speech"
+api = "speech"
+fields = { prompt = "prompt" }
+supports = { voice = ["Rachel", "Drew", "Clyde", "Paul", "Aria", "Domi", "Dave", "Roger", "Fin", "Sarah", "James", "Jane", "Juniper", "Arabella", "Hope", "Bradford", "Reginald", "Gaming", "Austin", "Kuon", "Blondie", "Priyanka", "Alexandra", "Monika", "Mark", "Grimblewood"], speed = "0.7..1.2" }
+
+[[models]]
+id = "elevenlabs/turbo-v2.5"
+kind = "speech"
+api = "speech"
+fields = { prompt = "prompt" }
+supports = { voice = ["Rachel", "Drew", "Clyde", "Paul", "Aria", "Domi", "Dave", "Roger", "Fin", "Sarah", "James", "Jane", "Juniper", "Arabella", "Hope", "Bradford", "Reginald", "Gaming", "Austin", "Kuon", "Blondie", "Priyanka", "Alexandra", "Monika", "Mark", "Grimblewood"], speed = "0.7..1.2" }
+
+[[models]]
+id = "google/gemini-3.8-flash-tts"
+kind = "speech"
+api = "speech"
+supports = { voice = ["Achernar", "Achird", "Algenib", "Algieba", "Alnilam", "Aoede", "Autonoe", "Callirrhoe", "Charon", "Despina", "Enceladus", "Erinome", "Fenrir", "Gacrux", "Iapetus", "Kore", "Laomedeia", "Leda", "Orus", "Pulcherrima", "Puck", "Rasalgethi", "Sadachbia", "Sadaltager", "Schedar", "Sulafat", "Umbriel", "Vindemiatrix", "Zephyr", "Zubenelgenubi"], format = ["wav", "mp3"] }
+
+[[models]]
+id = "xai/grok-text-to-speech"
+kind = "speech"
+api = "speech"
+supports = { voice = ["eve", "ara", "rex", "sal", "leo"], format = ["mp3", "wav", "pcm", "mulaw", "alaw"] }
+
+[[models]]
+id = "qwen/qwen3-tts"
+kind = "speech"
+api = "speech"
+fields = { voice = "speaker" }
+supports = { voice = ["Aiden", "Dylan", "Eric", "Ono_anna", "Ryan", "Serena", "Sohee", "Uncle_fu", "Vivian"] }
+
+[[models]]
+id = "inworld/realtime-tts-2"
+kind = "speech"
+api = "speech"
+fields = { voice = "voice_id", format = "audio_format" }
+supports = { voice = true, format = ["mp3", "wav", "ogg_opus", "flac"] }
+
+[[models]]
+id = "resemble-ai/chatterbox-turbo"
+kind = "speech"
+api = "speech"
+supports = { voice = ["Aaron", "Abigail", "Anaya", "Andy", "Archer", "Brian", "Chloe", "Dylan", "Emmanuel", "Ethan", "Evelyn", "Gavin", "Gordon", "Ivan", "Laura", "Lucy", "Madison", "Marisol", "Meera", "Walter"] }
+
+# ---------------------------------------------------------------- music
+
+[[models]]
+id = "minimax/music-2.6"
+kind = "music"
+api = "music"
+supports = { lyrics = true, instrumental = true, format = ["mp3", "wav", "pcm"] }
+
+[[models]]
+id = "google/lyria-3.5"
+kind = "music"
+api = "music"
+supports = { seed = true, format = ["mp3", "wav"] }
+
+[[models]]
+id = "google/lyria-3-pro"
+kind = "music"
+api = "music"
+supports = { seed = true }
+
+[[models]]
+id = "google/lyria-3"
+kind = "music"
+api = "music"
+supports = { seed = true }
+
+[[models]]
+id = "stability-ai/stable-audio-2.5"
+kind = "music"
+api = "music"
+supports = { duration = "1..190", seed = true }
+
+[[models]]
+id = "elevenlabs/music"
+kind = "music"
+api = "music"
+fields = { duration_ms = "music_length_ms", instrumental = "force_instrumental" }
+supports = { duration = "5..300", instrumental = true, format = ["mp3_standard", "mp3_high_quality", "wav_16khz", "wav_22khz", "wav_24khz", "wav_cd_quality"] }

@@ -1,0 +1,406 @@
+schema = 1
+name = "openrouter"
+title = "OpenRouter"
+description = "Gemini, GPT Image, Seedream, FLUX, Veo, Seedance, ElevenLabs, and more image, video, and speech models in one account."
+homepage = "https://openrouter.ai"
+author = "img-cli"
+base_url = "https://openrouter.ai/api"
+currency = "USD"
+
+[hosts]
+eu = "https://eu.openrouter.ai/api"
+us = "https://us.openrouter.ai/api"
+
+[auth]
+type = "bearer"
+env = "OPENROUTER_API_KEY"
+key_url = "https://openrouter.ai/settings/keys"
+# Finished videos are downloaded from the job's regional host.
+hosts = ["eu.openrouter.ai", "us.openrouter.ai"]
+
+# Gemini and GPT-5 image models: chat completions with image output. Images
+# come back as data URIs in the assistant message.
+[apis.chat]
+submit = "POST /v1/chat/completions"
+body = '''
+{
+  "model": {{json .Model}},
+  "modalities": ["image", "text"],
+  "messages": [{
+    "role": "user",
+    "content": [
+      {"type": "text", "text": {{json .Prompt}}},
+      {{range .Refs}}{"type": "image_url", "image_url": {"url": {{json (or .URL .DataURI)}}}},{{end}}
+    ],
+  }],
+  {{if or .Aspect .Size}}"image_config": {
+    "aspect_ratio": {{json .Aspect}},
+    "image_size": {{json .Size}},
+  },{{end}}
+}
+'''
+
+[apis.chat.result]
+outputs_base64 = "choices[].message.images[].image_url.url"
+error = "error.message"
+cost = "usage.cost"
+
+# Image-only models, which OpenRouter serves only on its Image API.
+[apis.images]
+submit = "POST /v1/images"
+body = '''
+{
+  "model": {{json .Model}},
+  "prompt": {{json .Prompt}},
+  "aspect_ratio": {{json .Aspect}},
+  "resolution": {{json .Size}},
+  "n": {{json .N}},
+  "seed": {{json .Seed}},
+  {{with .Refs}}"input_references": [{{range .}}{"type": "image_url", "image_url": {"url": {{json (or .URL .DataURI)}}}},{{end}}],{{end}}
+}
+'''
+
+[apis.images.result]
+outputs_base64 = "data[].b64_json"
+error = "error.message"
+cost = "usage.cost"
+
+# Video jobs are asynchronous. Results are downloaded with the API key.
+[apis.videos]
+submit = "POST /v1/videos"
+poll = "GET /v1/videos/{{.ID}}"
+poll_every = "15s"
+body = '''
+{
+  "model": {{json .Model}},
+  "prompt": {{json .Prompt}},
+  "duration": {{json .Duration}},
+  "resolution": {{json .Resolution}},
+  "aspect_ratio": {{json .Aspect}},
+  "generate_audio": {{json .Audio}},
+  "seed": {{json .Seed}},
+  {{if or .FirstFrame .LastFrame}}"frame_images": [
+    {{with .FirstFrame}}{"type": "image_url", "image_url": {"url": {{json (or .URL .DataURI)}}}, "frame_type": "first_frame"},{{end}}
+    {{with .LastFrame}}{"type": "image_url", "image_url": {"url": {{json (or .URL .DataURI)}}}, "frame_type": "last_frame"},{{end}}
+  ],{{end}}
+}
+'''
+
+[apis.videos.result]
+id = "id"
+status = "status"
+done = ["completed"]
+failed = ["failed", "cancelled", "expired"]
+outputs = "unsigned_urls[]"
+outputs_auth = true
+error = "error"
+cost = "usage.cost"
+
+# Text to speech. The response body is the audio. OpenRouter's default format
+# is headerless PCM and many models need a voice, so each model names a
+# default format and voice in fields.
+[apis.speech]
+submit = "POST /v1/audio/speech"
+body = '''
+{
+  "model": {{json .Model}},
+  "input": {{json .Prompt}},
+  "voice": {{json (default .Fields.voice .Voice)}},
+  "response_format": {{json (default .Fields.format .Format)}},
+  "speed": {{json .Speed}},
+}
+'''
+
+[apis.speech.result]
+outputs_body = true
+error = "error.message"
+
+[[models]]
+id = "google/gemini-nano-banana-2.1"
+kind = "image"
+api = "chat"
+supports = { aspect = ["1:1", "1:4", "1:8", "2:3", "3:2", "3:4", "4:1", "4:3", "4:5", "5:4", "8:1", "9:16", "16:9", "21:9"], size = ["1K", "2K", "4K"], ref = 14 }
+
+[[models]]
+id = "google/gemini-3-pro-image"
+kind = "image"
+api = "chat"
+supports = { aspect = ["1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9"], size = ["1K", "2K", "4K"], ref = 14 }
+
+[[models]]
+id = "google/gemini-3.1-flash-image"
+kind = "image"
+api = "chat"
+supports = { aspect = ["1:1", "1:4", "1:8", "2:3", "3:2", "3:4", "4:1", "4:3", "4:5", "5:4", "8:1", "9:16", "16:9", "21:9"], size = ["512", "1K", "2K", "4K"], ref = 14 }
+
+[[models]]
+id = "google/gemini-3.1-flash-lite-image"
+kind = "image"
+api = "chat"
+supports = { aspect = ["1:1", "1:4", "1:8", "2:3", "3:2", "3:4", "4:1", "4:3", "4:5", "5:4", "8:1", "9:16", "16:9", "21:9"], size = ["1K"], ref = 14 }
+
+[[models]]
+id = "openai/gpt-5.4-image-2"
+kind = "image"
+api = "chat"
+supports = { aspect = ["1:1", "3:2", "2:3", "4:3", "3:4", "16:9", "9:16", "21:9", "auto", "4:5", "5:4"], ref = 16 }
+
+[[models]]
+id = "openai/gpt-image-2.6-sunburst"
+kind = "image"
+api = "images"
+supports = { aspect = ["1:1", "3:2", "2:3", "4:3", "3:4", "16:9", "9:16", "21:9", "auto", "4:5", "5:4", "2:1", "1:2", "3:1", "1:3"], n = "1..10", ref = 16 }
+
+[[models]]
+id = "openai/gpt-image-2.6-flare"
+kind = "image"
+api = "images"
+supports = { aspect = ["1:1", "3:2", "2:3", "4:3", "3:4", "16:9", "9:16", "21:9", "auto", "4:5", "5:4", "2:1", "1:2", "3:1", "1:3"], n = "1..10", ref = 16 }
+
+[[models]]
+id = "openai/gpt-image-2"
+kind = "image"
+api = "images"
+supports = { aspect = ["1:1", "3:2", "2:3", "4:3", "3:4", "16:9", "9:16", "21:9", "auto", "4:5", "5:4", "2:1", "1:2", "3:1", "1:3"], n = "1..10", ref = 16 }
+
+[[models]]
+id = "bytedance-seed/seedream-5-5"
+kind = "image"
+api = "images"
+supports = { aspect = ["1:1", "1:2", "2:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "9:19.5", "19.5:9", "9:20", "20:9", "9:21", "21:9", "auto"], size = ["1K", "1.5K", "2K"], seed = true, ref = 10 }
+
+[[models]]
+id = "bytedance-seed/seedream-5-0-lite"
+kind = "image"
+api = "images"
+supports = { aspect = ["1:1", "1:2", "2:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "9:19.5", "19.5:9", "9:20", "20:9", "9:21", "21:9", "auto"], size = ["2K", "4K"], n = "1..4", seed = true, ref = 14 }
+
+[[models]]
+id = "black-forest-labs/flux-3-1-image"
+kind = "image"
+api = "images"
+supports = { aspect = ["21:9", "2:1", "16:9", "3:2", "7:5", "4:3", "5:4", "1:1", "4:5", "3:4", "5:7", "2:3", "9:16", "1:2", "9:21", "auto"], size = ["1K", "1.5K", "2K", "2.5K", "3.5K", "4K"], ref = 10 }
+
+[[models]]
+id = "black-forest-labs/flux-3-image-klein"
+kind = "image"
+api = "images"
+supports = { aspect = ["21:9", "2:1", "16:9", "3:2", "7:5", "4:3", "5:4", "1:1", "4:5", "3:4", "5:7", "2:3", "9:16", "1:2", "9:21", "auto"], size = ["768", "1K", "1.5K", "2K", "4K"], seed = true, ref = 10 }
+
+[[models]]
+id = "x-ai/grok-imagine-image-2.0"
+kind = "image"
+api = "images"
+supports = { aspect = ["1:1", "3:4", "4:3", "9:16", "16:9", "2:3", "3:2", "9:19.5", "19.5:9", "9:20", "20:9", "1:2", "2:1", "auto", "21:9", "5:2"], size = ["1K", "2K"], n = "1..10", ref = 5 }
+
+[[models]]
+id = "qwen/qwen-image-3-pro"
+kind = "image"
+api = "images"
+supports = { aspect = ["1:1", "1:2", "1:4", "2:1", "2:3", "3:2", "3:4", "4:1", "4:3", "4:5", "5:4", "9:16", "16:9"], size = ["1K", "2K"], n = "1..6", seed = true, ref = 3 }
+
+[[models]]
+id = "qwen/qwen-image-3"
+kind = "image"
+api = "images"
+supports = { aspect = ["1:1", "1:2", "1:4", "2:1", "2:3", "3:2", "3:4", "4:1", "4:3", "4:5", "5:4", "9:16", "16:9"], size = ["1K", "2K"], n = "1..6", seed = true, ref = 3 }
+
+[[models]]
+id = "minimax/minimax-h3-image"
+kind = "image"
+api = "images"
+supports = { aspect = ["1:1", "1:2", "1:3", "2:1", "2:3", "3:1", "2.35:1", "3:2", "3:4", "4:3", "4:5", "5:2", "5:4", "5:7", "7:5", "9:16", "16:9", "9:19.5", "19.5:9", "9:20", "20:9", "9:21", "21:9", "auto"], size = ["1K", "2K", "4K"], n = "1..10", ref = 16 }
+
+[[models]]
+id = "microsoft/mai-image-2.7"
+kind = "image"
+api = "images"
+supports = { aspect = ["1:1", "4:3", "3:4", "16:9", "9:16", "3:2", "2:3", "auto"], ref = 5 }
+
+[[models]]
+id = "meta/muse-image"
+kind = "image"
+api = "images"
+supports = { aspect = ["1:1", "1:2", "1:3", "1:4", "1:8", "2:1", "2:3", "3:1", "2.35:1", "3:2", "3:4", "4:1", "4:3", "4:5", "5:2", "5:4", "5:7", "7:5", "8:1", "9:16", "16:9", "9:19.5", "19.5:9", "9:20", "20:9", "9:21", "21:9"], n = "1..10", ref = 10 }
+
+[[models]]
+id = "sourceful/riverflow-v2.6-pro"
+kind = "image"
+api = "images"
+supports = { aspect = ["1:1", "4:3", "3:4", "3:2", "2:3", "5:4", "4:5", "16:9", "9:16", "21:9", "auto"], size = ["1K", "2K", "4K"], ref = 10 }
+
+[[models]]
+id = "recraft/recraft-v4.1-pro"
+kind = "image"
+api = "images"
+supports = { aspect = ["1:1", "2:1", "1:2", "3:2", "2:3", "4:3", "3:4", "5:4", "4:5", "16:9", "9:16", "auto"], n = "1..6", ref = 1 }
+
+[[models]]
+id = "google/veo-3.1"
+kind = "video"
+api = "videos"
+supports = { aspect = ["16:9", "9:16"], resolution = ["720p", "1080p", "4K"], duration = ["4", "6", "8"], audio = true, seed = true, first_frame = true, last_frame = true }
+
+[[models]]
+id = "google/veo-3.1-fast"
+kind = "video"
+api = "videos"
+supports = { aspect = ["16:9", "9:16"], resolution = ["720p", "1080p", "4K"], duration = ["4", "6", "8"], audio = true, seed = true, first_frame = true, last_frame = true }
+
+[[models]]
+id = "google/veo-3.1-lite"
+kind = "video"
+api = "videos"
+supports = { aspect = ["16:9", "9:16"], resolution = ["720p", "1080p"], duration = ["4", "6", "8"], audio = true, seed = true, first_frame = true, last_frame = true }
+
+[[models]]
+id = "google/gemini-omni-1.2-flash"
+kind = "video"
+api = "videos"
+supports = { aspect = ["16:9", "9:16"], resolution = ["720p", "1080p", "4K", "360p"], duration = "3..15", audio = true, seed = true, first_frame = true, last_frame = true }
+
+[[models]]
+id = "bytedance/seedance-2.5"
+kind = "video"
+api = "videos"
+supports = { aspect = ["16:9", "4:3", "1:1", "3:4", "9:16", "21:9"], resolution = ["480p", "720p", "1080p"], duration = "4..30", audio = true, seed = true, first_frame = true, last_frame = true }
+
+[[models]]
+id = "bytedance/seedance-2.0"
+kind = "video"
+api = "videos"
+supports = { aspect = ["1:1", "3:4", "9:16", "4:3", "16:9", "21:9", "9:21"], resolution = ["480p", "720p", "1080p", "4K"], duration = "4..15", audio = true, seed = true, first_frame = true, last_frame = true }
+
+[[models]]
+id = "bytedance/seedance-2.0-fast"
+kind = "video"
+api = "videos"
+supports = { aspect = ["1:1", "3:4", "9:16", "4:3", "16:9", "21:9", "9:21"], resolution = ["480p", "720p"], duration = "4..15", audio = true, seed = true, first_frame = true, last_frame = true }
+
+[[models]]
+id = "alibaba/wan-3.0"
+kind = "video"
+api = "videos"
+supports = { aspect = ["16:9", "4:3", "1:1", "3:4", "9:16", "21:9"], resolution = ["480p", "720p", "1080p"], duration = "2..30", audio = true, seed = true, first_frame = true, last_frame = true }
+
+[[models]]
+id = "minimax/hailuo-3"
+kind = "video"
+api = "videos"
+supports = { aspect = ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"], resolution = ["2K"], duration = "5..15", audio = true, first_frame = true, last_frame = true }
+
+[[models]]
+id = "x-ai/grok-imagine-video-1.5"
+kind = "video"
+api = "videos"
+supports = { aspect = ["16:9", "9:16", "1:1", "4:3", "3:4", "3:2", "2:3", "21:9", "5:2"], resolution = ["480p", "720p", "1080p"], duration = "1..15", audio = true, first_frame = true, last_frame = true }
+
+[[models]]
+id = "black-forest-labs/flux-3-video"
+kind = "video"
+api = "videos"
+supports = { aspect = ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16", "2:1", "9:21"], resolution = ["720p", "1080p", "2K", "4K"], duration = "5..20", audio = true, first_frame = true, last_frame = true }
+
+[[models]]
+id = "runway/gen-4.5"
+kind = "video"
+api = "videos"
+supports = { aspect = ["16:9", "9:16"], resolution = ["720p"], duration = "2..10", seed = true, first_frame = true }
+
+[[models]]
+id = "elevenlabs/eleven-v4"
+kind = "speech"
+api = "speech"
+supports = { voice = true, format = ["mp3", "pcm"] }
+fields = { format = "mp3", voice = "george" }
+
+[[models]]
+id = "elevenlabs/eleven-v4-turbo"
+kind = "speech"
+api = "speech"
+supports = { voice = true, format = ["mp3", "pcm"] }
+fields = { format = "mp3", voice = "george" }
+
+[[models]]
+id = "elevenlabs/eleven-v3"
+kind = "speech"
+api = "speech"
+supports = { voice = true, speed = "0.7..1.2", format = ["mp3", "pcm"] }
+fields = { format = "mp3", voice = "george" }
+
+[[models]]
+id = "elevenlabs/eleven-flash-v2.5"
+kind = "speech"
+api = "speech"
+supports = { voice = true, speed = "0.7..1.2", format = ["mp3", "pcm"] }
+fields = { format = "mp3", voice = "george" }
+
+[[models]]
+id = "google/gemini-3.8-flash-tts"
+kind = "speech"
+api = "speech"
+supports = { voice = ["Zephyr", "Puck", "Charon", "Kore", "Fenrir", "Leda", "Orus", "Aoede", "Callirrhoe", "Autonoe", "Enceladus", "Iapetus", "Umbriel", "Algieba", "Despina", "Erinome", "Algenib", "Rasalgethi", "Laomedeia", "Achernar", "Alnilam", "Schedar", "Gacrux", "Pulcherrima", "Achird", "Zubenelgenubi", "Vindemiatrix", "Sadachbia", "Sadaltager", "Sulafat"], format = ["pcm", "wav"] }
+fields = { format = "wav", voice = "Kore" }
+
+[[models]]
+id = "google/gemini-3.8-flash-lite-tts"
+kind = "speech"
+api = "speech"
+supports = { voice = ["Zephyr", "Puck", "Charon", "Kore", "Fenrir", "Leda", "Orus", "Aoede", "Callirrhoe", "Autonoe", "Enceladus", "Iapetus", "Umbriel", "Algieba", "Despina", "Erinome", "Algenib", "Rasalgethi", "Laomedeia", "Achernar", "Alnilam", "Schedar", "Gacrux", "Pulcherrima", "Achird", "Zubenelgenubi", "Vindemiatrix", "Sadachbia", "Sadaltager", "Sulafat"], format = ["pcm", "wav"] }
+fields = { format = "wav", voice = "Kore" }
+
+[[models]]
+id = "microsoft/mai-voice-2.1"
+kind = "speech"
+api = "speech"
+supports = { voice = true, speed = "0.5..2", format = ["mp3", "pcm"] }
+fields = { format = "mp3", voice = "en-US-Harper:MAI-Voice-2.1" }
+
+[[models]]
+id = "minimax/speech-2.8-hd"
+kind = "speech"
+api = "speech"
+supports = { voice = true, speed = "0.5..2", format = ["mp3", "pcm"] }
+fields = { format = "mp3", voice = "English_expressive_narrator" }
+
+[[models]]
+id = "minimax/speech-2.8-turbo"
+kind = "speech"
+api = "speech"
+supports = { voice = true, speed = "0.5..2", format = ["mp3", "pcm"] }
+fields = { format = "mp3", voice = "English_expressive_narrator" }
+
+[[models]]
+id = "x-ai/grok-voice-tts-1.0"
+kind = "speech"
+api = "speech"
+supports = { voice = ["eve", "ara", "rex", "sal", "leo"], speed = "0.7..1.5", format = ["mp3", "pcm"] }
+fields = { format = "mp3", voice = "eve" }
+
+[[models]]
+id = "mistralai/voxtral-mini-tts-3-0"
+kind = "speech"
+api = "speech"
+supports = { voice = true, format = ["mp3", "pcm"] }
+fields = { format = "mp3", voice = "en_paul_neutral" }
+
+[[models]]
+id = "deepgram/aura-2"
+kind = "speech"
+api = "speech"
+supports = { voice = true, speed = "0.7..1.5", format = ["mp3", "pcm"] }
+fields = { format = "mp3", voice = "aura-2-thalia-en" }
+
+[[models]]
+id = "fish-audio/s2.1-pro"
+kind = "speech"
+api = "speech"
+supports = { voice = true, speed = "0.5..2", format = ["mp3", "pcm"] }
+fields = { format = "mp3" }
+
+[[models]]
+id = "hexgrad/kokoro-82m"
+kind = "speech"
+api = "speech"
+supports = { voice = true, speed = "0.25..4", format = ["mp3", "pcm"] }
+fields = { format = "mp3", voice = "af_heart" }

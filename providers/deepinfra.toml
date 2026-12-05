@@ -1,0 +1,201 @@
+schema = 1
+name = "deepinfra"
+title = "DeepInfra"
+description = "FLUX, Nano Banana, Seedream, Qwen Image, and Stable Diffusion images, and open-weight text to speech, billed in USD."
+homepage = "https://deepinfra.com"
+author = "img-cli"
+base_url = "https://api.deepinfra.com"
+currency = "USD"
+
+[auth]
+type = "bearer"
+env = "DEEPINFRA_API_KEY"
+key_url = "https://deepinfra.com/dash/api_keys"
+
+# The native inference API, which takes each model's own parameters. It is
+# synchronous: images come back as data: URIs in images, or as a URL in
+# image_url for the FLUX pro models. Field names differ between models:
+#   fields.size = "wh"      --size WIDTHxHEIGHT is sent as width and height;
+#                           otherwise --size is sent as size, as written.
+#   fields.ref              the input image field. The first is <ref>, the
+#                           next <ref>_2, <ref>_3, ...; with
+#                           fields.refs = "from1" they are <ref>_1, <ref>_2,
+#                           ...; with fields.refs = "array" one array <ref>.
+[apis.inference]
+submit = "POST /v1/inference/{{.Model}}"
+body = '''
+{{- define "wh"}}{{if and (ge (len .) 7) (eq (slice . 3 4) "x")}}"width": {{slice . 0 3}}, "height": {{slice . 4}},{{else if and (ge (len .) 8) (eq (slice . 4 5) "x")}}"width": {{slice . 0 4}}, "height": {{slice . 5}},{{else}}!!! --size {{.}} is not WIDTHxHEIGHT, such as 1024x768 !!!{{end}}{{end}}
+{{- define "n"}}{{if eq . 0}}1{{else if eq . 1}}2{{else if eq . 2}}3{{else if eq . 3}}4{{else if eq . 4}}5{{else if eq . 5}}6{{else if eq . 6}}7{{else if eq . 7}}8{{else if eq . 8}}9{{else}}10{{end}}{{end}}
+{{- $f := .Fields -}}
+{
+  "prompt": {{json .Prompt}},
+  "negative_prompt": {{json .Negative}},
+  {{with .Size}}{{if eq $f.size "wh"}}{{template "wh" .}}{{else}}"size": {{json .}},{{end}}{{end}}
+  "aspect_ratio": {{json .Aspect}},
+  "num_images": {{json .N}},
+  "seed": {{json .Seed}},
+  {{with .Refs}}{{if eq $f.refs "array"}}{{json $f.ref}}: [{{range .}}{{json (or .URL .DataURI)}},{{end}}],{{else}}{{range $i, $r := .}}"{{$f.ref}}{{if or $i (eq $f.refs "from1")}}_{{template "n" $i}}{{end}}": {{json (or $r.URL $r.DataURI)}},{{end}}{{end}}{{end}}
+}
+'''
+
+[apis.inference.result]
+outputs = "image_url"
+outputs_base64 = "images[]"
+error = "detail.error"
+cost = "inference_status.cost"
+
+# Native text to speech. The audio comes back as a data: URI. Models name
+# the text, voice, and format fields differently; Kokoro takes a list of
+# voices (fields.voice = "preset_voice").
+[apis.tts]
+submit = "POST /v1/inference/{{.Model}}"
+body = '''
+{
+  {{json (default "input" .Fields.text)}}: {{json .Prompt}},
+  {{if eq .Fields.voice "preset_voice"}}{{with .Voice}}"preset_voice": [{{json .}}],{{end}}{{else}}{{json (default "voice" .Fields.voice)}}: {{json .Voice}},{{end}}
+  {{json (default "response_format" .Fields.format)}}: {{json .Format}},
+  "speed": {{json .Speed}},
+}
+'''
+
+[apis.tts.result]
+outputs_base64 = "audio"
+error = "detail.error"
+cost = "inference_status.cost"
+
+# Images
+
+[[models]]
+id = "black-forest-labs/FLUX-2-pro"
+kind = "image"
+api = "inference"
+fields = { size = "wh", ref = "input_image" }
+supports = { size = true, seed = true, ref = 4 }
+
+[[models]]
+id = "black-forest-labs/FLUX-2-max"
+kind = "image"
+api = "inference"
+fields = { size = "wh", ref = "input_image" }
+supports = { size = true, seed = true, ref = 8 }
+
+[[models]]
+id = "black-forest-labs/FLUX-2-dev"
+kind = "image"
+api = "inference"
+fields = { size = "wh", ref = "input_image", refs = "from1" }
+supports = { size = true, seed = true, ref = 4 }
+
+[[models]]
+id = "black-forest-labs/FLUX-2-klein-4b"
+kind = "image"
+api = "inference"
+fields = { size = "wh", ref = "input_image", refs = "from1" }
+supports = { size = true, seed = true, ref = 4 }
+
+[[models]]
+id = "black-forest-labs/FLUX-2-klein-9b"
+kind = "image"
+api = "inference"
+fields = { size = "wh", ref = "input_image", refs = "from1" }
+supports = { size = true, seed = true, ref = 4 }
+
+[[models]]
+id = "black-forest-labs/FLUX-1.1-pro"
+kind = "image"
+api = "inference"
+fields = { size = "wh" }
+supports = { size = true, seed = true }
+
+[[models]]
+id = "black-forest-labs/FLUX-1-dev"
+kind = "image"
+api = "inference"
+fields = { size = "wh" }
+supports = { size = true, n = "1..4", seed = true }
+
+[[models]]
+id = "black-forest-labs/FLUX-1-schnell"
+kind = "image"
+api = "inference"
+fields = { size = "wh" }
+supports = { size = true, n = "1..4", seed = true }
+
+[[models]]
+id = "black-forest-labs/FLUX.1-Kontext-dev"
+kind = "image"
+api = "inference"
+fields = { ref = "image" }
+supports = { aspect = ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "21:9", "9:21"], n = "1..4", seed = true, ref = 1 }
+
+[[models]]
+id = "google/nano-banana-pro"
+kind = "image"
+api = "inference"
+fields = { ref = "image" }
+supports = { aspect = ["1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9"], seed = true, ref = 1 }
+
+[[models]]
+id = "google/nano-banana-2"
+kind = "image"
+api = "inference"
+fields = { ref = "image" }
+supports = { aspect = ["1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9"], seed = true, ref = 1 }
+
+# --size is a tier (1K, 1.5K, 2K) or WIDTHxHEIGHT from 1280x720 to 2880x2880.
+[[models]]
+id = "ByteDance/Seedream-5.5"
+kind = "image"
+api = "inference"
+fields = { ref = "image" }
+supports = { size = true, ref = 10 }
+
+# --size is WIDTH*HEIGHT, such as 1024*1024.
+[[models]]
+id = "Qwen/Qwen-Image-3.0-Pro"
+kind = "image"
+api = "inference"
+fields = { ref = "image_urls", refs = "array" }
+supports = { size = true, n = "1..6", seed = true, negative = true, ref = 3 }
+
+[[models]]
+id = "stabilityai/sd3.5"
+kind = "image"
+api = "inference"
+supports = { aspect = ["1:1", "16:9", "21:9", "3:2", "2:3", "4:5", "5:4", "9:16", "9:21"], n = "1..4", seed = true, negative = true }
+
+# Speech
+
+[[models]]
+id = "hexgrad/Kokoro-82M"
+kind = "speech"
+api = "tts"
+fields = { text = "text", voice = "preset_voice", format = "output_format" }
+supports = { voice = ["af_alloy", "af_aoede", "af_bella", "af_heart", "af_jessica", "af_kore", "af_nicole", "af_nova", "af_river", "af_sarah", "af_sky", "am_adam", "am_echo", "am_eric", "am_fenrir", "am_liam", "am_michael", "am_onyx", "am_puck", "am_santa", "bf_alice", "bf_emma", "bf_isabella", "bf_lily", "bm_daniel", "bm_fable", "bm_george", "bm_lewis", "ef_dora", "em_alex", "em_santa", "ff_siwis", "hf_alpha", "hf_beta", "hm_omega", "hm_psi", "if_sara", "im_nicola", "jf_alpha", "jf_gongitsune", "jf_nezumi", "jf_tebukuro", "jm_kumo", "pf_dora", "pm_alex", "pm_santa", "zf_xiaobei", "zf_xiaoni", "zf_xiaoxiao", "zf_xiaoyi", "zm_yunjian", "zm_yunxi", "zm_yunxia", "zm_yunyang"], speed = "0.25..4", format = ["mp3", "opus", "flac", "wav", "pcm"] }
+
+[[models]]
+id = "Qwen/Qwen3-TTS"
+kind = "speech"
+api = "tts"
+supports = { voice = ["Vivian", "Serena", "Uncle_Fu", "Dylan", "Eric", "Ryan", "Aiden", "Ono_Anna", "Sohee"], format = ["mp3", "opus", "flac", "wav", "pcm"] }
+
+[[models]]
+id = "canopylabs/orpheus-3b-0.1-ft"
+kind = "speech"
+api = "tts"
+supports = { voice = ["tara", "leah", "jess", "leo", "dan", "mia", "zac"], format = ["mp3", "opus", "flac", "wav", "pcm"] }
+
+# --voice is a voice id from your DeepInfra account; without it, the default voice.
+[[models]]
+id = "ResembleAI/chatterbox"
+kind = "speech"
+api = "tts"
+fields = { text = "text", voice = "voice_id" }
+supports = { voice = true, format = ["mp3", "opus", "flac", "wav", "pcm"] }
+
+# The voices of the account, for chatterbox --voice.
+[voices]
+get = "/v1/voices"
+items = "voices"
+id = "voice_id"
+name = "name"

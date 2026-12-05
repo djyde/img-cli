@@ -8,12 +8,28 @@ A provider is a plugin that connects img-cli to one vendor. This page covers ins
 
 | Name | Vendor | Notes |
 | - | - | - |
-| `vibetoken` | [VibeToken](https://vibetoken.cn) | Image, video, and speech. Models and their parameters come from the API. Prices in CNY. |
+| `vibetoken` | [VibeToken](https://vibetoken.cn/ref/1a64d03b-c1cd-40e4-ac6d-267f48426b76) | Image, video, and speech. Models and their parameters come from the API. Prices in CNY. |
 | `routerbase` | [RouterBase](https://routerbase.com) | VibeToken's international service. Same models, separate accounts, prices in USD. Needs `vibetoken` installed too. |
 | `grsai` | [Grsai](https://grsai.ai) | Nano Banana image models. Has a mainland China host. |
 | `laozhang` | [LaoZhang API](https://docs.laozhang.ai) | Gemini, GPT Image, Muse video, and MiniMax H3. |
 | `aihubmix` | [AIHubMix](https://aihubmix.com) | Image and video models from many labs. Models and their parameters come from the API. Prices in USD. Turn on async tasks in the console first. |
 | `elevenlabs` | [ElevenLabs](https://elevenlabs.io) | Text to speech and music. `img-cli voices elevenlabs` lists the voices of your account; without `--voice` the voice is George. `--format` takes ElevenLabs formats such as `mp3_44100_128` or `wav_44100`. |
+| `openai` | [OpenAI](https://developers.openai.com/api/docs) | GPT Image 2.6/2.5 generation and editing (up to 16 reference images) and text to speech. OpenAI shut down its Sora video API in September 2026. |
+| `google` | [Google Gemini API](https://aistudio.google.com/docs) | Google's own API: Nano Banana images, Gemini Omni Flash video, Gemini 3.8 TTS. Key from `GEMINI_API_KEY`. |
+| `xai` | [xAI](https://x.ai/api/imagine) | Grok Imagine images (up to 5 refs) and video up to 1080p and 15 s, with first and last frames and reference images. |
+| `recraft` | [Recraft](https://www.recraft.ai/docs/api-reference/introduction) | Recraft V4.1, V4, V3, and V2: raster up to 2K and SVG output. `--ref` images become a style reference. |
+| `together` | [Together AI](https://www.together.ai) | FLUX.2, Kontext, Nano Banana, Seedream, and Qwen images; Veo 3.1, Seedance, and Wan 2.7 video; Kokoro, Orpheus, Qwen3 TTS, and Cartesia speech. Image inputs must be public URLs. Prices in USD. |
+| `deepinfra` | [DeepInfra](https://deepinfra.com) | FLUX.2, FLUX.1, Nano Banana, Seedream 5.5, Qwen Image, and SD 3.5 images; Kokoro, Qwen3 TTS, Orpheus, and Chatterbox speech. Prices in USD. |
+| `replicate` | [Replicate](https://replicate.com/collections/official) | Official models from many labs: FLUX, Nano Banana, Seedream, Ideogram, Recraft; Veo, Kling, Seedance, Wan, Hailuo; MiniMax, ElevenLabs, and Gemini speech; Lyria, MiniMax, and Stable Audio music. Key from `REPLICATE_API_TOKEN`. |
+| `luma` | [Luma AI](https://lumalabs.ai/api) | Ray 2 video (text, first and last frame) and Photon images. Input files must be public URLs. |
+| `openrouter` | [OpenRouter](https://openrouter.ai) | Gemini, GPT Image, Seedream, FLUX and more images; Veo, Seedance, Wan video; ElevenLabs, Gemini and other speech. Prices in USD. |
+| `fal` | [fal.ai](https://fal.ai) | 53 curated models on fal's queue: Nano Banana, FLUX, Seedream, Qwen Image, Ideogram, Recraft; Veo 3.1, Kling, Seedance, Wan, MiniMax H3, PixVerse; ElevenLabs, MiniMax, and Gemini speech; MiniMax, Lyria, Stable Audio, and ElevenLabs music. Model ids are fal endpoint ids, such as `fal:fal-ai/veo3.1`. |
+| `bfl` | [Black Forest Labs](https://bfl.ai) | FLUX 3.1, FLUX 3, FLUX.2, Kontext, FLUX1.1 pro/ultra, and Fill images; FLUX 3 video with audio. Regional hosts `eu` and `us`. Costs in credits. |
+| `runway` | [Runway](https://docs.dev.runwayml.com) | Gen-4.5 and Gen-4 video and images, plus Veo, Kling, Seedance, GPT Image, Gemini and more hosted by Runway; ElevenLabs speech, sound effects (as `music`), and music. Ratios are pixel sizes, such as `--aspect 1280:720`. Costs in credits. |
+| `cartesia` | [Cartesia](https://cartesia.ai) | Sonic text to speech in 44 languages. `--voice` takes any voice id from the Voice Library. |
+| `azure` | [Azure OpenAI](https://learn.microsoft.com/azure/foundry/openai/) | GPT Image, text to speech, and Sora 2 on your own resource. Set its endpoint with `img-cli provider host azure https://<resource>.openai.azure.com/openai`. Model ids are deployment names. |
+| `stability` | [Stability AI](https://docs.stability.ai) | Stable Image Ultra and Core, Stable Diffusion 3.5 with image to image, and Stable Audio 3.0 and 2.5. `--ref` takes local files only. |
+| `ideogram` | [Ideogram](https://developer.ideogram.ai) | Ideogram 4.6, 4.5, 4.0, 3.0, and auto. Quality and speed levels are separate models. Style, character, and edit references; `--ref` takes local files only. |
 
 They ship inside the binary but are not active until you add them.
 

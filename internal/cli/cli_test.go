@@ -403,6 +403,23 @@ func TestOfficialProvidersRender(t *testing.T) {
 		{"image", "-m", "laozhang:gemini-nano-banana-2.1", "p", "--size", "2K"},
 		{"speech", "-m", "elevenlabs:eleven_v4", "p", "--voice", "v1", "--format", "WAV_44100", "--speed", "1.1"},
 		{"music", "-m", "elevenlabs:music_v2_5", "p", "--duration", "30", "--instrumental", "--format", "mp3_44100_128"},
+		{"speech", "-m", "openai:gpt-4o-mini-tts", "p", "--voice", "coral", "--speed", "1.25", "--format", "wav"},
+		{"image", "-m", "google:gemini-nano-banana-2.1", "p", "--aspect", "16:9", "--size", "2K", "--ref", "https://x/a.png"},
+		{"video", "-m", "google:gemini-omni-1.2-flash", "p", "--aspect", "9:16", "--resolution", "720p", "--duration", "8", "--first-frame", "https://x/a.jpg"},
+		{"video", "-m", "xai:grok-imagine-video-1.5", "p", "--duration", "10", "--aspect", "16:9", "--resolution", "1080p"},
+		{"image", "-m", "recraft:recraftv4_1", "p", "--aspect", "16:9", "--n", "2", "--seed", "7"},
+		{"video", "-m", "together:google/veo-3.1", "p", "--resolution", "1080p", "--aspect", "9:16", "--duration", "8", "--first-frame", "https://x/a.png"},
+		{"image", "-m", "deepinfra:black-forest-labs/FLUX-2-pro", "p", "--size", "1024x768", "--ref", "https://x/a.png", "--ref", "https://x/b.png"},
+		{"music", "-m", "replicate:elevenlabs/music", "p", "--duration", "30", "--instrumental"},
+		{"video", "-m", "luma:ray-2", "p", "--aspect", "16:9", "--duration", "5", "--first-frame", "https://x/a.jpg", "--last-frame", "https://x/b.jpg"},
+		{"image", "-m", "openrouter:google/gemini-nano-banana-2.1", "p", "--aspect", "16:9", "--size", "2K"},
+		{"video", "-m", "fal:fal-ai/veo3.1/image-to-video", "p", "--first-frame", "https://x/a.png", "--duration", "6", "--resolution", "1080p"},
+		{"image", "-m", "bfl:flux-2-pro", "p", "--aspect", "16:9", "--size", "2K", "--ref", "https://x/a.png", "--ref", "https://x/b.png"},
+		{"video", "-m", "runway:veo3.1", "p", "--first-frame", "https://x/a.png", "--last-frame", "https://x/b.png", "--duration", "8"},
+		{"speech", "-m", "cartesia:sonic-3.6", "p", "--format", "wav_24000", "--speed", "1.2"},
+		{"speech", "-m", "azure:gpt-4o-mini-tts", "p", "--voice", "marin", "--format", "wav"},
+		{"music", "-m", "stability:stable-audio-3", "p", "--duration", "30", "--format", "wav"},
+		{"image", "-m", "ideogram:ideogram-4-quality", "p", "--size", "2560x1440", "--n", "3"},
 	} {
 		code, stdout, stderr := run(t, append(c, "--dry-run")...)
 		if code != 0 || !strings.Contains(stdout, `"dry_run": true`) {

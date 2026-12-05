@@ -1,0 +1,91 @@
+schema = 1
+name = "xai"
+title = "xAI"
+description = "Grok Imagine image and video models, from xAI."
+homepage = "https://x.ai/api/imagine"
+author = "img-cli"
+base_url = "https://api.x.ai"
+
+[auth]
+type = "bearer"
+env = "XAI_API_KEY"
+key_url = "https://console.x.ai/team/default/api-keys"
+
+# OpenAI-shaped, but edits take JSON image URLs instead of multipart uploads,
+# and the extra fields aspect_ratio and resolution. With --ref the request goes
+# to /edits: one image as "image", two or more as "images".
+[apis.image]
+submit = "POST /v1/images/{{if .Refs}}edits{{else}}generations{{end}}"
+body = '''
+{
+  "model": {{json .Model}},
+  "prompt": {{json .Prompt}},
+  {{if eq (len .Refs) 1}}"image": {"url": {{json (or (index .Refs 0).URL (index .Refs 0).DataURI)}}},{{end}}
+  {{if gt (len .Refs) 1}}"images": [{{range .Refs}}{"url": {{json (or .URL .DataURI)}}},{{end}}],{{end}}
+  "n": {{json .N}},
+  "aspect_ratio": {{json .Aspect}},
+  "resolution": {{json .Size}},
+}
+'''
+
+[apis.image.result]
+outputs = "data[].url"
+outputs_base64 = "data[].b64_json"
+error = "error"
+
+# Text to video, image to video (--first-frame), pinned last frame, and
+# reference images. The task is polled until status is done or failed.
+[apis.video]
+submit = "POST /v1/videos/generations"
+poll = "GET /v1/videos/{{.ID}}"
+body = '''
+{
+  "model": {{json .Model}},
+  "prompt": {{json .Prompt}},
+  {{with .FirstFrame}}"image": {"url": {{json (or .URL .DataURI)}}},{{end}}
+  {{with .LastFrame}}"last_frame": {"url": {{json (or .URL .DataURI)}}},{{end}}
+  {{with .Refs}}"reference_images": [{{range .}}{"url": {{json (or .URL .DataURI)}}},{{end}}],{{end}}
+  "duration": {{json .Duration}},
+  "aspect_ratio": {{json .Aspect}},
+  "resolution": {{json .Resolution}},
+  "generate_audio": {{json .Audio}},
+}
+'''
+
+[apis.video.result]
+id = "request_id"
+status = "status"
+done = ["done"]
+failed = ["failed"]
+outputs = "video.url"
+error = "error.message"
+
+[[models]]
+id = "grok-imagine-image-2.0"
+kind = "image"
+api = "image"
+supports = { aspect = ["auto", "1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "2:1", "1:2", "19.5:9", "9:19.5", "20:9", "9:20", "21:9", "5:2"], size = ["1k", "2k"], n = "1..10", ref = 5 }
+
+[[models]]
+id = "grok-imagine-image"
+kind = "image"
+api = "image"
+supports = { aspect = ["auto", "1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "2:1", "1:2", "19.5:9", "9:19.5", "20:9", "9:20", "21:9", "5:2"], size = ["1k", "2k"], n = "1..10", ref = 3 }
+
+[[models]]
+id = "grok-imagine-video-1.5"
+kind = "video"
+api = "video"
+supports = { aspect = ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "21:9", "5:2"], resolution = ["480p", "720p", "1080p"], duration = "1..15", audio = true, first_frame = true, last_frame = true, ref = 14 }
+
+[[models]]
+id = "grok-imagine-video-1.5-lite"
+kind = "video"
+api = "video"
+supports = { aspect = ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "21:9", "5:2"], resolution = ["480p", "720p", "1080p"], duration = "1..15", audio = true, first_frame = true }
+
+[[models]]
+id = "grok-imagine-video"
+kind = "video"
+api = "video"
+supports = { aspect = ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "21:9", "5:2"], resolution = ["480p", "720p"], duration = "1..15", audio = true, first_frame = true, ref = 7 }

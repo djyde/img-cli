@@ -1,0 +1,179 @@
+schema = 1
+name = "stability"
+title = "Stability AI"
+description = "Stability AI's Stable Image Ultra and Core, the Stable Diffusion 3.5 family with image-to-image, and Stable Audio 3.0 and 2.5 music."
+homepage = "https://docs.stability.ai"
+author = "img-cli"
+base_url = "https://api.stability.ai"
+currency = "credits"   # 1 credit = 0.01 USD; responses report no cost, only the balance
+
+[auth]
+type = "bearer"
+env = "STABILITY_API_KEY"
+key_url = "https://platform.stability.ai/dashboard/api-keys"
+
+# Stable Image Ultra and Core. The request is multipart/form-data, and
+# "Accept: application/json" makes the answer JSON with the image in base64,
+# so the finish reason can be checked: CONTENT_FILTERED means the image was
+# blurred by moderation, which is reported as a failure. Ultra takes one --ref
+# as the starting image, with a fixed strength from the model's fields
+# (0 keeps the image, 1 ignores it); Core takes no image. Images come back
+# as PNG, the vendor default, since the image command has no --format.
+[apis.stable-image]
+submit = "POST /v2beta/stable-image/generate/{{.Fields.endpoint}}"
+multipart = true
+headers = { "Accept" = "application/json" }
+body = '''
+{
+  "prompt": {{json .Prompt}},
+  "negative_prompt": {{json .Negative}},
+  "aspect_ratio": {{json .Aspect}},
+  "seed": {{json .Seed}},
+  {{with .Refs}}"image": {{json (index . 0).DataURI}}, "strength": {{json $.Fields.strength}},{{end}}
+}
+'''
+
+[apis.stable-image.result]
+status = "finish_reason"
+done = ["SUCCESS"]
+failed = ["CONTENT_FILTERED"]
+error = "finish_reason"
+outputs_base64 = "image"
+
+# The Stable Diffusion 3.5 models share one endpoint and are picked with
+# "model". A --ref switches to image-to-image mode.
+[apis.sd3]
+submit = "POST /v2beta/stable-image/generate/sd3"
+multipart = true
+headers = { "Accept" = "application/json" }
+body = '''
+{
+  "model": {{json .Model}},
+  "prompt": {{json .Prompt}},
+  "negative_prompt": {{json .Negative}},
+  "aspect_ratio": {{json .Aspect}},
+  "seed": {{json .Seed}},
+  {{with .Refs}}"mode": "image-to-image", "image": {{json (index . 0).DataURI}}, "strength": {{json $.Fields.strength}},{{end}}
+}
+'''
+
+[apis.sd3.result]
+status = "finish_reason"
+done = ["SUCCESS"]
+failed = ["CONTENT_FILTERED"]
+error = "finish_reason"
+outputs_base64 = "image"
+
+# Stable Audio 3.0 is asynchronous: the submit answers {"id"}, and the result
+# endpoint answers 202 {"status": "in-progress"} until it answers the audio,
+# in base64 because of the Accept header.
+[apis.stable-audio-3]
+submit = "POST /v2beta/audio/stable-audio/text-to-audio"
+poll = "GET /v2beta/audio/results/{{.ID}}"
+multipart = true
+headers = { "Accept" = "application/json" }
+body = '''
+{
+  "model": {{json .Model}},
+  "prompt": {{json .Prompt}},
+  "duration": {{json .Duration}},
+  "seed": {{json .Seed}},
+  "output_format": {{json .Format}},
+}
+'''
+
+[apis.stable-audio-3.result]
+id = "id"
+status = "finish_reason"
+done = ["SUCCESS"]
+failed = ["CONTENT_FILTERED"]
+error = "finish_reason"
+outputs_base64 = "audio"
+
+# Stable Audio 2.5 and 2.0 answer synchronously.
+[apis.stable-audio-2]
+submit = "POST /v2beta/audio/stable-audio-2/text-to-audio"
+multipart = true
+headers = { "Accept" = "application/json" }
+body = '''
+{
+  "model": {{json .Model}},
+  "prompt": {{json .Prompt}},
+  "duration": {{json .Duration}},
+  "seed": {{json .Seed}},
+  "output_format": {{json .Format}},
+}
+'''
+
+[apis.stable-audio-2.result]
+status = "finish_reason"
+done = ["SUCCESS"]
+failed = ["CONTENT_FILTERED"]
+error = "finish_reason"
+outputs_base64 = "audio"
+
+[balance]
+get = "/v1/user/balance"
+amount = "credits"
+
+# Images are about 1 megapixel (Core 1.5); the size follows --aspect.
+[[models]]
+id = "stable-image-ultra"
+kind = "image"
+api = "stable-image"
+fields = { endpoint = "ultra", strength = "0.5" }
+supports = { aspect = ["21:9", "16:9", "3:2", "5:4", "1:1", "4:5", "2:3", "9:16", "9:21"], negative = true, seed = "0..4294967294", ref = 1 }
+
+[[models]]
+id = "stable-image-core"
+kind = "image"
+api = "stable-image"
+fields = { endpoint = "core" }
+supports = { aspect = ["21:9", "16:9", "3:2", "5:4", "1:1", "4:5", "2:3", "9:16", "9:21"], negative = true, seed = "0..4294967294" }
+
+[[models]]
+id = "sd3.5-large"
+kind = "image"
+api = "sd3"
+fields = { strength = "0.5" }
+supports = { aspect = ["21:9", "16:9", "3:2", "5:4", "1:1", "4:5", "2:3", "9:16", "9:21"], negative = true, seed = "0..4294967294", ref = 1 }
+
+[[models]]
+id = "sd3.5-large-turbo"
+kind = "image"
+api = "sd3"
+fields = { strength = "0.5" }
+supports = { aspect = ["21:9", "16:9", "3:2", "5:4", "1:1", "4:5", "2:3", "9:16", "9:21"], negative = true, seed = "0..4294967294", ref = 1 }
+
+[[models]]
+id = "sd3.5-medium"
+kind = "image"
+api = "sd3"
+fields = { strength = "0.5" }
+supports = { aspect = ["21:9", "16:9", "3:2", "5:4", "1:1", "4:5", "2:3", "9:16", "9:21"], negative = true, seed = "0..4294967294", ref = 1 }
+
+# Stability recommends a strength of .94 to .97 for Flash image-to-image.
+[[models]]
+id = "sd3.5-flash"
+kind = "image"
+api = "sd3"
+fields = { strength = "0.95" }
+supports = { aspect = ["21:9", "16:9", "3:2", "5:4", "1:1", "4:5", "2:3", "9:16", "9:21"], negative = true, seed = "0..4294967294", ref = 1 }
+
+[[models]]
+id = "stable-audio-3"
+kind = "music"
+api = "stable-audio-3"
+supports = { duration = "1..380", seed = "0..4294967294", format = ["mp3", "wav"] }
+
+[[models]]
+id = "stable-audio-2.5"
+kind = "music"
+api = "stable-audio-2"
+supports = { duration = "1..190", seed = "0..4294967294", format = ["mp3", "wav"] }
+
+[[models]]
+id = "stable-audio-2"
+kind = "music"
+api = "stable-audio-2"
+supports = { duration = "1..190", seed = "0..4294967294", format = ["mp3", "wav"] }

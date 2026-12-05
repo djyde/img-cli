@@ -1,0 +1,70 @@
+schema = 1
+name = "openai"
+title = "OpenAI"
+description = "OpenAI's own API: GPT Image generation and editing, and text to speech."
+homepage = "https://developers.openai.com/api/docs"
+author = "img-cli"
+base_url = "https://api.openai.com"
+
+[auth]
+type = "bearer"
+env = "OPENAI_API_KEY"
+key_url = "https://platform.openai.com/api-keys"
+
+# OpenAI shut down the Videos API and its Sora models on 2026-09-24, so this
+# file has no video models. Costs are billed in tokens, not reported per
+# request, so there is no currency.
+
+# GPT Image models. --ref sends up to 16 images to /v1/images/edits. --size is
+# auto or WIDTHxHEIGHT: both edges multiples of 16, at most 3840 px each,
+# 655,360 to 8,294,400 pixels in total, and an aspect ratio within 3:1.
+[[models]]
+id = "gpt-image-2.6-sunburst"
+kind = "image"
+api = "openai-images"
+supports = { size = true, n = "1..10", ref = 16 }
+
+[[models]]
+id = "gpt-image-2.6-flare"
+kind = "image"
+api = "openai-images"
+supports = { size = true, n = "1..10", ref = 16 }
+
+[[models]]
+id = "gpt-image-2.5-sunburst"
+kind = "image"
+api = "openai-images"
+supports = { size = true, n = "1..10", ref = 16 }
+
+[[models]]
+id = "gpt-image-2.5-flare"
+kind = "image"
+api = "openai-images"
+supports = { size = true, n = "1..10", ref = 16 }
+
+# Deprecated; shuts down on 2027-02-10.
+[[models]]
+id = "gpt-image-2"
+kind = "image"
+api = "openai-images"
+supports = { size = true, n = "1..10", ref = 16 }
+
+# The Speech API models are deprecated and shut down on 2027-01-06; OpenAI's
+# replacement, gpt-realtime-2.1-mini, is on the Realtime API only.
+[[models]]
+id = "gpt-4o-mini-tts"
+kind = "speech"
+api = "openai-speech"
+supports = { voice = ["alloy", "ash", "ballad", "coral", "echo", "fable", "nova", "onyx", "sage", "shimmer", "verse", "marin", "cedar"], speed = "0.25..4", format = ["mp3", "opus", "aac", "flac", "wav", "pcm"] }
+
+[[models]]
+id = "tts-1"
+kind = "speech"
+api = "openai-speech"
+supports = { voice = ["alloy", "ash", "coral", "echo", "fable", "nova", "onyx", "sage", "shimmer"], speed = "0.25..4", format = ["mp3", "opus", "aac", "flac", "wav", "pcm"] }
+
+[[models]]
+id = "tts-1-hd"
+kind = "speech"
+api = "openai-speech"
+supports = { voice = ["alloy", "ash", "coral", "echo", "fable", "nova", "onyx", "sage", "shimmer"], speed = "0.25..4", format = ["mp3", "opus", "aac", "flac", "wav", "pcm"] }

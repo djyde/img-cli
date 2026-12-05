@@ -1,0 +1,649 @@
+schema = 1
+name = "runway"
+title = "Runway"
+description = "Runway's developer API: Gen-4.5 and Gen-4 video and images, plus the Veo, Kling, Seedance, GPT Image, Gemini, and other models Runway hosts, with ElevenLabs speech, sound effects, and music."
+homepage = "https://docs.dev.runwayml.com"
+author = "img-cli"
+base_url = "https://api.dev.runwayml.com"
+currency = "credits"
+
+[auth]
+type = "bearer"
+env = "RUNWAYML_API_SECRET"
+key_url = "https://dev.runwayml.com/"
+
+# Every endpoint is a task: submit answers {"id": ...}, then GET /v1/tasks/{id}
+# reports PENDING, THROTTLED, RUNNING, SUCCEEDED (URLs in output[]), FAILED
+# (message in failure), or CANCELLED. Every request needs X-Runway-Version.
+# Runway asks clients to poll no more often than every 5 seconds.
+#
+# Input files are HTTPS URLs or data URIs (up to 5 MB), so local files are
+# sent inline. Runway's `ratio` is a pixel size such as "1280:720", passed with
+# --aspect; models that require it get a default from `fields.ratio`.
+
+# Text to image, with optional reference images.
+[apis.image]
+submit = "POST /v1/text_to_image"
+poll = "GET /v1/tasks/{{.ID}}"
+poll_every = "5s"
+headers = { "X-Runway-Version" = "2024-11-06" }
+body = '''
+{
+  "model": {{json .Model}},
+  "promptText": {{json .Prompt}},
+  "ratio": {{json (default .Fields.ratio .Aspect)}},
+  "seed": {{json .Seed}},
+  "outputCount": {{json .N}},
+  {{with .Refs}}"referenceImages": [{{range .}}{"uri": {{json (or .URL .DataURI)}}},{{end}}],{{end}}
+}
+'''
+
+[apis.image.result]
+id = "id"
+status = "status"
+done = ["SUCCEEDED"]
+failed = ["FAILED", "CANCELLED"]
+outputs = "output[]"
+error = "failure"
+cost = "cost.credits"
+
+# Video. Text to video, or image to video when there is a first or last
+# frame: one frame is sent as a plain promptImage, two as positioned items.
+[apis.video]
+submit = "POST /v1/{{if or .FirstFrame .LastFrame}}image_to_video{{else}}text_to_video{{end}}"
+poll = "GET /v1/tasks/{{.ID}}"
+poll_every = "5s"
+headers = { "X-Runway-Version" = "2024-11-06" }
+body = '''
+{
+  "model": {{json .Model}},
+  "promptText": {{json .Prompt}},
+  {{if .LastFrame}}"promptImage": [
+    {{with .FirstFrame}}{"uri": {{json (or .URL .DataURI)}}, "position": "first"},{{end}}
+    {{with .LastFrame}}{"uri": {{json (or .URL .DataURI)}}, "position": "last"},{{end}}
+  ],{{else}}{{with .FirstFrame}}"promptImage": {{json (or .URL .DataURI)}},{{end}}{{end}}
+  "ratio": {{json (default .Fields.ratio .Aspect)}},
+  "resolution": {{json .Resolution}},
+  "duration": {{if .Duration}}{{json .Duration}}{{else}}{{or .Fields.duration "null"}}{{end}},
+  "seed": {{json .Seed}},
+  "audio": {{json .Audio}},
+  "negativePrompt": {{json .Negative}},
+  {{with .Refs}}"references": [{{range .}}{"uri": {{json (or .URL .DataURI)}}},{{end}}],{{end}}
+}
+'''
+
+[apis.video.result]
+id = "id"
+status = "status"
+done = ["SUCCEEDED"]
+failed = ["FAILED", "CANCELLED"]
+outputs = "output[]"
+error = "failure"
+cost = "cost.credits"
+
+# ElevenLabs text to speech. --voice is a Runway preset name (Maya, Arjun,
+# Serene, ...; default Maya) or the UUID of a custom voice from /v1/voices.
+[apis.speech]
+submit = "POST /v1/text_to_speech"
+poll = "GET /v1/tasks/{{.ID}}"
+poll_every = "5s"
+headers = { "X-Runway-Version" = "2024-11-06" }
+body = '''
+{
+  "model": {{json .Model}},
+  "promptText": {{json .Prompt}},
+  "voice": {{if eq (len .Voice) 36}}{"type": "custom", "id": {{json .Voice}}}{{else}}{"type": "runway-preset", "presetId": {{json (default "Maya" .Voice)}}}{{end}},
+  "speed": {{json .Speed}},
+}
+'''
+
+[apis.speech.result]
+id = "id"
+status = "status"
+done = ["SUCCEEDED"]
+failed = ["FAILED", "CANCELLED"]
+outputs = "output[]"
+error = "failure"
+cost = "cost.credits"
+
+# Seed Audio text to speech, in its default voice.
+[apis.speech-seed]
+submit = "POST /v1/text_to_speech"
+poll = "GET /v1/tasks/{{.ID}}"
+poll_every = "5s"
+headers = { "X-Runway-Version" = "2024-11-06" }
+body = '''
+{
+  "model": {{json .Model}},
+  "promptText": {{json .Prompt}},
+  "outputFormat": {{json .Format}},
+}
+'''
+
+[apis.speech-seed.result]
+id = "id"
+status = "status"
+done = ["SUCCEEDED"]
+failed = ["FAILED", "CANCELLED"]
+outputs = "output[]"
+error = "failure"
+cost = "cost.credits"
+
+# Gemini text to speech, one speaker. --voice is a Google voice such as Kore
+# (the default) or Puck.
+[apis.speech-gemini]
+submit = "POST /v1/text_to_speech"
+poll = "GET /v1/tasks/{{.ID}}"
+poll_every = "5s"
+headers = { "X-Runway-Version" = "2024-11-06" }
+body = '''
+{
+  "model": {{json .Model}},
+  "voiceIds": [{{json (default "Kore" .Voice)}}],
+  "turns": [{"text": {{json .Prompt}}}],
+}
+'''
+
+[apis.speech-gemini.result]
+id = "id"
+status = "status"
+done = ["SUCCEEDED"]
+failed = ["FAILED", "CANCELLED"]
+outputs = "output[]"
+error = "failure"
+cost = "cost.credits"
+
+# Sound effects from a description, run with `img-cli music`. Models that
+# require a duration get one from `fields.duration`.
+[apis.sound]
+submit = "POST /v1/sound_effect"
+poll = "GET /v1/tasks/{{.ID}}"
+poll_every = "5s"
+headers = { "X-Runway-Version" = "2024-11-06" }
+body = '''
+{
+  "model": {{json .Model}},
+  "promptText": {{json .Prompt}},
+  "duration": {{if .Duration}}{{json .Duration}}{{else}}{{or .Fields.duration "null"}}{{end}},
+  "seed": {{json .Seed}},
+  "format": {{json .Format}},
+}
+'''
+
+[apis.sound.result]
+id = "id"
+status = "status"
+done = ["SUCCEEDED"]
+failed = ["FAILED", "CANCELLED"]
+outputs = "output[]"
+error = "failure"
+cost = "cost.credits"
+
+[apis.music]
+submit = "POST /v1/text_to_music"
+poll = "GET /v1/tasks/{{.ID}}"
+poll_every = "5s"
+headers = { "X-Runway-Version" = "2024-11-06" }
+body = '''
+{
+  "model": {{json .Model}},
+  "promptText": {{json .Prompt}},
+  "duration": {{json .Duration}},
+  "instrumental": {{json .Instrumental}},
+}
+'''
+
+[apis.music.result]
+id = "id"
+status = "status"
+done = ["SUCCEEDED"]
+failed = ["FAILED", "CANCELLED"]
+outputs = "output[]"
+error = "failure"
+cost = "cost.credits"
+
+# ---- images: POST /v1/text_to_image ----
+
+# needs 1 to 3 --ref images
+[[models]]
+id = "gen4_image_turbo"
+kind = "image"
+api = "image"
+fields = { ratio = "1024:1024" }
+supports = { aspect = ["1024:1024", "1080:1080", "1168:880", "1360:768", "1440:1080", "1080:1440", "1808:768", "1920:1080", "1080:1920", "2112:912", "1280:720", "720:1280", "720:720", "960:720", "720:960", "1680:720"], seed = true, ref = 3 }
+
+[[models]]
+id = "gen4_image"
+kind = "image"
+api = "image"
+fields = { ratio = "1024:1024" }
+supports = { aspect = ["1024:1024", "1080:1080", "1168:880", "1360:768", "1440:1080", "1080:1440", "1808:768", "1920:1080", "1080:1920", "2112:912", "1280:720", "720:1280", "720:720", "960:720", "720:960", "1680:720"], seed = true, ref = 3 }
+
+[[models]]
+id = "gpt_image_2"
+kind = "image"
+api = "image"
+fields = { ratio = "1920:1920" }
+supports = { aspect = ["2048:880", "1920:1088", "1920:1280", "1920:1440", "1920:1536", "1920:1920", "1536:1920", "1440:1920", "1280:1920", "1088:1920", "2912:1248", "2560:1440", "2560:1712", "2560:1920", "2560:2048", "2560:2560", "2048:2560", "1920:2560", "1712:2560", "1440:2560", "3840:1648", "3840:2160", "3504:2336", "3264:2448", "3200:2560", "2880:2880", "2560:3200", "2448:3264", "2336:3504", "2160:3840", "auto"], n = "1..10", ref = 16 }
+
+[[models]]
+id = "gemini_image3.1_flash"
+kind = "image"
+api = "image"
+fields = { ratio = "1024:1024" }
+supports = { aspect = ["512:512", "416:624", "624:416", "432:592", "592:432", "448:576", "576:448", "384:672", "672:384", "768:336", "256:1024", "1024:256", "176:1408", "1408:176", "1024:1024", "832:1248", "1248:832", "864:1184", "1184:864", "896:1152", "1152:896", "768:1344", "1344:768", "1536:672", "512:2048", "2048:512", "352:2816", "2816:352", "2048:2048", "1696:2528", "2528:1696", "1792:2400", "2400:1792", "1856:2304", "2304:1856", "1536:2752", "2752:1536", "3168:1344", "1024:4096", "4096:1024", "704:5632", "5632:704", "4096:4096", "3392:5056", "5056:3392", "3584:4800", "4800:3584", "3712:4608", "4608:3712", "3072:5504", "5504:3072", "6336:2688", "2048:8192", "8192:2048", "1408:11264", "11264:1408"], n = ["1", "4"], ref = 14 }
+
+[[models]]
+id = "muse_image"
+kind = "image"
+api = "image"
+fields = { ratio = "1600:1600" }
+supports = { aspect = ["2352:1008", "2016:1152", "1920:1280", "1792:1344", "1600:1600", "1344:1792", "1280:1920", "1152:2016", "auto"], n = "1..10", ref = 10 }
+
+[[models]]
+id = "seedream5_pro"
+kind = "image"
+api = "image"
+fields = { ratio = "1024:1024" }
+supports = { aspect = ["1024:1024", "1184:896", "896:1184", "1376:768", "768:1376", "1296:864", "864:1296", "2048:2048", "2304:1728", "1728:2304", "2720:1530", "1530:2720", "2496:1664", "1664:2496"], n = "1..4", ref = 10 }
+
+[[models]]
+id = "seedream5_lite"
+kind = "image"
+api = "image"
+fields = { ratio = "2048:2048" }
+supports = { aspect = ["2048:2048", "2304:1728", "1728:2304", "2848:1600", "1600:2848", "2496:1664", "1664:2496", "3136:1344", "3072:3072", "3456:2592", "2592:3456", "4096:2304", "2304:4096", "3744:2496", "2496:3744", "4704:2016"], n = "1..4", ref = 14 }
+
+[[models]]
+id = "grok_imagine_image_2"
+kind = "image"
+api = "image"
+fields = { ratio = "1024:1024" }
+supports = { aspect = ["1024:1024", "1280:720", "720:1280", "1152:864", "864:1152", "1248:832", "832:1248", "1248:576", "576:1248", "1280:576", "576:1280", "1408:704", "704:1408", "2048:2048", "2816:1584", "1584:2816", "2368:1776", "1776:2368", "2496:1664", "1664:2496", "2912:1344", "1344:2912", "3200:1440", "1440:3200", "2912:1456", "1456:2912"], n = "1..4", ref = 3 }
+
+[[models]]
+id = "gemini_image3.1_flash_lite"
+kind = "image"
+api = "image"
+fields = { ratio = "1024:1024" }
+supports = { aspect = ["1024:1024", "848:1264", "1264:848", "896:1200", "1200:896", "928:1152", "1152:928", "768:1376", "1376:768", "1584:672"], n = ["1", "4"], ref = 14 }
+
+[[models]]
+id = "gemini_image3_pro"
+kind = "image"
+api = "image"
+fields = { ratio = "1024:1024" }
+supports = { aspect = ["1344:768", "768:1344", "1024:1024", "1184:864", "864:1184", "1536:672", "832:1248", "1248:832", "896:1152", "1152:896", "2048:2048", "1696:2528", "2528:1696", "1792:2400", "2400:1792", "1856:2304", "2304:1856", "1536:2752", "2752:1536", "3168:1344", "4096:4096", "3392:5056", "5056:3392", "3584:4800", "4800:3584", "3712:4608", "4608:3712", "3072:5504", "5504:3072", "6336:2688"], n = ["1", "4"], ref = 14 }
+
+[[models]]
+id = "gpt_image_2_5_flare"
+kind = "image"
+api = "image"
+fields = { ratio = "1920:1920" }
+supports = { aspect = ["2048:880", "1920:1088", "1920:1280", "1920:1440", "1920:1536", "1920:1920", "1536:1920", "1440:1920", "1280:1920", "1088:1920", "2912:1248", "2560:1440", "2560:1712", "2560:1920", "2560:2048", "2560:2560", "2048:2560", "1920:2560", "1712:2560", "1440:2560", "3840:1648", "3840:2160", "3504:2336", "3264:2448", "3200:2560", "2880:2880", "2560:3200", "2448:3264", "2336:3504", "2160:3840", "auto"], n = "1..10", ref = 16 }
+
+[[models]]
+id = "gpt_image_2_5_sunburst"
+kind = "image"
+api = "image"
+fields = { ratio = "1920:1920" }
+supports = { aspect = ["2048:880", "1920:1088", "1920:1280", "1920:1440", "1920:1536", "1920:1920", "1536:1920", "1440:1920", "1280:1920", "1088:1920", "2912:1248", "2560:1440", "2560:1712", "2560:1920", "2560:2048", "2560:2560", "2048:2560", "1920:2560", "1712:2560", "1440:2560", "3840:1648", "3840:2160", "3504:2336", "3264:2448", "3200:2560", "2880:2880", "2560:3200", "2448:3264", "2336:3504", "2160:3840", "auto"], n = "1..10", ref = 16 }
+
+[[models]]
+id = "bria_fibo_1_5"
+kind = "image"
+api = "image"
+fields = { ratio = "1024:1024" }
+supports = { aspect = ["1024:1024", "768:1152", "1152:768", "768:1024", "1024:768", "768:960", "960:768", "576:1024", "1024:576", "2048:2048", "1536:2304", "2304:1536", "1536:2048", "2048:1536", "1536:1920", "1920:1536", "1152:2048", "2048:1152"], seed = true, ref = 1 }
+
+[[models]]
+id = "bria_fibo_edit_1_5"
+kind = "image"
+api = "image"
+supports = { aspect = ["1024:1024", "768:1152", "1152:768", "768:1024", "1024:768", "768:960", "960:768", "576:1024", "1024:576", "auto"], seed = true, ref = 4 }
+
+[[models]]
+id = "ideogram_4_0"
+kind = "image"
+api = "image"
+supports = { aspect = ["2048:2048", "2560:1440", "1440:2560", "2304:1728", "1728:2304", "2496:1664", "1664:2496", "3072:1280", "1280:3072"], n = "1..4", ref = 1 }
+
+[[models]]
+id = "ideogram_4_5"
+kind = "image"
+api = "image"
+supports = { aspect = ["1024:1024", "1280:720", "720:1280", "1152:864", "864:1152", "1248:832", "832:1248", "1120:896", "896:1120", "1440:720", "720:1440", "2048:2048", "2560:1440", "1440:2560", "2304:1728", "1728:2304", "2496:1664", "1664:2496", "2240:1792", "1792:2240", "2880:1440", "1440:2880", "1024:576", "576:1024", "1408:704", "704:1408", "auto"], n = "1..8", ref = 5 }
+
+[[models]]
+id = "seedream5_flash"
+kind = "image"
+api = "image"
+fields = { ratio = "1024:1024" }
+supports = { aspect = ["1024:1024", "1184:896", "896:1184", "1376:768", "768:1376", "1248:832", "832:1248", "1568:672", "2048:2048", "2304:1728", "1728:2304", "2848:1600", "1600:2848", "2496:1664", "1664:2496", "3136:1344"], n = "1..4", ref = 10 }
+
+[[models]]
+id = "nano_banana_2.1"
+kind = "image"
+api = "image"
+fields = { ratio = "1024:1024" }
+supports = { aspect = ["1024:1024", "848:1264", "1264:848", "896:1200", "1200:896", "928:1152", "1152:928", "768:1376", "1376:768", "1584:672", "512:2064", "2064:512", "352:2928", "2928:352", "2048:2048", "1696:2528", "2528:1696", "1792:2400", "2400:1792", "1856:2304", "2304:1856", "1536:2752", "2752:1536", "3168:1344", "1024:4128", "4128:1024", "704:5856", "5856:704", "4096:4096", "3392:5056", "5056:3392", "3584:4800", "4800:3584", "3712:4608", "4608:3712", "3072:5504", "5504:3072", "6336:2688", "2048:8256", "8256:2048", "1408:11712", "11712:1408"], n = "1..4", ref = 14 }
+
+[[models]]
+id = "recraft_v4_1_flash"
+kind = "image"
+api = "image"
+fields = { ratio = "1024:1024" }
+supports = { aspect = ["1024:1024", "1536:768", "768:1536", "1280:832", "832:1280", "1216:896", "896:1216", "1152:896", "896:1152", "832:1344", "1280:896", "896:1280", "1344:768", "768:1344"], n = "1..6", seed = true }
+
+[[models]]
+id = "recraft_v4_1_vector"
+kind = "image"
+api = "image"
+supports = { aspect = ["1024:1024", "1216:896", "896:1216", "1344:768", "768:1344"] }
+
+[[models]]
+id = "ideogram_vector"
+kind = "image"
+api = "image"
+supports = { aspect = ["auto"], seed = true, ref = 5 }
+
+[[models]]
+id = "gpt_image_2_6_sunburst"
+kind = "image"
+api = "image"
+fields = { ratio = "1920:1920" }
+supports = { aspect = ["2048:880", "1920:1088", "1920:1280", "1920:1440", "1920:1536", "1920:1920", "1536:1920", "1440:1920", "1280:1920", "1088:1920", "2912:1248", "2560:1440", "2560:1712", "2560:1920", "2560:2048", "2560:2560", "2048:2560", "1920:2560", "1712:2560", "1440:2560", "3840:1648", "3840:2160", "3504:2336", "3264:2448", "3200:2560", "2880:2880", "2560:3200", "2448:3264", "2336:3504", "2160:3840", "auto"], n = "1..10", ref = 16 }
+
+[[models]]
+id = "gpt_image_2_6_flare"
+kind = "image"
+api = "image"
+fields = { ratio = "1920:1920" }
+supports = { aspect = ["2048:880", "1920:1088", "1920:1280", "1920:1440", "1920:1536", "1920:1920", "1536:1920", "1440:1920", "1280:1920", "1088:1920", "2912:1248", "2560:1440", "2560:1712", "2560:1920", "2560:2048", "2560:2560", "2048:2560", "1920:2560", "1712:2560", "1440:2560", "3840:1648", "3840:2160", "3504:2336", "3264:2448", "3200:2560", "2880:2880", "2560:3200", "2448:3264", "2336:3504", "2160:3840", "auto"], n = "1..10", ref = 16 }
+
+[[models]]
+id = "seedream5.5"
+kind = "image"
+api = "image"
+fields = { ratio = "1024:1024" }
+supports = { aspect = ["1024:1024", "1152:864", "864:1152", "1424:800", "800:1424", "1248:832", "832:1248", "1568:672", "1536:1536", "1792:1344", "1344:1792", "2048:1152", "1152:2048", "1872:1248", "1248:1872", "2352:1008", "2048:2048", "2368:1776", "1776:2368", "2816:1584", "1584:2816", "2496:1664", "1664:2496", "3136:1344", "2880:2880", "3264:2448", "2448:3264", "3840:2160", "2160:3840", "3504:2336", "2336:3504", "4368:1872"], n = "1..4", ref = 10 }
+
+[[models]]
+id = "minimax_h3_image"
+kind = "image"
+api = "image"
+fields = { ratio = "1024:1024" }
+supports = { aspect = ["1024:1024", "1152:928", "928:1152", "1184:896", "896:1184", "1248:832", "832:1248", "1376:768", "768:1376", "1440:736", "736:1440", "1568:672", "672:1568", "1760:576", "576:1760", "2048:2048", "2304:1824", "1824:2304", "2368:1760", "1760:2368", "2496:1664", "1664:2496", "2720:1536", "1536:2720", "2912:1440", "1440:2912", "3136:1344", "1344:3136", "3552:1184", "1184:3552", "4096:4096", "4576:3648", "3648:4576", "4736:3552", "3552:4736", "5024:3360", "3360:5024", "5472:3072", "3072:5472", "5792:2912", "2912:5792", "6272:2688", "2688:6272", "7104:2368", "2368:7104"], n = "1..10", ref = 16 }
+
+[[models]]
+id = "gemini_2.5_flash"
+kind = "image"
+api = "image"
+fields = { ratio = "1024:1024" }
+supports = { aspect = ["1344:768", "768:1344", "1024:1024", "1184:864", "864:1184", "1536:672", "832:1248", "1248:832", "896:1152", "1152:896"], ref = 3 }
+
+[[models]]
+id = "ideogram_4_6"
+kind = "image"
+api = "image"
+supports = { aspect = ["auto", "2048:2048", "2560:1440", "1440:2560", "2304:1728", "1728:2304", "2496:1664", "1664:2496", "2240:1792", "1792:2240", "2880:1440", "1440:2880", "4096:4096", "4096:2304", "2304:4096", "4096:3072", "3072:4096", "3840:2560", "2560:3840", "3840:3072", "3072:3840", "4096:2048", "2048:4096"], n = "1..8", seed = true, ref = 5 }
+
+# ---- video: POST /v1/text_to_video, or /v1/image_to_video with --first-frame ----
+
+[[models]]
+id = "gen4.5"
+kind = "video"
+api = "video"
+fields = { ratio = "1280:720", duration = "5" }
+supports = { aspect = ["1280:720", "720:1280", "1104:832", "960:960", "832:1104", "1584:672"], duration = "2..10", seed = true, first_frame = true }
+
+# image to video only: needs --first-frame
+[[models]]
+id = "gen4_turbo"
+kind = "video"
+api = "video"
+fields = { ratio = "1280:720" }
+supports = { aspect = ["1280:720", "720:1280", "1104:832", "832:1104", "960:960", "1584:672"], duration = "2..10", seed = true, first_frame = true }
+
+[[models]]
+id = "veo3.1"
+kind = "video"
+api = "video"
+fields = { ratio = "1280:720" }
+supports = { aspect = ["1280:720", "720:1280", "1080:1920", "1920:1080"], duration = ["4", "6", "8"], seed = true, negative = true, audio = true, first_frame = true, last_frame = true }
+
+[[models]]
+id = "veo3.1_fast"
+kind = "video"
+api = "video"
+fields = { ratio = "1280:720" }
+supports = { aspect = ["1280:720", "720:1280", "1080:1920", "1920:1080"], duration = ["4", "6", "8"], seed = true, negative = true, audio = true, first_frame = true, last_frame = true }
+
+[[models]]
+id = "klingO3_4k"
+kind = "video"
+api = "video"
+fields = { ratio = "3840:2160" }
+supports = { aspect = ["3840:2160", "2160:3840", "2880:2880"], duration = "3..15", audio = true, first_frame = true, last_frame = true }
+
+[[models]]
+id = "hailuo3"
+kind = "video"
+api = "video"
+supports = { aspect = ["adaptive", "21:9", "16:9", "4:3", "1:1", "3:4", "9:16"], resolution = ["768p", "2k"], duration = "5..15", first_frame = true, ref = 9 }
+
+[[models]]
+id = "kling3.0_4k"
+kind = "video"
+api = "video"
+fields = { ratio = "3840:2160" }
+supports = { aspect = ["3840:2160", "2160:3840", "2880:2880"], duration = "3..15", audio = true, first_frame = true, last_frame = true }
+
+[[models]]
+id = "happyhorse_1_0"
+kind = "video"
+api = "video"
+supports = { aspect = ["1280:720", "720:1280", "960:960", "1108:832", "832:1108", "1920:1080", "1080:1920", "1440:1440", "1662:1248", "1248:1662"], resolution = ["720p", "1080p"], duration = "3..15", first_frame = true }
+
+[[models]]
+id = "kling2.5_turbo_pro"
+kind = "video"
+api = "video"
+supports = { aspect = ["1920:1080", "1440:1440", "1080:1920", "1280:720", "720:720", "720:1280"], duration = ["5", "10"], first_frame = true, last_frame = true }
+
+[[models]]
+id = "kling3.0_pro"
+kind = "video"
+api = "video"
+fields = { ratio = "1920:1080" }
+supports = { aspect = ["1920:1080", "1080:1920", "1440:1440"], duration = "3..15", audio = true, first_frame = true, last_frame = true }
+
+[[models]]
+id = "kling3.0_standard"
+kind = "video"
+api = "video"
+fields = { ratio = "1280:720" }
+supports = { aspect = ["1280:720", "720:1280", "960:960"], duration = "3..15", audio = true, first_frame = true, last_frame = true }
+
+[[models]]
+id = "klingO3_pro"
+kind = "video"
+api = "video"
+fields = { ratio = "1920:1080" }
+supports = { aspect = ["1920:1080", "1080:1920", "1440:1440"], duration = "3..15", audio = true, first_frame = true, last_frame = true }
+
+[[models]]
+id = "klingO3_standard"
+kind = "video"
+api = "video"
+fields = { ratio = "1280:720" }
+supports = { aspect = ["1280:720", "720:1280", "960:960"], duration = "3..15", audio = true, first_frame = true, last_frame = true }
+
+[[models]]
+id = "seedance2"
+kind = "video"
+api = "video"
+supports = { aspect = ["992:432", "864:496", "752:560", "640:640", "560:752", "496:864", "1470:630", "1280:720", "1112:834", "960:960", "834:1112", "720:1280", "2206:946", "1920:1080", "1664:1248", "1440:1440", "1248:1664", "1080:1920", "3840:1646", "3840:2160", "3840:2880", "3840:3840", "2880:3840", "2160:3840"], duration = "4..15", seed = true, audio = true, first_frame = true, last_frame = true, ref = 9 }
+
+[[models]]
+id = "seedance2_fast"
+kind = "video"
+api = "video"
+supports = { aspect = ["992:432", "864:496", "752:560", "640:640", "560:752", "496:864", "1470:630", "1280:720", "1112:834", "960:960", "834:1112", "720:1280"], duration = "4..15", seed = true, audio = true, first_frame = true, last_frame = true, ref = 9 }
+
+[[models]]
+id = "seedance2_mini"
+kind = "video"
+api = "video"
+supports = { aspect = ["992:432", "864:496", "752:560", "640:640", "560:752", "496:864", "1470:630", "1280:720", "1112:834", "960:960", "834:1112", "720:1280"], duration = "4..15", seed = true, audio = true, first_frame = true, last_frame = true, ref = 9 }
+
+[[models]]
+id = "gemini_omni_flash"
+kind = "video"
+api = "video"
+supports = { aspect = ["1280:720", "720:1280"], duration = "3..10", first_frame = true }
+
+[[models]]
+id = "grok_imagine_1_5"
+kind = "video"
+api = "video"
+supports = { aspect = ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3"], resolution = ["480p", "720p", "1080p"], duration = "1..15", first_frame = true, ref = 7 }
+
+[[models]]
+id = "wan3"
+kind = "video"
+api = "video"
+supports = { aspect = ["832:480", "720:544", "624:624", "544:720", "480:832", "1280:720", "1104:832", "960:960", "832:1104", "720:1280", "1920:1080", "1648:1248", "1440:1440", "1248:1648", "1080:1920"], duration = "2..30", audio = true, first_frame = true, ref = 10 }
+
+[[models]]
+id = "gemini_omni_flash_1.1"
+kind = "video"
+api = "video"
+supports = { aspect = ["640:360", "360:640", "1280:720", "720:1280", "1920:1080", "1080:1920", "3840:2160", "2160:3840"], duration = "3..10", first_frame = true, last_frame = true, ref = 5 }
+
+[[models]]
+id = "wan3_prime"
+kind = "video"
+api = "video"
+supports = { aspect = ["832:480", "720:544", "624:624", "544:720", "480:832", "1280:720", "1104:832", "960:960", "832:1104", "720:1280", "1920:1080", "1648:1248", "1440:1440", "1248:1648", "1080:1920"], duration = "2..30", audio = true, first_frame = true, ref = 10 }
+
+[[models]]
+id = "h3_max"
+kind = "video"
+api = "video"
+supports = { resolution = ["480p", "768p"], duration = "5..15", seed = true, first_frame = true, last_frame = true }
+
+[[models]]
+id = "seedance2_5"
+kind = "video"
+api = "video"
+supports = { aspect = ["992:432", "854:480", "752:560", "640:640", "560:752", "480:854", "1470:630", "1280:720", "1112:834", "960:960", "834:1112", "720:1280", "2206:946", "1920:1080", "1664:1248", "1440:1440", "1248:1664", "1080:1920", "3840:1646", "3840:2160", "3840:2880", "3840:3840", "2880:3840", "2160:3840"], duration = "4..30", seed = true, audio = true, first_frame = true, last_frame = true, ref = 30 }
+
+[[models]]
+id = "grok_imagine_1_5_lite"
+kind = "video"
+api = "video"
+supports = { aspect = ["848:480", "480:848", "480:480", "640:480", "480:640", "720:480", "480:720", "1280:720", "720:1280", "720:720", "960:720", "720:960", "1088:720", "720:1088", "1904:1072", "1072:1904", "1424:1424", "1648:1232", "1232:1648", "1744:1152", "1152:1744"], duration = "1..15", first_frame = true }
+
+[[models]]
+id = "kling_4"
+kind = "video"
+api = "video"
+supports = { aspect = ["1280:720", "720:1280", "940:940", "1460:624", "1920:1080", "1080:1920", "1440:1440", "2200:940", "3840:2160", "2160:3840", "2880:2880", "4396:1884"], duration = "3..30", first_frame = true, ref = 10 }
+
+[[models]]
+id = "gemini_omni_flash_1.2"
+kind = "video"
+api = "video"
+supports = { aspect = ["640:360", "360:640", "1280:720", "720:1280", "1920:1080", "1080:1920", "3840:2160", "2160:3840"], duration = "3..15", first_frame = true, last_frame = true, ref = 5 }
+
+[[models]]
+id = "kling_4_flash"
+kind = "video"
+api = "video"
+supports = { aspect = ["1280:720", "720:1280", "960:960", "1464:628", "940:940", "1460:624"], duration = "3..20", first_frame = true, ref = 10 }
+
+[[models]]
+id = "hailuo3_highspeed"
+kind = "video"
+api = "video"
+supports = { aspect = ["adaptive", "21:9", "16:9", "4:3", "1:1", "3:4", "9:16"], resolution = ["480p", "768p"], duration = "4..15", first_frame = true, last_frame = true, ref = 9 }
+
+[[models]]
+id = "hailuo3_lite"
+kind = "video"
+api = "video"
+supports = { aspect = ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16", "adaptive"], resolution = ["480p", "768p"], duration = "4..15", first_frame = true, last_frame = true, ref = 9 }
+
+[[models]]
+id = "seedance2_5_flash"
+kind = "video"
+api = "video"
+supports = { aspect = ["992:432", "854:480", "752:560", "640:640", "560:752", "480:854", "1470:630", "1280:720", "1112:834", "960:960", "834:1112", "720:1280"], duration = "4..30", seed = true, audio = true, first_frame = true, last_frame = true, ref = 10 }
+
+# ---- speech: POST /v1/text_to_speech ----
+
+[[models]]
+id = "eleven_v4"
+kind = "speech"
+api = "speech"
+supports = { voice = true, speed = "0.7..1.2" }
+
+[[models]]
+id = "eleven_v4_turbo"
+kind = "speech"
+api = "speech"
+supports = { voice = true, speed = "0.7..1.2" }
+
+[[models]]
+id = "eleven_v3"
+kind = "speech"
+api = "speech"
+supports = { voice = true, speed = "0.7..1.2" }
+
+[[models]]
+id = "eleven_multilingual_v2"
+kind = "speech"
+api = "speech"
+supports = { voice = true }
+
+[[models]]
+id = "seed_audio"
+kind = "speech"
+api = "speech-seed"
+supports = { format = ["wav", "mp3", "ogg_opus"] }
+
+[[models]]
+id = "gemini_3.8_flash_tts"
+kind = "speech"
+api = "speech-gemini"
+supports = { voice = true }
+
+[[models]]
+id = "gemini_3.8_flash_lite_tts"
+kind = "speech"
+api = "speech-gemini"
+supports = { voice = true }
+
+# ---- sound effects: POST /v1/sound_effect (kind music) ----
+
+[[models]]
+id = "eleven_text_to_sound_v2"
+kind = "music"
+api = "sound"
+supports = { duration = "1..30" }
+
+[[models]]
+id = "mirelo_sfx_2_0"
+kind = "music"
+api = "sound"
+fields = { duration = "10" }
+supports = { duration = "1..600", seed = true, format = ["mp3", "wav", "flac"] }
+
+# ---- music: POST /v1/text_to_music ----
+
+[[models]]
+id = "eleven_music_v2_5"
+kind = "music"
+api = "music"
+supports = { duration = "3..600", instrumental = true }

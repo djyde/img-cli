@@ -1,0 +1,138 @@
+schema = 1
+name = "google"
+title = "Google Gemini API"
+description = "Google's own Gemini API: Nano Banana images, Gemini Omni Flash video, and Gemini TTS speech."
+homepage = "https://aistudio.google.com/docs"
+author = "img-cli"
+base_url = "https://generativelanguage.googleapis.com"
+
+[auth]
+type = "header"
+header = "x-goog-api-key"
+env = "GEMINI_API_KEY"
+key_url = "https://aistudio.google.com/api-keys"
+
+# Video and speech use the Interactions API. A request without "background"
+# waits for the result, and its response holds only the model's steps, so
+# steps[].content[].data is the generated file and never an input image.
+# "store": false keeps the interaction off Google's servers; nothing here
+# reads it back.
+
+# Gemini Omni Flash. The video comes back inline as base64 MP4. Input images
+# go in "input" before the prompt; video_config.task tells the model their
+# role: with --first-frame the first image is the opening frame and the second
+# the closing one, with --ref they are subject references. With both, the
+# model infers the roles from the prompt.
+[apis.omni]
+submit = "POST /v1beta/interactions"
+body = '''
+{
+  "model": {{json .Model}},
+  "input": [
+    {{if and .LastFrame (not .FirstFrame)}} --last-frame needs --first-frame {{end}}
+    {{with .FirstFrame}}{"type": "image", {{if .URL}}"uri": {{json .URL}}{{else}}"data": {{json .Base64}}{{end}}, "mime_type": {{json .MIME}}},{{end}}
+    {{with .LastFrame}}{"type": "image", {{if .URL}}"uri": {{json .URL}}{{else}}"data": {{json .Base64}}{{end}}, "mime_type": {{json .MIME}}},{{end}}
+    {{range .Refs}}{"type": "image", {{if .URL}}"uri": {{json .URL}}{{else}}"data": {{json .Base64}}{{end}}, "mime_type": {{json .MIME}}},{{end}}
+    {"type": "text", "text": {{json .Prompt}}},
+  ],
+  "response_format": {
+    "type": "video",
+    "aspect_ratio": {{json .Aspect}},
+    "resolution": {{json .Resolution}},
+    "duration": {{with .Duration}}{{json (print (json .) "s")}}{{else}}null{{end}},
+  },
+  {{$task := ""}}{{if .FirstFrame}}{{if not .Refs}}{{$task = "image_to_video"}}{{end}}{{else if .Refs}}{{$task = "reference_to_video"}}{{end}}
+  {{with $task}}"generation_config": {"video_config": {"task": {{json .}}}},{{end}}
+  "store": false,
+}
+'''
+
+[apis.omni.result]
+status = "status"
+done = ["completed"]
+failed = ["failed", "cancelled", "incomplete"]
+outputs_base64 = "steps[].content[].data"
+error = "errors[].message"
+
+# Gemini 3.8 TTS. A unary request returns a complete WAV file (24 kHz mono
+# 16-bit). The voice is a prebuilt name such as Kore, or a voice_… id from
+# Voice design or replication; without --voice it is Kore.
+[apis.tts]
+submit = "POST /v1beta/interactions"
+body = '''
+{
+  "model": {{json .Model}},
+  "input": [{"type": "user_input", "content": [{"type": "text", "text": {{json .Prompt}}}]}],
+  "response_format": {"type": "audio", "mime_type": "audio/wav"},
+  "generation_config": {
+    "speech_config": [{"voice": {{json (default "Kore" .Voice)}}}],
+  },
+  "store": false,
+}
+'''
+
+[apis.tts.result]
+status = "status"
+done = ["completed"]
+failed = ["failed", "cancelled", "incomplete"]
+outputs_base64 = "steps[].content[].data"
+error = "errors[].message"
+
+# Prebuilt voices, the Extended Voice Library, and the project's own voices.
+[voices]
+get = "/v1beta/voices?page_size=1000"
+items = "voices"
+id = "id"
+name = "display_name"
+
+# Nano Banana image models use the built-in gemini protocol (generateContent).
+
+[[models]]
+id = "gemini-nano-banana-2.1"
+kind = "image"
+api = "gemini"
+supports = { aspect = ["1:1", "1:4", "1:8", "2:3", "3:2", "3:4", "4:1", "4:3", "4:5", "5:4", "8:1", "9:16", "16:9", "21:9"], size = ["1K", "2K", "4K"], ref = 14 }
+
+[[models]]
+id = "gemini-3.1-flash-image"
+kind = "image"
+api = "gemini"
+supports = { aspect = ["1:1", "1:4", "1:8", "2:3", "3:2", "3:4", "4:1", "4:3", "4:5", "5:4", "8:1", "9:16", "16:9", "21:9"], size = ["512", "1K", "2K", "4K"], ref = 14 }
+
+[[models]]
+id = "gemini-3.1-flash-lite-image"
+kind = "image"
+api = "gemini"
+supports = { aspect = ["1:1", "1:4", "1:8", "2:3", "3:2", "3:4", "4:1", "4:3", "4:5", "5:4", "8:1", "9:16", "16:9", "21:9"], size = ["1K"], ref = 14 }
+
+[[models]]
+id = "gemini-3-pro-image"
+kind = "image"
+api = "gemini"
+supports = { aspect = ["1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9"], size = ["1K", "2K", "4K"], ref = 14 }
+
+[[models]]
+id = "gemini-2.5-flash-image"
+kind = "image"
+api = "gemini"
+supports = { aspect = ["1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9"], ref = 3 }
+
+# 1080p and 4K are left out: Google returns videos over 4 MB only by URI
+# delivery, and that file must be polled until ACTIVE before it downloads.
+[[models]]
+id = "gemini-omni-1.2-flash"
+kind = "video"
+api = "omni"
+supports = { aspect = ["16:9", "9:16"], resolution = ["360p", "720p"], duration = "3..15", first_frame = true, last_frame = true, ref = 6 }
+
+[[models]]
+id = "gemini-3.8-flash-tts"
+kind = "speech"
+api = "tts"
+supports = { voice = true }
+
+[[models]]
+id = "gemini-3.8-flash-lite-tts"
+kind = "speech"
+api = "tts"
+supports = { voice = true }

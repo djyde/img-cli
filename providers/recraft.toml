@@ -1,0 +1,163 @@
+schema = 1
+name = "recraft"
+title = "Recraft"
+description = "Recraft V4.1, V4, V3, and V2 image models, with SVG vector output and style references."
+homepage = "https://www.recraft.ai/docs/api-reference/introduction"
+author = "img-cli"
+base_url = "https://external.api.recraft.ai"
+currency = "API units"   # 1 USD = 1000 API units
+
+[auth]
+type = "bearer"
+env = "RECRAFT_API_TOKEN"
+key_url = "https://www.recraft.ai/app/api/api-keys"
+
+# OpenAI-shaped, with Recraft's own fields. --aspect and --size both go in
+# "size" (w:h or an exact WxH). --ref images are style references: Recraft
+# makes a style from them and draws the prompt in it. Models ending in
+# _vector return SVG files.
+[apis.generate]
+submit = "POST /v1/images/generations"
+body = '''
+{
+  "model": {{json .Model}},
+  "prompt": {{json .Prompt}},
+  "n": {{json .N}},
+  "size": {{json (or .Size .Aspect)}},
+  "random_seed": {{json .Seed}},
+  "negative_prompt": {{json .Negative}},
+  {{with .Refs}}"style_reference_urls": [{{range .}}{{json (or .URL .DataURI)}},{{end}}],{{end}}
+}
+'''
+
+[apis.generate.result]
+outputs = "data[].url"
+outputs_base64 = "data[].b64_json"
+error = "message"
+cost = "credits"
+
+[[models]]
+id = "recraftv4_1_flash_v2"
+kind = "image"
+api = "generate"
+supports = { aspect = ["1:1", "2:1", "1:2", "3:2", "2:3", "4:3", "3:4", "5:4", "4:5", "6:10", "14:10", "10:14", "16:9", "9:16"], size = ["1024x1024", "1536x768", "768x1536", "1280x832", "832x1280", "1216x896", "896x1216", "1152x896", "896x1152", "832x1344", "1280x896", "896x1280", "1344x768", "768x1344"], n = "1..6", seed = true }
+
+[[models]]
+id = "recraftv4_1"
+kind = "image"
+api = "generate"
+supports = { aspect = ["1:1", "2:1", "1:2", "3:2", "2:3", "4:3", "3:4", "5:4", "4:5", "6:10", "14:10", "10:14", "16:9", "9:16"], size = ["1024x1024", "1536x768", "768x1536", "1280x832", "832x1280", "1216x896", "896x1216", "1152x896", "896x1152", "832x1344", "1280x896", "896x1280", "1344x768", "768x1344"], n = "1..6", seed = true, ref = 10 }
+
+[[models]]
+id = "recraftv4_1_vector"
+kind = "image"
+api = "generate"
+supports = { aspect = ["1:1", "2:1", "1:2", "3:2", "2:3", "4:3", "3:4", "5:4", "4:5", "6:10", "14:10", "10:14", "16:9", "9:16"], n = "1..6", seed = true, ref = 10 }
+
+[[models]]
+id = "recraftv4_1_pro"
+kind = "image"
+api = "generate"
+supports = { aspect = ["1:1", "2:1", "1:2", "3:2", "2:3", "4:3", "3:4", "5:4", "4:5", "6:10", "14:10", "10:14", "16:9", "9:16"], size = ["2048x2048", "3072x1536", "1536x3072", "2560x1664", "1664x2560", "2432x1792", "1792x2432", "2304x1792", "1792x2304", "1664x2688", "2560x1792", "1792x2560", "2688x1536", "1536x2688"], n = "1..6", seed = true, ref = 10 }
+
+[[models]]
+id = "recraftv4_1_pro_vector"
+kind = "image"
+api = "generate"
+supports = { aspect = ["1:1", "2:1", "1:2", "3:2", "2:3", "4:3", "3:4", "5:4", "4:5", "6:10", "14:10", "10:14", "16:9", "9:16"], n = "1..6", seed = true, ref = 10 }
+
+[[models]]
+id = "recraftv4_1_utility"
+kind = "image"
+api = "generate"
+supports = { aspect = ["1:1", "2:1", "1:2", "3:2", "2:3", "4:3", "3:4", "5:4", "4:5", "6:10", "14:10", "10:14", "16:9", "9:16"], size = ["1024x1024", "1536x768", "768x1536", "1280x832", "832x1280", "1216x896", "896x1216", "1152x896", "896x1152", "832x1344", "1280x896", "896x1280", "1344x768", "768x1344"], n = "1..6", seed = true, ref = 10 }
+
+[[models]]
+id = "recraftv4_1_utility_vector"
+kind = "image"
+api = "generate"
+supports = { aspect = ["1:1", "2:1", "1:2", "3:2", "2:3", "4:3", "3:4", "5:4", "4:5", "6:10", "14:10", "10:14", "16:9", "9:16"], n = "1..6", seed = true, ref = 10 }
+
+[[models]]
+id = "recraftv4_1_utility_pro"
+kind = "image"
+api = "generate"
+supports = { aspect = ["1:1", "2:1", "1:2", "3:2", "2:3", "4:3", "3:4", "5:4", "4:5", "6:10", "14:10", "10:14", "16:9", "9:16"], size = ["2048x2048", "3072x1536", "1536x3072", "2560x1664", "1664x2560", "2432x1792", "1792x2432", "2304x1792", "1792x2304", "1664x2688", "2560x1792", "1792x2560", "2688x1536", "1536x2688"], n = "1..6", seed = true, ref = 10 }
+
+[[models]]
+id = "recraftv4_1_utility_pro_vector"
+kind = "image"
+api = "generate"
+supports = { aspect = ["1:1", "2:1", "1:2", "3:2", "2:3", "4:3", "3:4", "5:4", "4:5", "6:10", "14:10", "10:14", "16:9", "9:16"], n = "1..6", seed = true, ref = 10 }
+
+[[models]]
+id = "recraftv4_styles"
+kind = "image"
+api = "generate"
+supports = { aspect = ["1:1", "2:1", "1:2", "3:2", "2:3", "4:3", "3:4", "5:4", "4:5", "6:10", "14:10", "10:14", "16:9", "9:16"], size = ["1024x1024", "1536x768", "768x1536", "1280x832", "832x1280", "1216x896", "896x1216", "1152x896", "896x1152", "832x1344", "1280x896", "896x1280", "1344x768", "768x1344"], n = "1..6", seed = true, ref = 10 }
+
+[[models]]
+id = "recraftv4_styles_vector"
+kind = "image"
+api = "generate"
+supports = { aspect = ["1:1", "2:1", "1:2", "3:2", "2:3", "4:3", "3:4", "5:4", "4:5", "6:10", "14:10", "10:14", "16:9", "9:16"], n = "1..6", seed = true, ref = 10 }
+
+[[models]]
+id = "recraftv4_styles_pro"
+kind = "image"
+api = "generate"
+supports = { aspect = ["1:1", "2:1", "1:2", "3:2", "2:3", "4:3", "3:4", "5:4", "4:5", "6:10", "14:10", "10:14", "16:9", "9:16"], size = ["2048x2048", "3072x1536", "1536x3072", "2560x1664", "1664x2560", "2432x1792", "1792x2432", "2304x1792", "1792x2304", "1664x2688", "2560x1792", "1792x2560", "2688x1536", "1536x2688"], n = "1..6", seed = true, ref = 10 }
+
+[[models]]
+id = "recraftv4_styles_pro_vector"
+kind = "image"
+api = "generate"
+supports = { aspect = ["1:1", "2:1", "1:2", "3:2", "2:3", "4:3", "3:4", "5:4", "4:5", "6:10", "14:10", "10:14", "16:9", "9:16"], n = "1..6", seed = true, ref = 10 }
+
+[[models]]
+id = "recraftv4"
+kind = "image"
+api = "generate"
+supports = { aspect = ["1:1", "2:1", "1:2", "3:2", "2:3", "4:3", "3:4", "5:4", "4:5", "6:10", "14:10", "10:14", "16:9", "9:16"], size = ["1024x1024", "1536x768", "768x1536", "1280x832", "832x1280", "1216x896", "896x1216", "1152x896", "896x1152", "832x1344", "1280x896", "896x1280", "1344x768", "768x1344"], n = "1..6", seed = true, ref = 10 }
+
+[[models]]
+id = "recraftv4_vector"
+kind = "image"
+api = "generate"
+supports = { aspect = ["1:1", "2:1", "1:2", "3:2", "2:3", "4:3", "3:4", "5:4", "4:5", "6:10", "14:10", "10:14", "16:9", "9:16"], n = "1..6", seed = true, ref = 10 }
+
+[[models]]
+id = "recraftv4_pro"
+kind = "image"
+api = "generate"
+supports = { aspect = ["1:1", "2:1", "1:2", "3:2", "2:3", "4:3", "3:4", "5:4", "4:5", "6:10", "14:10", "10:14", "16:9", "9:16"], size = ["2048x2048", "3072x1536", "1536x3072", "2560x1664", "1664x2560", "2432x1792", "1792x2432", "2304x1792", "1792x2304", "1664x2688", "2560x1792", "1792x2560", "2688x1536", "1536x2688"], n = "1..6", seed = true, ref = 10 }
+
+[[models]]
+id = "recraftv4_pro_vector"
+kind = "image"
+api = "generate"
+supports = { aspect = ["1:1", "2:1", "1:2", "3:2", "2:3", "4:3", "3:4", "5:4", "4:5", "6:10", "14:10", "10:14", "16:9", "9:16"], n = "1..6", seed = true, ref = 10 }
+
+[[models]]
+id = "recraftv3"
+kind = "image"
+api = "generate"
+supports = { aspect = ["1:1", "2:1", "1:2", "3:2", "2:3", "4:3", "3:4", "5:4", "4:5", "6:10", "14:10", "10:14", "16:9", "9:16"], size = ["1024x1024", "2048x1024", "1024x2048", "1536x1024", "1024x1536", "1365x1024", "1024x1365", "1280x1024", "1024x1280", "1024x1707", "1434x1024", "1024x1434", "1820x1024", "1024x1820"], n = "1..6", seed = true, negative = true, ref = 10 }
+
+[[models]]
+id = "recraftv3_vector"
+kind = "image"
+api = "generate"
+supports = { aspect = ["1:1", "2:1", "1:2", "3:2", "2:3", "4:3", "3:4", "5:4", "4:5", "6:10", "14:10", "10:14", "16:9", "9:16"], n = "1..6", seed = true, negative = true, ref = 10 }
+
+[[models]]
+id = "recraftv2"
+kind = "image"
+api = "generate"
+supports = { aspect = ["1:1", "2:1", "1:2", "3:2", "2:3", "4:3", "3:4", "5:4", "4:5", "6:10", "14:10", "10:14", "16:9", "9:16"], size = ["1024x1024", "2048x1024", "1024x2048", "1536x1024", "1024x1536", "1365x1024", "1024x1365", "1280x1024", "1024x1280", "1024x1707", "1434x1024", "1024x1434", "1820x1024", "1024x1820"], n = "1..6", seed = true, negative = true, ref = 10 }
+
+[[models]]
+id = "recraftv2_vector"
+kind = "image"
+api = "generate"
+supports = { aspect = ["1:1", "2:1", "1:2", "3:2", "2:3", "4:3", "3:4", "5:4", "4:5", "6:10", "14:10", "10:14", "16:9", "9:16"], n = "1..6", seed = true, negative = true, ref = 10 }

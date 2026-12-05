@@ -1,0 +1,331 @@
+schema = 1
+name = "bfl"
+title = "Black Forest Labs"
+description = "Black Forest Labs' FLUX API: FLUX 3.1, FLUX 3, FLUX.2, Kontext, and FLUX1.1 images, and FLUX 3 video with audio."
+homepage = "https://bfl.ai"
+author = "img-cli"
+base_url = "https://api.bfl.ai"
+currency = "credits" # 1 credit = 0.01 USD
+
+# The global endpoint routes across clusters; these keep traffic in one region.
+[hosts]
+eu = "https://api.eu.bfl.ai"
+us = "https://api.us.bfl.ai"
+
+# A submit answers with an absolute polling_url on the cluster that holds the
+# task, such as api.eu2.bfl.ai. BFL names no fixed pattern for those hosts, so
+# the key goes to bfl.ai subdomains. Results are on delivery.*.bfl.ai and are
+# downloaded without the key.
+[auth]
+type = "header"
+header = "x-key"
+env = "BFL_API_KEY"
+key_url = "https://dashboard.bfl.ai/get-started"
+hosts = ["*.bfl.ai"]
+
+[balance]
+get = "/v1/credits"
+amount = "credits"
+
+# FLUX 3.1 Image, FLUX 3 Image, and FLUX 3 Image Klein. References are URLs or
+# base64, up to ten. --size is the vendor's resolution tier. The endpoint is
+# the model id, unless the model names another in fields.endpoint.
+[apis.flux3]
+submit = "POST /v1/{{default .Model .Fields.endpoint}}"
+poll = "GET {{.RawID}}"
+body = '''
+{
+  "prompt": {{json .Prompt}},
+  {{with .Refs}}"images": [{{range .}}{{json (or .URL .Base64)}},{{end}}],{{end}}
+  "aspect_ratio": {{json .Aspect}},
+  "resolution": {{json .Size}},
+  "seed": {{json .Seed}},
+  "mode": {{json .Fields.mode}},
+}
+'''
+
+[apis.flux3.result]
+id = "polling_url"
+status = "status"
+done = ["Ready"]
+failed = ["Error", "Failed", "Request Moderated", "Content Moderated", "Task not found", "No Card Generated"]
+outputs = "result.sample"
+error = "details"
+cost = "cost"
+
+# FLUX.2. References go in input_image, input_image_2, …, as URLs or base64.
+# The API takes width and height (multiples of 16, up to 4MP), so --aspect
+# picks a size of about 1MP, and --size 2K doubles both sides (about 4MP).
+# $k grows by one character per reference, so len $k is its 1-based number.
+[apis.flux2]
+submit = "POST /v1/{{.Model}}"
+poll = "GET {{.RawID}}"
+body = '''
+{{$w := 1024}}{{$h := 1024}}
+{{if eq .Aspect "16:9"}}{{$w = 1344}}{{$h = 768}}
+{{else if eq .Aspect "9:16"}}{{$w = 768}}{{$h = 1344}}
+{{else if eq .Aspect "4:3"}}{{$w = 1152}}{{$h = 864}}
+{{else if eq .Aspect "3:4"}}{{$w = 864}}{{$h = 1152}}
+{{else if eq .Aspect "3:2"}}{{$w = 1248}}{{$h = 832}}
+{{else if eq .Aspect "2:3"}}{{$w = 832}}{{$h = 1248}}
+{{else if eq .Aspect "5:4"}}{{$w = 1120}}{{$h = 896}}
+{{else if eq .Aspect "4:5"}}{{$w = 896}}{{$h = 1120}}
+{{else if eq .Aspect "2:1"}}{{$w = 1408}}{{$h = 704}}
+{{else if eq .Aspect "1:2"}}{{$w = 704}}{{$h = 1408}}
+{{else if eq .Aspect "21:9"}}{{$w = 1440}}{{$h = 608}}
+{{else if eq .Aspect "9:21"}}{{$w = 608}}{{$h = 1440}}
+{{end}}
+{{$x := 1}}{{if eq .Size "2K"}}{{$x = 2}}{{end}}
+{
+  "prompt": {{json .Prompt}},
+  {{$k := ""}}{{range .Refs}}{{$k = print $k "."}}{{if eq (len $k) 1}}"input_image"{{else}}"input_image_{{len $k}}"{{end}}: {{json (or .URL .Base64)}},{{end}}
+  {{if or .Aspect .Size}}"width": {{json (mul $w $x)}}, "height": {{json (mul $h $x)}},{{end}}
+  "seed": {{json .Seed}},
+}
+'''
+
+[apis.flux2.result]
+id = "polling_url"
+status = "status"
+done = ["Ready"]
+failed = ["Error", "Failed", "Request Moderated", "Content Moderated", "Task not found", "No Card Generated"]
+outputs = "result.sample"
+error = "details"
+cost = "cost"
+
+# FLUX.1 Kontext: an aspect ratio at about 1MP, and up to four references
+# (the second to fourth are experimental), as URLs or base64.
+[apis.kontext]
+submit = "POST /v1/{{.Model}}"
+poll = "GET {{.RawID}}"
+body = '''
+{
+  "prompt": {{json .Prompt}},
+  {{$k := ""}}{{range .Refs}}{{$k = print $k "."}}{{if eq (len $k) 1}}"input_image"{{else}}"input_image_{{len $k}}"{{end}}: {{json (or .URL .Base64)}},{{end}}
+  "aspect_ratio": {{json .Aspect}},
+  "seed": {{json .Seed}},
+}
+'''
+
+[apis.kontext.result]
+id = "polling_url"
+status = "status"
+done = ["Ready"]
+failed = ["Error", "Failed", "Request Moderated", "Content Moderated", "Task not found", "No Card Generated"]
+outputs = "result.sample"
+error = "details"
+cost = "cost"
+
+# FLUX1.1 [pro]: width and height from 256 to 1440, multiples of 32, picked
+# from --aspect at about 1MP. The one reference is a Redux image prompt, in
+# base64 only, so a URL is refused.
+[apis.flux11]
+submit = "POST /v1/{{.Model}}"
+poll = "GET {{.RawID}}"
+body = '''
+{{$w := 1024}}{{$h := 1024}}
+{{if eq .Aspect "16:9"}}{{$w = 1344}}{{$h = 768}}
+{{else if eq .Aspect "9:16"}}{{$w = 768}}{{$h = 1344}}
+{{else if eq .Aspect "4:3"}}{{$w = 1152}}{{$h = 864}}
+{{else if eq .Aspect "3:4"}}{{$w = 864}}{{$h = 1152}}
+{{else if eq .Aspect "3:2"}}{{$w = 1248}}{{$h = 832}}
+{{else if eq .Aspect "2:3"}}{{$w = 832}}{{$h = 1248}}
+{{else if eq .Aspect "5:4"}}{{$w = 1120}}{{$h = 896}}
+{{else if eq .Aspect "4:5"}}{{$w = 896}}{{$h = 1120}}
+{{else if eq .Aspect "2:1"}}{{$w = 1408}}{{$h = 704}}
+{{else if eq .Aspect "1:2"}}{{$w = 704}}{{$h = 1408}}
+{{else if eq .Aspect "21:9"}}{{$w = 1440}}{{$h = 608}}
+{{else if eq .Aspect "9:21"}}{{$w = 608}}{{$h = 1440}}
+{{end}}
+{
+  "prompt": {{json .Prompt}},
+  {{with .Refs}}"image_prompt": {{json (index . 0).Base64}},{{end}}
+  {{if .Aspect}}"width": {{json $w}}, "height": {{json $h}},{{end}}
+  "seed": {{json .Seed}},
+}
+'''
+
+[apis.flux11.result]
+id = "polling_url"
+status = "status"
+done = ["Ready"]
+failed = ["Error", "Failed", "Request Moderated", "Content Moderated", "Task not found", "No Card Generated"]
+outputs = "result.sample"
+error = "details"
+cost = "cost"
+
+# FLUX1.1 [pro] ultra: up to 4MP at an aspect ratio. The one reference is an
+# image prompt to remix, in base64 only.
+[apis.ultra]
+submit = "POST /v1/{{.Model}}"
+poll = "GET {{.RawID}}"
+body = '''
+{
+  "prompt": {{json .Prompt}},
+  {{with .Refs}}"image_prompt": {{json (index . 0).Base64}},{{end}}
+  "aspect_ratio": {{json .Aspect}},
+  "seed": {{json .Seed}},
+}
+'''
+
+[apis.ultra.result]
+id = "polling_url"
+status = "status"
+done = ["Ready"]
+failed = ["Error", "Failed", "Request Moderated", "Content Moderated", "Task not found", "No Card Generated"]
+outputs = "result.sample"
+error = "details"
+cost = "cost"
+
+# FLUX.1 Fill [pro] inpainting: the first reference is the image, the second
+# an optional black-and-white mask (white is repainted); without it, the
+# image's alpha channel is the mask. Both in base64 only.
+[apis.fill]
+submit = "POST /v1/{{.Model}}"
+poll = "GET {{.RawID}}"
+body = '''
+{
+  "prompt": {{json .Prompt}},
+  {{range $i, $r := .Refs}}{{if eq $i 0}}"image"{{else}}"mask"{{end}}: {{json $r.Base64}},{{end}}
+  "seed": {{json .Seed}},
+}
+'''
+
+[apis.fill.result]
+id = "polling_url"
+status = "status"
+done = ["Ready"]
+failed = ["Error", "Failed", "Request Moderated", "Content Moderated", "Task not found", "No Card Generated"]
+outputs = "result.sample"
+error = "details"
+cost = "cost"
+
+# FLUX 3 video with synchronized audio. Without frames it is text to video
+# (t2v); frames make it image to video (i2v) with keyframes: one image starts
+# the clip, two pin its start and end, and a last frame alone is pinned at
+# the end second as a [seconds, image] pair. Frames are URLs or base64.
+# --resolution 720p, 1080p, 2k, and 4k are the vendor's hd, fhd, qhd, and uhd.
+[apis.video]
+submit = "POST /v1/{{.Model}}"
+poll = "GET {{.RawID}}"
+body = '''
+{
+  "mode": {{if or .FirstFrame .LastFrame}}"i2v"{{else}}"t2v"{{end}},
+  "prompt": {{json .Prompt}},
+  {{if and .FirstFrame .LastFrame}}"keyframes": [{{json (or .FirstFrame.URL .FirstFrame.Base64)}}, {{json (or .LastFrame.URL .LastFrame.Base64)}}],
+  {{else if .FirstFrame}}"keyframes": {{json (or .FirstFrame.URL .FirstFrame.Base64)}},
+  {{else if .LastFrame}}"keyframes": [[{{json (default 5 .Duration)}}, {{json (or .LastFrame.URL .LastFrame.Base64)}}]],
+  {{end}}
+  "aspect_ratio": {{json .Aspect}},
+  "duration": {{json .Duration}},
+  {{with .Resolution}}"resolution": {{if eq . "1080p"}}"fhd"{{else if eq . "2k"}}"qhd"{{else if eq . "4k"}}"uhd"{{else}}"hd"{{end}},{{end}}
+  "generate_audio": {{json .Audio}},
+}
+'''
+
+[apis.video.result]
+id = "polling_url"
+status = "status"
+done = ["Ready"]
+failed = ["Error", "Failed", "Request Moderated", "Content Moderated", "Task not found", "No Card Generated"]
+outputs = "result.sample"
+error = "details"
+cost = "cost"
+
+[[models]]
+id = "flux-3.1-image"
+kind = "image"
+api = "flux3"
+supports = { aspect = ["auto", "21:9", "2:1", "16:9", "3:2", "7:5", "4:3", "5:4", "1:1", "4:5", "3:4", "5:7", "2:3", "9:16", "1:2", "9:21"], size = ["auto", "match_first_image", "1MP", "2MP", "4MP", "8MP", "12MP", "16MP", "1k", "2k", "4k", "hd", "fhd", "qhd", "uhd"], ref = 10 }
+
+# The same endpoint in fast mode: lower latency and about half the price.
+[[models]]
+id = "flux-3.1-image-fast"
+kind = "image"
+api = "flux3"
+fields = { endpoint = "flux-3.1-image", mode = "fast" }
+supports = { aspect = ["auto", "21:9", "2:1", "16:9", "3:2", "7:5", "4:3", "5:4", "1:1", "4:5", "3:4", "5:7", "2:3", "9:16", "1:2", "9:21"], size = ["auto", "match_first_image", "1MP", "2MP", "4MP", "8MP", "12MP", "16MP", "1k", "2k", "4k", "hd", "fhd", "qhd", "uhd"], ref = 10 }
+
+[[models]]
+id = "flux-3-image"
+kind = "image"
+api = "flux3"
+supports = { aspect = ["auto", "21:9", "2:1", "16:9", "3:2", "7:5", "4:3", "5:4", "1:1", "4:5", "3:4", "5:7", "2:3", "9:16", "1:2", "9:21"], size = ["768sq", "1k", "1.5k", "2k", "4k", "match_input"], ref = 10 }
+
+[[models]]
+id = "flux-3-image-klein"
+kind = "image"
+api = "flux3"
+supports = { aspect = ["auto", "21:9", "2:1", "16:9", "3:2", "7:5", "4:3", "5:4", "1:1", "4:5", "3:4", "5:7", "2:3", "9:16", "1:2", "9:21"], size = ["768sq", "1k", "1.5k", "2k", "4k"], seed = true, ref = 10 }
+
+[[models]]
+id = "flux-2-max"
+kind = "image"
+api = "flux2"
+supports = { aspect = ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "5:4", "4:5", "2:1", "1:2", "21:9", "9:21"], size = ["1K", "2K"], seed = true, ref = 8 }
+
+[[models]]
+id = "flux-2-pro"
+kind = "image"
+api = "flux2"
+supports = { aspect = ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "5:4", "4:5", "2:1", "1:2", "21:9", "9:21"], size = ["1K", "2K"], seed = true, ref = 8 }
+
+[[models]]
+id = "flux-2-pro-preview"
+kind = "image"
+api = "flux2"
+supports = { aspect = ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "5:4", "4:5", "2:1", "1:2", "21:9", "9:21"], size = ["1K", "2K"], seed = true, ref = 8 }
+
+[[models]]
+id = "flux-2-flex"
+kind = "image"
+api = "flux2"
+supports = { aspect = ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "5:4", "4:5", "2:1", "1:2", "21:9", "9:21"], size = ["1K", "2K"], seed = true, ref = 8 }
+
+[[models]]
+id = "flux-2-klein-9b"
+kind = "image"
+api = "flux2"
+supports = { aspect = ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "5:4", "4:5", "2:1", "1:2", "21:9", "9:21"], size = ["1K", "2K"], seed = true, ref = 4 }
+
+[[models]]
+id = "flux-2-klein-4b"
+kind = "image"
+api = "flux2"
+supports = { aspect = ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "5:4", "4:5", "2:1", "1:2", "21:9", "9:21"], size = ["1K", "2K"], seed = true, ref = 4 }
+
+[[models]]
+id = "flux-kontext-max"
+kind = "image"
+api = "kontext"
+supports = { aspect = ["21:9", "16:9", "3:2", "4:3", "1:1", "3:4", "2:3", "9:16", "9:21"], seed = true, ref = 4 }
+
+[[models]]
+id = "flux-kontext-pro"
+kind = "image"
+api = "kontext"
+supports = { aspect = ["21:9", "16:9", "3:2", "4:3", "1:1", "3:4", "2:3", "9:16", "9:21"], seed = true, ref = 4 }
+
+[[models]]
+id = "flux-pro-1.1-ultra"
+kind = "image"
+api = "ultra"
+supports = { aspect = ["21:9", "16:9", "3:2", "4:3", "1:1", "3:4", "2:3", "9:16", "9:21"], seed = true, ref = 1 }
+
+[[models]]
+id = "flux-pro-1.1"
+kind = "image"
+api = "flux11"
+supports = { aspect = ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "5:4", "4:5", "2:1", "1:2", "21:9", "9:21"], seed = true, ref = 1 }
+
+[[models]]
+id = "flux-pro-1.0-fill"
+kind = "image"
+api = "fill"
+supports = { seed = true, ref = 2 }
+
+[[models]]
+id = "flux-3-video"
+kind = "video"
+api = "video"
+supports = { aspect = ["auto", "21:9", "2:1", "16:9", "4:3", "1:1", "3:4", "9:16", "9:21"], resolution = ["720p", "1080p", "2k", "4k"], duration = "5..20", audio = true, first_frame = true, last_frame = true }

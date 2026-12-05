@@ -52,7 +52,7 @@ go install github.com/djyde/img-cli/cmd/img-cli@latest
 - **发送前先检查。** 每个模型都声明了它接受的参数和取值，取值错了会立即报错，而不是等付费请求发出之后。
 - **为脚本和 agent 设计。** JSON 输出、稳定的退出码、dry run、本地 task 记录，并且重试不会重复扣费。
 
-官方 provider：`vibetoken`、`routerbase`、`grsai`、`laozhang`、`aihubmix`、`elevenlabs`。内置协议：OpenAI Images、OpenAI Videos、OpenAI Speech 和 Gemini。
+官方 provider：`vibetoken`、`routerbase`、`grsai`、`laozhang`、`aihubmix`、`elevenlabs`、`openai`、`google`、`xai`、`recraft`、`together`、`deepinfra`、`replicate`、`luma`、`openrouter`、`fal`、`bfl`、`runway`、`cartesia`、`azure`、`stability`、`ideogram`。内置协议：OpenAI Images、OpenAI Videos、OpenAI Speech 和 Gemini。
 
 ## 文档
 

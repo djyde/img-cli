@@ -1,0 +1,561 @@
+schema = 1
+name = "fal"
+title = "fal.ai"
+description = "FLUX, Nano Banana, Seedream, Veo, Kling, Seedance, Wan, MiniMax, ElevenLabs, Lyria, and more through fal's queue API."
+homepage = "https://fal.ai"
+author = "img-cli"
+base_url = "https://queue.fal.run"
+
+[auth]
+type = "header"
+header = "Authorization"
+prefix = "Key "
+env = "FAL_KEY"
+key_url = "https://fal.ai/dashboard/keys"
+
+# Every fal model is its own endpoint with its own input schema, so the model
+# id is the endpoint path: POST https://queue.fal.run/<model id>. The submit
+# response holds an absolute status_url, which is polled; once the status is
+# COMPLETED, the result is read from the response_url in the status. A failed
+# request is also COMPLETED (with an error field), and its response_url then
+# answers with the model's HTTP error, which img-cli shows.
+#
+# Input files are sent as URLs, or as data URIs for local files; fal accepts
+# both. Endpoints whose names end in /edit, /image-to-video, and so on require
+# their input files (--ref, --first-frame, --last-frame).
+
+# Images with aspect_ratio and resolution (1K/2K/4K), as Nano Banana and
+# FLUX.3 take them.
+[apis.image]
+submit = "POST /{{.Model}}"
+poll = "GET {{.RawID}}"
+fetch = "GET {{.Response.response_url}}"
+body = '''
+{
+  "prompt": {{json .Prompt}},
+  {{with .Refs}}"image_urls": [{{range .}}{{json (or .URL .DataURI)}},{{end}}],{{end}}
+  "aspect_ratio": {{json .Aspect}},
+  "resolution": {{json .Size}},
+  "num_images": {{json .N}},
+  "seed": {{json .Seed}},
+}
+'''
+
+[apis.image.result]
+id = "status_url"
+status = "status"
+done = ["COMPLETED"]
+outputs = "images[].url"
+error = "detail"
+
+# Images with fal's image_size presets. --size takes a preset as is; without
+# it, --aspect picks the matching preset.
+[apis.image-size]
+submit = "POST /{{.Model}}"
+poll = "GET {{.RawID}}"
+fetch = "GET {{.Response.response_url}}"
+body = '''
+{
+  "prompt": {{json .Prompt}},
+  "negative_prompt": {{json .Negative}},
+  {{with .Refs}}"image_urls": [{{range .}}{{json (or .URL .DataURI)}},{{end}}],{{end}}
+  "image_size": {{if .Size}}{{json .Size}}{{else if .Aspect}}{{if eq .Aspect "1:1"}}"square_hd"{{else if eq .Aspect "4:3"}}"landscape_4_3"{{else if eq .Aspect "3:4"}}"portrait_4_3"{{else if eq .Aspect "16:9"}}"landscape_16_9"{{else if eq .Aspect "9:16"}}"portrait_16_9"{{else}}{{json .Aspect}}{{end}}{{else}}null{{end}},
+  "num_images": {{json .N}},
+  "seed": {{json .Seed}},
+}
+'''
+
+[apis.image-size.result]
+id = "status_url"
+status = "status"
+done = ["COMPLETED"]
+outputs = "images[].url"
+error = "detail"
+
+# Video. Models name some fields differently, set in their `fields`:
+#   first_frame  the first frame's field (default image_url)
+#   last_frame   the last frame's field (default end_image_url)
+#   audio        the soundtrack switch (default generate_audio)
+#   duration     "s" sends "8s", "string" sends "8", unset sends 8
+#   prompt_expansion_mode  a fixed value for models that require it
+[apis.video]
+submit = "POST /{{.Model}}"
+poll = "GET {{.RawID}}"
+poll_every = "10s"
+fetch = "GET {{.Response.response_url}}"
+body = '''
+{
+  "prompt": {{json .Prompt}},
+  "negative_prompt": {{json .Negative}},
+  "aspect_ratio": {{json .Aspect}},
+  "resolution": {{json .Resolution}},
+  "duration": {{with .Duration}}{{if eq (index $.Fields "duration") "s"}}"{{.}}s"{{else if eq (index $.Fields "duration") "string"}}"{{.}}"{{else}}{{.}}{{end}}{{else}}null{{end}},
+  {{json (default "generate_audio" (index .Fields "audio"))}}: {{json .Audio}},
+  "seed": {{json .Seed}},
+  {{with .FirstFrame}}{{json (default "image_url" (index $.Fields "first_frame"))}}: {{json (or .URL .DataURI)}},{{end}}
+  {{with .LastFrame}}{{json (default "end_image_url" (index $.Fields "last_frame"))}}: {{json (or .URL .DataURI)}},{{end}}
+  {{with .Refs}}"image_urls": [{{range .}}{{json (or .URL .DataURI)}},{{end}}],{{end}}
+  "prompt_expansion_mode": {{json (index .Fields "prompt_expansion_mode")}},
+}
+'''
+
+[apis.video.result]
+id = "status_url"
+status = "status"
+done = ["COMPLETED"]
+outputs = "video.url"
+error = "detail"
+
+# ElevenLabs text to speech. --voice takes a voice name, such as Rachel, or
+# a voice id.
+[apis.elevenlabs-tts]
+submit = "POST /{{.Model}}"
+poll = "GET {{.RawID}}"
+fetch = "GET {{.Response.response_url}}"
+body = '''
+{
+  "text": {{json .Prompt}},
+  "voice": {{json .Voice}},
+  "speed": {{json .Speed}},
+  "output_format": {{json .Format}},
+}
+'''
+
+[apis.elevenlabs-tts.result]
+id = "status_url"
+status = "status"
+done = ["COMPLETED"]
+outputs = "audio.url"
+error = "detail"
+
+# MiniMax speech. --voice is a MiniMax voice_id, such as Wise_Woman.
+[apis.minimax-speech]
+submit = "POST /{{.Model}}"
+poll = "GET {{.RawID}}"
+fetch = "GET {{.Response.response_url}}"
+body = '''
+{
+  "prompt": {{json .Prompt}},
+  {{if or .Voice .Speed}}"voice_setting": {"voice_id": {{json .Voice}}, "speed": {{json .Speed}}},{{end}}
+  {{with .Format}}"audio_setting": {"format": {{json .}}},{{end}}
+}
+'''
+
+[apis.minimax-speech.result]
+id = "status_url"
+status = "status"
+done = ["COMPLETED"]
+outputs = "audio.url"
+error = "detail"
+
+# Gemini text to speech, single speaker.
+[apis.gemini-tts]
+submit = "POST /{{.Model}}"
+poll = "GET {{.RawID}}"
+fetch = "GET {{.Response.response_url}}"
+body = '''
+{
+  "prompt": {{json .Prompt}},
+  "voice": {{json .Voice}},
+}
+'''
+
+[apis.gemini-tts.result]
+id = "status_url"
+status = "status"
+done = ["COMPLETED"]
+outputs = "audio.url"
+error = "detail"
+
+# Music and audio. `fields.duration` names the length field when it is not
+# `duration`, as Stable Audio 2.5's seconds_total.
+[apis.music]
+submit = "POST /{{.Model}}"
+poll = "GET {{.RawID}}"
+fetch = "GET {{.Response.response_url}}"
+body = '''
+{
+  "prompt": {{json .Prompt}},
+  "lyrics": {{json .Lyrics}},
+  "is_instrumental": {{json .Instrumental}},
+  {{json (default "duration" (index .Fields "duration"))}}: {{json .Duration}},
+  "seed": {{json .Seed}},
+  "output_format": {{json .Format}},
+}
+'''
+
+[apis.music.result]
+id = "status_url"
+status = "status"
+done = ["COMPLETED"]
+outputs = "audio.url"
+error = "detail"
+
+# ElevenLabs music, with the length in milliseconds.
+[apis.elevenlabs-music]
+submit = "POST /{{.Model}}"
+poll = "GET {{.RawID}}"
+fetch = "GET {{.Response.response_url}}"
+body = '''
+{
+  "prompt": {{json .Prompt}},
+  "music_length_ms": {{json (mul .Duration 1000)}},
+  "force_instrumental": {{json .Instrumental}},
+  "seed": {{json .Seed}},
+  "output_format": {{json .Format}},
+}
+'''
+
+[apis.elevenlabs-music.result]
+id = "status_url"
+status = "status"
+done = ["COMPLETED"]
+outputs = "audio.url"
+error = "detail"
+
+# ---- Images ----
+
+[[models]]
+id = "google/nano-banana-2.1"
+kind = "image"
+api = "image"
+supports = { aspect = ["auto", "21:9", "16:9", "3:2", "4:3", "5:4", "1:1", "4:5", "3:4", "2:3", "9:16", "4:1", "1:4", "8:1", "1:8"], size = ["1K", "2K", "4K"], n = "1..4", seed = true }
+
+[[models]]
+id = "google/nano-banana-2.1/edit"
+kind = "image"
+api = "image"
+supports = { aspect = ["auto", "21:9", "16:9", "3:2", "4:3", "5:4", "1:1", "4:5", "3:4", "2:3", "9:16", "4:1", "1:4", "8:1", "1:8"], size = ["1K", "2K", "4K"], n = "1..4", seed = true, ref = 14 }
+
+[[models]]
+id = "fal-ai/nano-banana-pro"
+kind = "image"
+api = "image"
+supports = { aspect = ["auto", "21:9", "16:9", "3:2", "4:3", "5:4", "1:1", "4:5", "3:4", "2:3", "9:16", "4:1", "1:4", "8:1", "1:8"], size = ["1K", "2K", "4K"], n = "1..4", seed = true }
+
+[[models]]
+id = "fal-ai/nano-banana-pro/edit"
+kind = "image"
+api = "image"
+supports = { aspect = ["auto", "21:9", "16:9", "3:2", "4:3", "5:4", "1:1", "4:5", "3:4", "2:3", "9:16", "4:1", "1:4", "8:1", "1:8"], size = ["1K", "2K", "4K"], n = "1..4", seed = true, ref = 14 }
+
+[[models]]
+id = "blackforestlabs/flux-3.1/text-to-image"
+kind = "image"
+api = "image"
+supports = { aspect = ["auto", "21:9", "2:1", "16:9", "3:2", "7:5", "4:3", "5:4", "1:1", "4:5", "3:4", "5:7", "2:3", "9:16", "1:2"], size = ["1k", "2k", "4k"] }
+
+[[models]]
+id = "blackforestlabs/flux-3.1/fast/text-to-image"
+kind = "image"
+api = "image"
+supports = { aspect = ["auto", "21:9", "2:1", "16:9", "3:2", "7:5", "4:3", "5:4", "1:1", "4:5", "3:4", "5:7", "2:3", "9:16", "1:2"], size = ["1k", "2k", "4k"] }
+
+[[models]]
+id = "blackforestlabs/flux-3.1/edit-image"
+kind = "image"
+api = "image"
+supports = { aspect = ["auto", "21:9", "2:1", "16:9", "3:2", "7:5", "4:3", "5:4", "1:1", "4:5", "3:4", "5:7", "2:3", "9:16", "1:2"], size = ["1k", "2k", "4k"], ref = 10 }
+
+[[models]]
+id = "fal-ai/flux-2-pro"
+kind = "image"
+api = "image-size"
+supports = { aspect = ["1:1", "4:3", "3:4", "16:9", "9:16"], size = ["square_hd", "square", "portrait_4_3", "portrait_16_9", "landscape_4_3", "landscape_16_9"], seed = true }
+
+[[models]]
+id = "fal-ai/flux-2-pro/edit"
+kind = "image"
+api = "image-size"
+supports = { aspect = ["auto", "1:1", "4:3", "3:4", "16:9", "9:16"], size = ["auto", "square_hd", "square", "portrait_4_3", "portrait_16_9", "landscape_4_3", "landscape_16_9"], seed = true, ref = 9 }
+
+[[models]]
+id = "fal-ai/flux/schnell"
+kind = "image"
+api = "image-size"
+supports = { aspect = ["1:1", "4:3", "3:4", "16:9", "9:16"], size = ["square_hd", "square", "portrait_4_3", "portrait_16_9", "landscape_4_3", "landscape_16_9"], n = "1..4", seed = true }
+
+[[models]]
+id = "bytedance/seedream/v5.5/text-to-image"
+kind = "image"
+api = "image-size"
+supports = { aspect = ["1:1", "4:3", "3:4", "16:9", "9:16"], size = ["square_hd", "square", "portrait_4_3", "portrait_16_9", "landscape_4_3", "landscape_16_9", "auto_1K", "auto_1.5K", "auto_2K"], n = "1..6" }
+
+[[models]]
+id = "bytedance/seedream/v5.5/edit"
+kind = "image"
+api = "image-size"
+supports = { aspect = ["1:1", "4:3", "3:4", "16:9", "9:16"], size = ["square_hd", "square", "portrait_4_3", "portrait_16_9", "landscape_4_3", "landscape_16_9", "auto_1K", "auto_1.5K", "auto_2K"], n = "1..6", ref = 10 }
+
+[[models]]
+id = "alibaba/qwen-image-3/text-to-image"
+kind = "image"
+api = "image-size"
+supports = { aspect = ["1:1", "4:3", "3:4", "16:9", "9:16"], size = ["square_hd", "square", "portrait_4_3", "portrait_16_9", "landscape_4_3", "landscape_16_9"], n = "1..6", seed = true, negative = true }
+
+[[models]]
+id = "alibaba/qwen-image-3/edit"
+kind = "image"
+api = "image-size"
+supports = { aspect = ["1:1", "4:3", "3:4", "16:9", "9:16"], size = ["square_hd", "square", "portrait_4_3", "portrait_16_9", "landscape_4_3", "landscape_16_9"], n = "1..6", seed = true, negative = true, ref = 3 }
+
+[[models]]
+id = "ideogram/v4.6"
+kind = "image"
+api = "image-size"
+supports = { aspect = ["auto", "1:1", "4:3", "3:4", "16:9", "9:16"], size = ["auto", "square_hd", "square", "portrait_4_3", "portrait_16_9", "landscape_4_3", "landscape_16_9"], n = "1..8", seed = true }
+
+[[models]]
+id = "fal-ai/recraft/v4.1/text-to-image"
+kind = "image"
+api = "image-size"
+supports = { aspect = ["1:1", "4:3", "3:4", "16:9", "9:16"], size = ["square_hd", "square", "portrait_4_3", "portrait_16_9", "landscape_4_3", "landscape_16_9"] }
+
+[[models]]
+id = "fal-ai/recraft/v4.1/pro/text-to-image"
+kind = "image"
+api = "image-size"
+supports = { aspect = ["1:1", "4:3", "3:4", "16:9", "9:16"], size = ["square_hd", "square", "portrait_4_3", "portrait_16_9", "landscape_4_3", "landscape_16_9"] }
+
+[[models]]
+id = "fal-ai/z-image/turbo"
+kind = "image"
+api = "image-size"
+supports = { aspect = ["1:1", "4:3", "3:4", "16:9", "9:16"], size = ["square_hd", "square", "portrait_4_3", "portrait_16_9", "landscape_4_3", "landscape_16_9"], n = "1..4", seed = true }
+
+# ---- Video ----
+
+[[models]]
+id = "fal-ai/veo3.1"
+kind = "video"
+api = "video"
+fields = { duration = "s" }
+supports = { aspect = ["16:9", "9:16"], resolution = ["720p", "1080p", "4k"], duration = [4, 6, 8], audio = true, negative = true, seed = true }
+
+[[models]]
+id = "fal-ai/veo3.1/image-to-video"
+kind = "video"
+api = "video"
+fields = { duration = "s" }
+supports = { aspect = ["auto", "16:9", "9:16"], resolution = ["720p", "1080p", "4k"], duration = [4, 6, 8], audio = true, negative = true, seed = true, first_frame = true }
+
+[[models]]
+id = "fal-ai/veo3.1/first-last-frame-to-video"
+kind = "video"
+api = "video"
+fields = { duration = "s", first_frame = "first_frame_url", last_frame = "last_frame_url" }
+supports = { aspect = ["auto", "16:9", "9:16"], resolution = ["720p", "1080p", "4k"], duration = [4, 6, 8], audio = true, negative = true, seed = true, first_frame = true, last_frame = true }
+
+[[models]]
+id = "fal-ai/veo3.1/reference-to-video"
+kind = "video"
+api = "video"
+fields = { duration = "s" }
+supports = { aspect = ["16:9", "9:16"], resolution = ["720p", "1080p", "4k"], duration = [8], audio = true, ref = 3 }
+
+[[models]]
+id = "fal-ai/veo3.1/fast"
+kind = "video"
+api = "video"
+fields = { duration = "s" }
+supports = { aspect = ["16:9", "9:16"], resolution = ["720p", "1080p", "4k"], duration = [4, 6, 8], audio = true, negative = true, seed = true }
+
+[[models]]
+id = "fal-ai/veo3.1/fast/image-to-video"
+kind = "video"
+api = "video"
+fields = { duration = "s" }
+supports = { aspect = ["auto", "16:9", "9:16"], resolution = ["720p", "1080p", "4k"], duration = [4, 6, 8], audio = true, negative = true, seed = true, first_frame = true }
+
+[[models]]
+id = "kling/v4/text-to-video"
+kind = "video"
+api = "video"
+supports = { aspect = ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"], resolution = ["720p", "1080p", "4k"], duration = "3..30" }
+
+[[models]]
+id = "kling/v4/image-to-video"
+kind = "video"
+api = "video"
+fields = { first_frame = "start_image_url" }
+supports = { resolution = ["720p", "1080p", "4k"], duration = "3..30", first_frame = true, last_frame = true }
+
+[[models]]
+id = "fal-ai/kling-video/v3/pro/text-to-video"
+kind = "video"
+api = "video"
+fields = { duration = "string" }
+supports = { aspect = ["16:9", "9:16", "1:1"], duration = "3..15", audio = true, negative = true }
+
+[[models]]
+id = "fal-ai/kling-video/v3/pro/image-to-video"
+kind = "video"
+api = "video"
+fields = { duration = "string", first_frame = "start_image_url" }
+supports = { duration = "3..15", audio = true, negative = true, first_frame = true, last_frame = true }
+
+[[models]]
+id = "bytedance/seedance-2.5/us/text-to-video"
+kind = "video"
+api = "video"
+fields = { duration = "string" }
+supports = { aspect = ["auto", "21:9", "16:9", "4:3", "1:1", "3:4", "9:16"], resolution = ["480p", "720p", "1080p", "4k"], duration = "4..30", audio = true }
+
+[[models]]
+id = "bytedance/seedance-2.5/us/image-to-video"
+kind = "video"
+api = "video"
+fields = { duration = "string" }
+supports = { resolution = ["480p", "720p", "1080p", "4k"], duration = "4..30", audio = true, first_frame = true, last_frame = true }
+
+[[models]]
+id = "bytedance/seedance-2.5/us/reference-to-video"
+kind = "video"
+api = "video"
+fields = { duration = "string" }
+supports = { aspect = ["auto", "21:9", "16:9", "4:3", "1:1", "3:4", "9:16"], resolution = ["480p", "720p", "1080p", "4k"], duration = "4..30", audio = true, seed = true, ref = 30 }
+
+[[models]]
+id = "alibaba/wan-3.0/text-to-video"
+kind = "video"
+api = "video"
+fields = { audio = "audio" }
+supports = { aspect = ["adaptive", "16:9", "4:3", "1:1", "3:4", "9:16"], resolution = ["480p", "720p", "1080p"], duration = "2..30", audio = true, seed = true }
+
+[[models]]
+id = "alibaba/wan-3.0/image-to-video"
+kind = "video"
+api = "video"
+fields = { audio = "audio", first_frame = "start_image_url" }
+supports = { aspect = ["adaptive", "16:9", "4:3", "1:1", "3:4", "9:16"], resolution = ["480p", "720p", "1080p"], duration = "2..30", audio = true, seed = true, first_frame = true, last_frame = true }
+
+[[models]]
+id = "minimax/h3-max/text-to-video"
+kind = "video"
+api = "video"
+fields = { prompt_expansion_mode = "balanced" }
+supports = { aspect = ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"], resolution = ["480P", "768P", "1080P"], duration = "1..15", seed = true }
+
+[[models]]
+id = "minimax/h3-max/image-to-video"
+kind = "video"
+api = "video"
+fields = { prompt_expansion_mode = "balanced" }
+supports = { resolution = ["480P", "768P", "1080P"], duration = "1..15", seed = true, first_frame = true, last_frame = true }
+
+[[models]]
+id = "minimax/h3/text-to-video"
+kind = "video"
+api = "video"
+supports = { aspect = ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"], resolution = ["480P", "768P", "2K", "4K"], duration = "5..15", seed = true }
+
+[[models]]
+id = "minimax/h3/image-to-video"
+kind = "video"
+api = "video"
+supports = { resolution = ["480P", "768P", "2K", "4K"], duration = "5..15", seed = true, first_frame = true, last_frame = true }
+
+[[models]]
+id = "fal-ai/pixverse/v6/text-to-video"
+kind = "video"
+api = "video"
+fields = { audio = "generate_audio_switch" }
+supports = { aspect = ["16:9", "4:3", "1:1", "3:4", "9:16", "2:3", "3:2", "21:9"], resolution = ["360p", "540p", "720p", "1080p"], duration = "1..15", audio = true, negative = true, seed = true }
+
+[[models]]
+id = "fal-ai/pixverse/v6/image-to-video"
+kind = "video"
+api = "video"
+fields = { audio = "generate_audio_switch" }
+supports = { resolution = ["360p", "540p", "720p", "1080p"], duration = "1..15", audio = true, negative = true, seed = true, first_frame = true }
+
+# ---- Speech ----
+
+[[models]]
+id = "elevenlabs/tts/eleven-v4"
+kind = "speech"
+api = "elevenlabs-tts"
+supports = { voice = true, format = ["mp3_22050_32", "mp3_44100_32", "mp3_44100_64", "mp3_44100_96", "mp3_44100_128", "mp3_44100_192", "pcm_8000", "pcm_16000", "pcm_22050", "pcm_24000", "pcm_44100", "pcm_48000", "ulaw_8000", "alaw_8000", "opus_48000_32", "opus_48000_64", "opus_48000_96", "opus_48000_128", "opus_48000_192"] }
+
+[[models]]
+id = "elevenlabs/tts/eleven-v4-turbo"
+kind = "speech"
+api = "elevenlabs-tts"
+supports = { voice = true, format = ["mp3_22050_32", "mp3_44100_32", "mp3_44100_64", "mp3_44100_96", "mp3_44100_128", "mp3_44100_192", "pcm_8000", "pcm_16000", "pcm_22050", "pcm_24000", "pcm_44100", "pcm_48000", "ulaw_8000", "alaw_8000", "opus_48000_32", "opus_48000_64", "opus_48000_96", "opus_48000_128", "opus_48000_192"] }
+
+[[models]]
+id = "fal-ai/elevenlabs/tts/eleven-v3"
+kind = "speech"
+api = "elevenlabs-tts"
+supports = { voice = true, format = ["mp3_22050_32", "mp3_44100_32", "mp3_44100_64", "mp3_44100_96", "mp3_44100_128", "mp3_44100_192", "pcm_8000", "pcm_16000", "pcm_22050", "pcm_24000", "pcm_44100", "pcm_48000", "ulaw_8000", "alaw_8000", "opus_48000_32", "opus_48000_64", "opus_48000_96", "opus_48000_128", "opus_48000_192"] }
+
+[[models]]
+id = "fal-ai/elevenlabs/tts/multilingual-v2"
+kind = "speech"
+api = "elevenlabs-tts"
+supports = { voice = true, speed = "0.7..1.2" }
+
+[[models]]
+id = "fal-ai/minimax/speech-2.8-hd"
+kind = "speech"
+api = "minimax-speech"
+supports = { voice = true, speed = "0.5..2", format = ["mp3", "pcm", "flac"] }
+
+[[models]]
+id = "fal-ai/minimax/speech-2.8-turbo"
+kind = "speech"
+api = "minimax-speech"
+supports = { voice = true, speed = "0.5..2", format = ["mp3", "pcm", "flac"] }
+
+[[models]]
+id = "google/gemini-3.8-flash-tts"
+kind = "speech"
+api = "gemini-tts"
+supports = { voice = ["Achernar", "Achird", "Algenib", "Algieba", "Alnilam", "Aoede", "Autonoe", "Callirrhoe", "Charon", "Despina", "Enceladus", "Erinome", "Fenrir", "Gacrux", "Iapetus", "Kore", "Laomedeia", "Leda", "Orus", "Pulcherrima", "Puck", "Rasalgethi", "Sadachbia", "Sadaltager", "Schedar", "Sulafat", "Umbriel", "Vindemiatrix", "Zephyr", "Zubenelgenubi"] }
+
+# ---- Music ----
+
+# MiniMax Music 3 requires --lyrics.
+[[models]]
+id = "minimax/music-3"
+kind = "music"
+api = "music"
+supports = { lyrics = true, duration = "1..300", seed = true }
+
+# Without --instrumental, MiniMax Music 2.6 requires --lyrics.
+[[models]]
+id = "fal-ai/minimax-music/v2.6"
+kind = "music"
+api = "music"
+supports = { lyrics = true, instrumental = true }
+
+[[models]]
+id = "google/lyria-3.5"
+kind = "music"
+api = "music"
+supports = {}
+
+[[models]]
+id = "fal-ai/lyria3/pro"
+kind = "music"
+api = "music"
+supports = {}
+
+[[models]]
+id = "fal-ai/stable-audio-3/medium/text-to-audio"
+kind = "music"
+api = "music"
+supports = { duration = "1..380", seed = true, format = ["mp3", "wav", "flac", "ogg", "opus", "m4a", "aac"] }
+
+[[models]]
+id = "fal-ai/stable-audio-25/text-to-audio"
+kind = "music"
+api = "music"
+fields = { duration = "seconds_total" }
+supports = { duration = "1..190", seed = true }
+
+[[models]]
+id = "elevenlabs/music/v2.5"
+kind = "music"
+api = "elevenlabs-music"
+supports = { duration = "3..600", instrumental = true, seed = true, format = ["mp3_22050_32", "mp3_24000_48", "mp3_44100_32", "mp3_44100_64", "mp3_44100_96", "mp3_44100_128", "mp3_44100_192", "mp3_48000_128", "mp3_48000_192", "mp3_48000_240", "mp3_48000_320", "pcm_8000", "pcm_16000", "pcm_22050", "pcm_24000", "pcm_32000", "pcm_44100", "pcm_48000", "ulaw_8000", "alaw_8000", "opus_48000_32", "opus_48000_64", "opus_48000_96", "opus_48000_128", "opus_48000_192"] }

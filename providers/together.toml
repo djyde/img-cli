@@ -1,0 +1,239 @@
+schema = 1
+name = "together"
+title = "Together AI"
+description = "FLUX, Gemini, Qwen, and Seedream images, Veo, Seedance, and Wan video, and open-weight text to speech, billed in USD."
+homepage = "https://www.together.ai"
+author = "img-cli"
+base_url = "https://api.together.xyz"
+currency = "USD"
+
+[auth]
+type = "bearer"
+env = "TOGETHER_API_KEY"
+key_url = "https://api.together.ai/settings/api-keys"
+
+# Synchronous: the response holds the images. Most models take width and
+# height, so --size WIDTHxHEIGHT is split into them and --aspect picks a
+# size of about one megapixel. The Kontext models take aspect_ratio instead
+# (fields.aspect = "ratio") and one input image as image_url
+# (fields.ref = "image_url"); the others take reference_images.
+[apis.images]
+submit = "POST /v1/images/generations"
+media = "url"   # image_url and reference_images are fetched by Together
+body = '''
+{{- define "size"}}{{if and (ge (len .) 7) (eq (slice . 3 4) "x")}}"width": {{slice . 0 3}}, "height": {{slice . 4}},{{else if and (ge (len .) 8) (eq (slice . 4 5) "x")}}"width": {{slice . 0 4}}, "height": {{slice . 5}},{{else}}!!! --size {{.}} is not WIDTHxHEIGHT, such as 1024x768 !!!{{end}}{{end}}
+{{- define "aspect"}}{{if eq . "1:1"}}"width": 1024, "height": 1024,{{else if eq . "16:9"}}"width": 1344, "height": 768,{{else if eq . "9:16"}}"width": 768, "height": 1344,{{else if eq . "4:3"}}"width": 1152, "height": 896,{{else if eq . "3:4"}}"width": 896, "height": 1152,{{else if eq . "3:2"}}"width": 1216, "height": 832,{{else if eq . "2:3"}}"width": 832, "height": 1216,{{else if eq . "21:9"}}"width": 1536, "height": 640,{{else if eq . "9:21"}}"width": 640, "height": 1536,{{end}}{{end -}}
+{
+  "model": {{json .Model}},
+  "prompt": {{json .Prompt}},
+  "negative_prompt": {{json .Negative}},
+  {{if .Size}}{{template "size" .Size}}{{else if .Aspect}}{{if eq .Fields.aspect "ratio"}}"aspect_ratio": {{json .Aspect}},{{else}}{{template "aspect" .Aspect}}{{end}}{{end}}
+  "n": {{json .N}},
+  "seed": {{json .Seed}},
+  {{if eq .Fields.ref "image_url"}}{{range .Refs}}"image_url": {{json .URL}},{{end}}{{else}}{{with .Refs}}"reference_images": [{{range .}}{{json .URL}},{{end}}],{{end}}{{end}}
+}
+'''
+
+[apis.images.result]
+outputs = "data[].url"
+outputs_base64 = "data[].b64_json"
+error = "error.message"
+
+# Asynchronous video jobs. seconds is a string; frames and references go in
+# media, as a URL or base64.
+[apis.videos]
+submit = "POST /v2/videos"
+poll = "GET /v2/videos/{{.ID}}"
+poll_every = "10s"
+body = '''
+{
+  "model": {{json .Model}},
+  "prompt": {{json .Prompt}},
+  "negative_prompt": {{json .Negative}},
+  "resolution": {{json .Resolution}},
+  "ratio": {{json .Aspect}},
+  {{with .Duration}}"seconds": "{{.}}",{{end}}
+  "seed": {{json .Seed}},
+  "generate_audio": {{json .Audio}},
+  {{if or .FirstFrame .LastFrame .Refs}}"media": {
+    {{if or .FirstFrame .LastFrame}}"frame_images": [
+      {{with .FirstFrame}}{"input_image": {{json (or .URL .Base64)}}, "frame": "first"},{{end}}
+      {{with .LastFrame}}{"input_image": {{json (or .URL .Base64)}}, "frame": "last"},{{end}}
+    ],{{end}}
+    {{with .Refs}}"reference_images": [{{range .}}{{json (or .URL .Base64)}},{{end}}],{{end}}
+  },{{end}}
+}
+'''
+
+[apis.videos.result]
+id = "id"
+status = "status"
+done = ["completed"]
+failed = ["failed", "cancelled"]
+outputs = "outputs.video_url"
+error = "error.message"
+cost = "outputs.cost"
+
+# The response body is the audio. Every model needs a voice, so models with
+# preset voices name a default in fields.voice.
+[apis.speech]
+submit = "POST /v1/audio/speech"
+body = '''
+{
+  "model": {{json .Model}},
+  "input": {{json .Prompt}},
+  "voice": {{json (default .Fields.voice .Voice)}},
+  "response_format": {{json .Format}},
+}
+'''
+
+[apis.speech.result]
+outputs_body = true
+error = "error.message"
+
+# Images
+
+[[models]]
+id = "black-forest-labs/FLUX.2-pro"
+kind = "image"
+api = "images"
+supports = { size = true, aspect = ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "21:9", "9:21"], n = "1..4", seed = true, ref = 8 }
+
+[[models]]
+id = "black-forest-labs/FLUX.2-max"
+kind = "image"
+api = "images"
+supports = { size = true, aspect = ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "21:9", "9:21"], n = "1..4", seed = true, ref = 8 }
+
+[[models]]
+id = "black-forest-labs/FLUX.2-flex"
+kind = "image"
+api = "images"
+supports = { size = true, aspect = ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "21:9", "9:21"], n = "1..4", seed = true, ref = 10 }
+
+[[models]]
+id = "black-forest-labs/FLUX.2-dev"
+kind = "image"
+api = "images"
+supports = { size = true, aspect = ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "21:9", "9:21"], n = "1..4", seed = true, ref = 4 }
+
+[[models]]
+id = "black-forest-labs/FLUX.1.1-pro"
+kind = "image"
+api = "images"
+supports = { size = true, aspect = ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "21:9", "9:21"], n = "1..4", seed = true, negative = true }
+
+[[models]]
+id = "black-forest-labs/FLUX.1-kontext-pro"
+kind = "image"
+api = "images"
+fields = { aspect = "ratio", ref = "image_url" }
+supports = { aspect = ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "21:9", "9:21"], n = "1..4", seed = true, ref = 1 }
+
+[[models]]
+id = "black-forest-labs/FLUX.1-kontext-max"
+kind = "image"
+api = "images"
+fields = { aspect = "ratio", ref = "image_url" }
+supports = { aspect = ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "21:9", "9:21"], n = "1..4", seed = true, ref = 1 }
+
+# Nano Banana Pro: the sizes Together lists for 1K, 2K, and 4K.
+[[models]]
+id = "google/gemini-3-pro-image"
+kind = "image"
+api = "images"
+supports = { size = ["1024x1024", "1264x848", "848x1264", "1200x896", "896x1200", "928x1152", "1152x928", "768x1376", "1376x768", "1584x672", "2048x2048", "2528x1696", "1696x2528", "2400x1792", "1792x2400", "1856x2304", "2304x1856", "1536x2752", "2752x1536", "3168x1344", "4096x4096", "5056x3392", "3392x5056", "4800x3584", "3584x4800", "3712x4608", "4608x3712", "3072x5504", "5504x3072", "6336x2688"], ref = 14 }
+
+# Nano Banana 2.
+[[models]]
+id = "google/flash-image-3.1"
+kind = "image"
+api = "images"
+supports = { size = true, ref = 14 }
+
+[[models]]
+id = "ByteDance-Seed/Seedream-4.0"
+kind = "image"
+api = "images"
+supports = { size = true, seed = true }
+
+[[models]]
+id = "Qwen/Qwen-Image"
+kind = "image"
+api = "images"
+supports = { size = true, seed = true, negative = true }
+
+# Video
+
+[[models]]
+id = "google/veo-3.1"
+kind = "video"
+api = "videos"
+supports = { resolution = ["720p", "1080p"], aspect = ["16:9", "9:16"], duration = ["4", "6", "8"], audio = true, seed = true, negative = true, first_frame = true, last_frame = true, ref = 3 }
+
+[[models]]
+id = "google/veo-3.1-lite"
+kind = "video"
+api = "videos"
+supports = { resolution = ["720p", "1080p"], aspect = ["16:9", "9:16"], duration = ["4", "6", "8"], audio = true, seed = true, negative = true, first_frame = true, last_frame = true }
+
+# Audio is always generated. Frames and references cannot be combined.
+[[models]]
+id = "ByteDance/Seedance-2.5"
+kind = "video"
+api = "videos"
+supports = { resolution = ["480p", "720p"], duration = "4..30", first_frame = true, last_frame = true, ref = 30 }
+
+[[models]]
+id = "ByteDance/Seedance-2.0"
+kind = "video"
+api = "videos"
+supports = { resolution = ["480p", "720p", "1080p", "4k"], aspect = ["16:9", "4:3", "1:1", "3:4", "9:16", "21:9"], duration = "4..15", audio = true, seed = true, first_frame = true, last_frame = true, ref = 9 }
+
+[[models]]
+id = "Wan-AI/wan2.7-t2v"
+kind = "video"
+api = "videos"
+supports = { resolution = ["720P", "1080P"], aspect = ["16:9", "9:16", "1:1", "4:3", "3:4"], duration = "2..15", seed = true, negative = true }
+
+[[models]]
+id = "Wan-AI/wan2.7-i2v"
+kind = "video"
+api = "videos"
+supports = { resolution = ["720P", "1080P"], aspect = ["16:9", "9:16", "1:1", "4:3", "3:4"], duration = "2..15", seed = true, negative = true, first_frame = true, last_frame = true }
+
+[[models]]
+id = "Wan-AI/wan2.7-r2v"
+kind = "video"
+api = "videos"
+supports = { resolution = ["720P", "1080P"], aspect = ["16:9", "9:16", "1:1", "4:3", "3:4"], duration = "2..10", seed = true, negative = true, ref = true }
+
+# Speech
+
+[[models]]
+id = "hexgrad/Kokoro-82M"
+kind = "speech"
+api = "speech"
+fields = { voice = "af_heart" }
+supports = { voice = ["af_heart", "af_alloy", "af_aoede", "af_bella", "af_jessica", "af_kore", "af_nicole", "af_nova", "af_river", "af_sarah", "af_sky", "am_adam", "am_echo", "am_eric", "am_fenrir", "am_liam", "am_michael", "am_onyx", "am_puck", "am_santa", "bf_alice", "bf_emma", "bf_isabella", "bf_lily", "bm_daniel", "bm_fable", "bm_george", "bm_lewis", "jf_alpha", "jf_gongitsune", "jf_nezumi", "jf_tebukuro", "jm_kumo", "zf_xiaobei", "zf_xiaoni", "zf_xiaoxiao", "zf_xiaoyi", "zm_yunjian", "zm_yunxi", "zm_yunxia", "zm_yunyang", "ef_dora", "em_alex", "em_santa", "ff_siwis", "hf_alpha", "hf_beta", "hm_omega", "hm_psi", "if_sara", "im_nicola", "pf_dora", "pm_alex", "pm_santa"], format = ["mp3", "wav", "raw"] }
+
+[[models]]
+id = "canopylabs/orpheus-3b-0.1-ft"
+kind = "speech"
+api = "speech"
+fields = { voice = "tara" }
+supports = { voice = ["tara", "leah", "jess", "leo", "dan", "mia", "zac", "zoe"], format = ["mp3", "wav", "raw"] }
+
+[[models]]
+id = "Qwen/Qwen3-TTS-12Hz-1.7B"
+kind = "speech"
+api = "speech"
+fields = { voice = "ryan" }
+supports = { voice = ["vivian", "serena", "uncle_fu", "dylan", "eric", "ryan", "aiden", "ono_anna", "sohee"], format = ["mp3", "wav", "raw"] }
+
+# Cartesia takes any Cartesia voice id, so --voice is required.
+[[models]]
+id = "cartesia/sonic-3"
+kind = "speech"
+api = "speech"
+supports = { voice = true, format = ["mp3", "wav", "raw"] }

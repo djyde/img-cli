@@ -1,0 +1,90 @@
+schema = 1
+name = "luma"
+title = "Luma AI"
+description = "Luma's Dream Machine API: Ray 2 video, with first and last frames, and Photon images."
+homepage = "https://lumalabs.ai/api"
+author = "img-cli"
+base_url = "https://api.lumalabs.ai"
+
+[auth]
+type = "bearer"
+env = "LUMAAI_API_KEY"
+key_url = "https://platform.lumalabs.ai/"
+
+# Ray video. Keyframes are public image URLs: frame0 is the first frame,
+# frame1 the last. Duration is a string such as "5s".
+[apis.video]
+submit = "POST /dream-machine/v1/generations"
+poll = "GET /dream-machine/v1/generations/{{.ID}}"
+poll_every = "10s"
+media = "url"   # input files must be public URLs
+body = '''
+{
+  "generation_type": "video",
+  "model": {{json .Model}},
+  "prompt": {{json .Prompt}},
+  "aspect_ratio": {{json .Aspect}},
+  "resolution": {{json .Resolution}},
+  {{with .Duration}}"duration": {{json (print (json .) "s")}},{{end}}
+  {{if or .FirstFrame .LastFrame}}"keyframes": {
+    {{with .FirstFrame}}"frame0": {"type": "image", "url": {{json .URL}}},{{end}}
+    {{with .LastFrame}}"frame1": {"type": "image", "url": {{json .URL}}},{{end}}
+  },{{end}}
+}
+'''
+
+[apis.video.result]
+id = "id"
+status = "state"
+done = ["completed"]
+failed = ["failed"]
+outputs = "assets.video"
+error = "failure_reason"
+
+# Photon images. Reference images guide the generation and must be public
+# URLs; Luma takes up to four.
+[apis.image]
+submit = "POST /dream-machine/v1/generations/image"
+poll = "GET /dream-machine/v1/generations/{{.ID}}"
+media = "url"   # input files must be public URLs
+body = '''
+{
+  "generation_type": "image",
+  "model": {{json .Model}},
+  "prompt": {{json .Prompt}},
+  "aspect_ratio": {{json .Aspect}},
+  {{with .Refs}}"image_ref": [{{range .}}{"url": {{json .URL}}},{{end}}],{{end}}
+}
+'''
+
+[apis.image.result]
+id = "id"
+status = "state"
+done = ["completed"]
+failed = ["failed"]
+outputs = "assets.image"
+error = "failure_reason"
+
+[[models]]
+id = "ray-2"
+kind = "video"
+api = "video"
+supports = { aspect = ["1:1", "16:9", "9:16", "4:3", "3:4", "21:9", "9:21"], resolution = ["540p", "720p", "1080p", "4k"], duration = ["5", "9"], first_frame = true, last_frame = true }
+
+[[models]]
+id = "ray-flash-2"
+kind = "video"
+api = "video"
+supports = { aspect = ["1:1", "16:9", "9:16", "4:3", "3:4", "21:9", "9:21"], resolution = ["540p", "720p", "1080p", "4k"], duration = ["5", "9"], first_frame = true, last_frame = true }
+
+[[models]]
+id = "photon-1"
+kind = "image"
+api = "image"
+supports = { aspect = ["1:1", "16:9", "9:16", "4:3", "3:4", "21:9", "9:21"], ref = 4 }
+
+[[models]]
+id = "photon-flash-1"
+kind = "image"
+api = "image"
+supports = { aspect = ["1:1", "16:9", "9:16", "4:3", "3:4", "21:9", "9:21"], ref = 4 }

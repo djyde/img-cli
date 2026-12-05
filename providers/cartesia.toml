@@ -1,0 +1,78 @@
+schema = 1
+name = "cartesia"
+title = "Cartesia"
+description = "Cartesia Sonic text to speech: fast, natural voices in 44 languages."
+homepage = "https://cartesia.ai"
+author = "img-cli"
+base_url = "https://api.cartesia.ai"
+
+[auth]
+type = "bearer"
+env = "CARTESIA_API_KEY"
+key_url = "https://play.cartesia.ai/keys"
+
+# The bytes endpoint answers with the audio itself. Every request needs a
+# Cartesia-Version header; this file is written against 2026-08-14, which
+# accepts a voice id as a plain string or {"id": ...}.
+#
+# --voice is a voice id from the Voice Library (https://play.cartesia.ai/voices);
+# without it the voice is Skylar, a featured en-US voice every account has.
+#
+# --format picks the output_format: mp3 is 44.1 kHz at 128 kbps and wav is
+# 44.1 kHz 16-bit; the pcm_* formats are raw little-endian 16-bit samples with
+# no header, and ulaw_8000 is raw mu-law for telephony.
+#
+# --speed is generation_config.speed, which Sonic treats as guidance rather
+# than a strict multiplier. Professional Voice Clones ignore it.
+[apis.tts]
+submit = "POST /tts/bytes"
+headers = { "Cartesia-Version" = "2026-08-14" }
+body = '''
+{
+  "model_id": {{json .Model}},
+  "transcript": {{json .Prompt}},
+  "voice": {"id": {{json (default "db6b0ed5-d5d3-463d-ae85-518a07d3c2b4" .Voice)}}},
+  {{$f := default "mp3" .Format}}
+  "output_format":
+  {{- if eq $f "mp3_44100_192"}} {"container": "mp3", "sample_rate": 44100, "bit_rate": 192000}
+  {{- else if eq $f "wav"}} {"container": "wav", "encoding": "pcm_s16le", "sample_rate": 44100}
+  {{- else if eq $f "wav_24000"}} {"container": "wav", "encoding": "pcm_s16le", "sample_rate": 24000}
+  {{- else if eq $f "wav_16000"}} {"container": "wav", "encoding": "pcm_s16le", "sample_rate": 16000}
+  {{- else if eq $f "pcm_44100"}} {"container": "raw", "encoding": "pcm_s16le", "sample_rate": 44100}
+  {{- else if eq $f "pcm_24000"}} {"container": "raw", "encoding": "pcm_s16le", "sample_rate": 24000}
+  {{- else if eq $f "pcm_16000"}} {"container": "raw", "encoding": "pcm_s16le", "sample_rate": 16000}
+  {{- else if eq $f "ulaw_8000"}} {"container": "raw", "encoding": "pcm_mulaw", "sample_rate": 8000}
+  {{- else}} {"container": "mp3", "sample_rate": 44100, "bit_rate": 128000}{{end}},
+  {{with .Speed}}"generation_config": {"speed": {{json .}}},{{end}}
+}
+'''
+
+[apis.tts.result]
+outputs_body = true
+error = "message"
+
+# Cartesia lists voices at GET /voices, but that request also needs the
+# Cartesia-Version header, which [voices] cannot send yet, so there is no
+# [voices] table. Browse https://play.cartesia.ai/voices for voice ids.
+
+# Each id follows the newest stable snapshot of that model. Dated snapshots,
+# such as sonic-3.6-2026-08-27, work too but are not listed.
+
+# The newest and most natural model, in 44 languages.
+[[models]]
+id = "sonic-3.6"
+kind = "speech"
+api = "tts"
+supports = { voice = true, speed = "0.6..1.5", format = ["mp3", "mp3_44100_192", "wav", "wav_24000", "wav_16000", "pcm_44100", "pcm_24000", "pcm_16000", "ulaw_8000"] }
+
+[[models]]
+id = "sonic-3.5"
+kind = "speech"
+api = "tts"
+supports = { voice = true, speed = "0.6..1.5", format = ["mp3", "mp3_44100_192", "wav", "wav_24000", "wav_16000", "pcm_44100", "pcm_24000", "pcm_16000", "ulaw_8000"] }
+
+[[models]]
+id = "sonic-3"
+kind = "speech"
+api = "tts"
+supports = { voice = true, speed = "0.6..1.5", format = ["mp3", "mp3_44100_192", "wav", "wav_24000", "wav_16000", "pcm_44100", "pcm_24000", "pcm_16000", "ulaw_8000"] }
