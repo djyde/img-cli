@@ -10,10 +10,14 @@ import (
 	"bytes"
 	"context"
 	"encoding/base64"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"math"
+	"mime"
+	"mime/multipart"
 	"net/http"
+	"net/textproto"
 	"net/url"
 	"slices"
 	"strconv"
@@ -179,14 +183,19 @@ func (e *Engine) Submit(ctx context.Context, m *provider.Model, in *gen.Input) (
 	if err != nil {
 		return nil, err
 	}
-	req := httpx.Request{Method: method, Path: path}
+	req := httpx.Request{Method: method, Path: path, Header: headers(a)}
 	if a.Body != "" {
 		if req.Body, err = tmpl.JSON("body", a.Body, in); err != nil {
 			return nil, err
 		}
+		if a.Multipart {
+			if req.Body, req.ContentType, err = multipartBody(req.Body); err != nil {
+				return nil, err
+			}
+		}
 	}
 	if a.Idempotency != "" {
-		req.Header = map[string]string{a.Idempotency: uuid.NewString()}
+		req.Header[a.Idempotency] = uuid.NewString()
 		req.Idempotent = true
 	}
 	resp, err := e.Client.Do(ctx, req)
@@ -198,7 +207,82 @@ func (e *Engine) Submit(ctx context.Context, m *provider.Model, in *gen.Input) (
 	if err := e.read(a, resp, t, true); err != nil {
 		return nil, err
 	}
+	if err := e.fetch(ctx, a, resp, t); err != nil {
+		return nil, err
+	}
 	return t, nil
+}
+
+// headers returns a fresh copy of the API's extra request headers.
+func headers(a *provider.API) map[string]string {
+	h := make(map[string]string, len(a.Headers)+1)
+	for k, v := range a.Headers {
+		h[k] = v
+	}
+	return h
+}
+
+// multipartBody turns a rendered JSON object into multipart/form-data. Each
+// field becomes a form field; an array repeats it; a data: URI becomes a
+// file; an object is sent as JSON text.
+func multipartBody(body []byte) ([]byte, string, error) {
+	v, err := tmpl.Decode(body)
+	if err != nil {
+		return nil, "", err
+	}
+	obj, ok := v.(map[string]any)
+	if !ok {
+		return nil, "", fmt.Errorf("a multipart body must be a JSON object")
+	}
+	var buf bytes.Buffer
+	w := multipart.NewWriter(&buf)
+	write := func(name string, val any) error {
+		if s, ok := val.(string); ok {
+			if o, ok := DecodeInline(s); strings.HasPrefix(s, "data:") && ok {
+				ext := ".bin"
+				if exts, _ := mime.ExtensionsByType(o.MIME); len(exts) > 0 {
+					ext = exts[0]
+				}
+				h := textproto.MIMEHeader{}
+				h.Set("Content-Disposition", fmt.Sprintf(`form-data; name=%q; filename=%q`, name, "file"+ext))
+				h.Set("Content-Type", o.MIME)
+				pw, err := w.CreatePart(h)
+				if err == nil {
+					_, err = pw.Write(o.Data)
+				}
+				return err
+			}
+			return w.WriteField(name, s)
+		}
+		if _, ok := val.(map[string]any); ok {
+			b, err := json.Marshal(val)
+			if err != nil {
+				return err
+			}
+			return w.WriteField(name, string(b))
+		}
+		return w.WriteField(name, tmpl.Text(val))
+	}
+	keys := make([]string, 0, len(obj))
+	for k := range obj {
+		keys = append(keys, k)
+	}
+	slices.Sort(keys)
+	for _, k := range keys {
+		vals, ok := obj[k].([]any)
+		if !ok {
+			vals = []any{obj[k]}
+		}
+		for _, val := range vals {
+			if err := write(k, val); err != nil {
+				return nil, "", err
+			}
+		}
+	}
+	if err := w.Close(); err != nil {
+		return nil, "", err
+	}
+	return buf.Bytes(), w.FormDataContentType(), nil
 }
 
 // Poll fetches the current state of an unfinished task.
@@ -218,7 +302,7 @@ func (e *Engine) Poll(ctx context.Context, t *gen.Task) (*gen.Task, error) {
 	if err != nil {
 		return nil, err
 	}
-	resp, err := e.Client.Do(ctx, httpx.Request{Method: method, Path: path, Idempotent: method == http.MethodGet})
+	resp, err := e.Client.Do(ctx, httpx.Request{Method: method, Path: path, Header: headers(a), Idempotent: method == http.MethodGet})
 	if err != nil {
 		return nil, err
 	}
@@ -227,7 +311,53 @@ func (e *Engine) Poll(ctx context.Context, t *gen.Task) (*gen.Task, error) {
 	if err := e.read(a, resp, &next, false); err != nil {
 		return nil, err
 	}
+	if err := e.fetch(ctx, a, resp, &next); err != nil {
+		return nil, err
+	}
 	return &next, nil
+}
+
+// fetch reads the outputs of a task that just succeeded from the API's
+// fetch request, when it has one.
+func (e *Engine) fetch(ctx context.Context, a *provider.API, status *httpx.Response, t *gen.Task) error {
+	if a.Fetch == "" || t.Status != gen.StatusSucceeded {
+		return nil
+	}
+	sv, err := tmpl.Decode(status.Body)
+	if err != nil {
+		return fmt.Errorf("decode response: %w", err)
+	}
+	in := &gen.Input{Kind: t.Kind, Model: t.Model, ID: url.PathEscape(t.RemoteID), RawID: t.RemoteID, Response: sv}
+	method, path, err := e.line("fetch", a.Fetch, in)
+	if err != nil {
+		return err
+	}
+	resp, err := e.Client.Do(ctx, httpx.Request{Method: method, Path: path, Header: headers(a), Idempotent: method == http.MethodGet})
+	if err != nil {
+		return err
+	}
+	v, err := tmpl.Decode(resp.Body)
+	if err != nil {
+		return fmt.Errorf("decode result: %w", err)
+	}
+	if t.Outputs = outputs(v, a.Result); len(t.Outputs) == 0 {
+		t.Status = gen.StatusFailed
+		t.Error = firstNonEmpty(tmpl.Str(v, a.Result.Error), "the result has no output: "+short(resp.Body))
+	}
+	if t.Cost == nil {
+		t.Cost = e.cost(v, a.Result)
+	}
+	return nil
+}
+
+// cost reads the cost at r.Cost, or nil.
+func (e *Engine) cost(v any, r provider.Result) *gen.Cost {
+	if c := tmpl.First(v, r.Cost); c != nil {
+		if f, err := strconv.ParseFloat(tmpl.Text(c), 64); err == nil {
+			return &gen.Cost{Amount: math.Round(f*1e8) / 1e8, Currency: e.Provider.Currency}
+		}
+	}
+	return nil
 }
 
 // PollInterval is how long to wait between polls of t.
@@ -317,12 +447,10 @@ func (e *Engine) read(a *provider.API, resp *httpx.Response, t *gen.Task, submit
 	default: // synchronous without a status field: judge by the output
 		t.Status = gen.StatusSucceeded
 	}
-	if c := tmpl.First(v, r.Cost); c != nil {
-		if f, err := strconv.ParseFloat(tmpl.Text(c), 64); err == nil {
-			t.Cost = &gen.Cost{Amount: math.Round(f*1e8) / 1e8, Currency: e.Provider.Currency}
-		}
+	if c := e.cost(v, r); c != nil {
+		t.Cost = c
 	}
-	if t.Status == gen.StatusSucceeded {
+	if t.Status == gen.StatusSucceeded && a.Fetch == "" {
 		t.Outputs = outputs(v, r)
 		if len(t.Outputs) == 0 {
 			if async && r.Status == "" {

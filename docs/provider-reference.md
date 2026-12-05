@@ -25,6 +25,8 @@ Every key a provider file can have. For a walkthrough, see [Writing a provider](
 | `type` | `bearer` (default) sends `Authorization: Bearer <key>`; `header` sends the key in the header named by `header`; `query` adds it as the query parameter named by `query`. |
 | `header` | Header name, for `type = "header"`, such as `x-goog-api-key`. |
 | `query` | Parameter name, for `type = "query"`. |
+| `prefix` | Text before the key, such as `"Key "` for `Authorization: Key <key>`. |
+| `hosts` | More hosts that receive the key, over https, such as `["*.example.com"]` for task URLs on regional clusters. `*.` matches any subdomain. Listed when a third-party file asks to be installed. |
 | `env` | An extra environment variable to read the key from, such as `LAOZHANG_API_KEY`. `$IMG_CLI_<NAME>_KEY` is always read first. |
 | `key_url` | Where users create a key; shown by `provider login`. |
 
@@ -37,6 +39,8 @@ Alternative origins by name, picked with `img-cli provider host <name> <host>`:
 cn = "https://grsai.dakka.com.cn"
 ```
 
+`provider host` also takes any `https://` URL, for vendors where each account has its own endpoint, such as Azure.
+
 ## `[apis.<name>]`
 
 One request shape. Models refer to it by name with `api = "<name>"`.
@@ -45,7 +49,10 @@ One request shape. Models refer to it by name with `api = "<name>"`.
 | - | - |
 | `submit` | `"METHOD /path"`, a template. Starts the generation. |
 | `body` | JSON body template. Omit for a request without a body. |
-| `poll` | `"METHOD /path"`, a template. Checks a task. Omit for a synchronous API. |
+| `multipart` | `true` sends the rendered body as multipart/form-data: each field is a form field, an array repeats the field, an object is sent as JSON text, and a `data:` URI (`{{json .DataURI}}`) is a file. |
+| `headers` | Extra request headers for submit, poll, and fetch, such as `{ "X-Api-Version" = "2024-11-06" }`. |
+| `poll` | `"METHOD /path"`, a template. Checks a task. Omit for a synchronous API. The path may be an absolute URL from the submit response, as in `"GET {{.RawID}}"` with `id = "status_url"`. |
+| `fetch` | `"METHOD /path"`, a template. Reads the result once `poll` reports a `done` status, for APIs whose status response has no files; outputs, error, and cost are then read from this response. `.Response` is the last poll response, as in `"GET {{.Response.response_url}}"`. |
 | `poll_every` | Time between polls, such as `"10s"`. Default 3s for images and speech, 5s for video and music. |
 | `media` | `"url"` when the API accepts only public URLs for input files; local files are then refused. |
 | `idempotency` | Header name, when the API deduplicates submits by a key in it. img-cli then sends a new UUID with each submit and retries the submit after network and server errors. Without it, submits are never retried. |
@@ -61,7 +68,7 @@ Where values are in the responses. Paths are dot-separated keys; `[]` steps into
 | `done` | | Status values that mean success. |
 | `failed` | | Status values that mean failure. Any other value means still running. |
 | `outputs` | | Path to result URLs. |
-| `outputs_auth` | | `true` when downloading result URLs needs the API key. The key is still sent only to `base_url`'s host. |
+| `outputs_auth` | | `true` when downloading result URLs needs the API key. The key is still sent only to `base_url`'s host and `[auth] hosts`. |
 | `outputs_base64` | | Path to result data, as base64 or `data:` URIs. |
 | `outputs_body` | | `true` when the response body is the file itself, such as audio. Only for an API without `poll`. A JSON or text response is a failure, with `error` as the message. |
 | `error` | | Path to the error message. |
@@ -111,8 +118,9 @@ Go's built-ins also work: `if`, `with`, `range`, `or`, `and`, `eq`, `print`, `le
 | `.Refs` | list of files | `--ref` |
 | `.FirstFrame`, `.LastFrame` | file or nil | `--first-frame`, `--last-frame` |
 | `.Fields` | map | the model's `fields` |
-| `.ID` | string | task id, path-escaped; in `poll` only |
-| `.RawID` | string | task id as returned; in `poll` only |
+| `.ID` | string | task id, path-escaped; in `poll` and `fetch` only |
+| `.RawID` | string | task id as returned; in `poll` and `fetch` only |
+| `.Response` | map | the decoded poll response; in `fetch` only |
 
 When a model lists allowed values in `supports`, the field holds the listed spelling: a user's `720p` becomes `720P` if that is what the model lists.
 

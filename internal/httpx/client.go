@@ -10,6 +10,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"mime"
+	"mime/multipart"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -25,7 +27,10 @@ type Client struct {
 	BaseURL string
 	// Authorize adds the provider's credentials to a request. A nil
 	// Authorize sends requests without credentials.
-	Authorize  func(*http.Request) error
+	Authorize func(*http.Request) error
+	// KeyHosts are more hosts that receive credentials besides BaseURL's.
+	// "*.example.com" matches any subdomain of example.com.
+	KeyHosts   []string
 	UserAgent  string
 	HTTP       *http.Client
 	MaxRetries int
@@ -145,7 +150,7 @@ func (c *Client) send(ctx context.Context, req Request) (*http.Response, error) 
 		}
 		// The key goes only to the provider's own host, never to an absolute
 		// URL elsewhere that a template or a response produced.
-		if c.Authorize != nil && c.sameHost(hreq.URL) {
+		if c.Authorize != nil && c.keyHost(hreq.URL) {
 			if err := c.Authorize(hreq); err != nil {
 				return nil, err
 			}
@@ -188,9 +193,27 @@ func (c *Client) send(ctx context.Context, req Request) (*http.Response, error) 
 	}
 }
 
-func (c *Client) sameHost(u *url.URL) bool {
-	base, err := url.Parse(c.BaseURL)
-	return err == nil && strings.EqualFold(base.Scheme, u.Scheme) && strings.EqualFold(base.Host, u.Host)
+// keyHost reports whether u may receive the credentials: it is on BaseURL's
+// host, or on one of KeyHosts over https.
+func (c *Client) keyHost(u *url.URL) bool {
+	if base, err := url.Parse(c.BaseURL); err == nil && strings.EqualFold(base.Scheme, u.Scheme) && strings.EqualFold(base.Host, u.Host) {
+		return true
+	}
+	if u.Scheme != "https" || u.Port() != "" {
+		return false
+	}
+	host := strings.ToLower(u.Hostname())
+	for _, h := range c.KeyHosts {
+		h = strings.ToLower(h)
+		if suffix, ok := strings.CutPrefix(h, "*."); ok {
+			if strings.HasSuffix(host, "."+suffix) {
+				return true
+			}
+		} else if host == h {
+			return true
+		}
+	}
+	return false
 }
 
 func (c *Client) writeDryRun(req Request, u string) error {
@@ -202,6 +225,8 @@ func (c *Client) writeDryRun(req Request, u string) error {
 	case req.Body == nil:
 	case json.Valid(req.Body):
 		out["body"] = json.RawMessage(req.Body)
+	case strings.HasPrefix(req.ContentType, "multipart/form-data"):
+		out["form"] = formFields(req.Body, req.ContentType)
 	default:
 		out["body"] = fmt.Sprintf("<%d bytes of %s>", len(req.Body), req.ContentType)
 	}
@@ -216,6 +241,29 @@ func (c *Client) writeDryRun(req Request, u string) error {
 		return err
 	}
 	return ErrDryRun
+}
+
+// formFields lists a multipart body's fields for a dry run. Files show as
+// their type and size.
+func formFields(body []byte, contentType string) [][2]string {
+	_, params, err := mime.ParseMediaType(contentType)
+	if err != nil {
+		return nil
+	}
+	var fields [][2]string
+	r := multipart.NewReader(bytes.NewReader(body), params["boundary"])
+	for {
+		p, err := r.NextPart()
+		if err != nil {
+			return fields
+		}
+		b, _ := io.ReadAll(p)
+		v := string(b)
+		if p.FileName() != "" {
+			v = fmt.Sprintf("<file %s, %d bytes>", p.Header.Get("Content-Type"), len(b))
+		}
+		fields = append(fields, [2]string{p.FormName(), v})
+	}
 }
 
 func (c *Client) logf(format string, args ...any) {

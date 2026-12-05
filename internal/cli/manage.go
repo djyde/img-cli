@@ -234,6 +234,9 @@ Keys are looked up in $IMG_CLI_<NAME>_KEY, then the provider's own variable
 					}
 					fmt.Fprintf(a.Out, "%s %-8s %s\n", mark, h, u)
 				}
+				if strings.HasPrefix(cur, "https://") {
+					fmt.Fprintf(a.Out, "* %-8s %s\n", "custom", cur)
+				}
 				return nil
 			}
 			if _, err := p.HostURL(args[1]); err != nil {

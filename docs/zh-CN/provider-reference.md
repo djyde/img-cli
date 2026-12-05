@@ -25,6 +25,8 @@ provider 文件可以包含的所有键。分步讲解见[编写 provider](writi
 | `type` | `bearer`（默认）发送 `Authorization: Bearer <key>`；`header` 把 key 放在 `header` 指定的请求头中发送；`query` 把它作为 `query` 指定的查询参数添加。 |
 | `header` | 请求头名称，用于 `type = "header"`，例如 `x-goog-api-key`。 |
 | `query` | 参数名称，用于 `type = "query"`。 |
+| `prefix` | 放在 key 前面的文字，例如 `Authorization: Key <key>` 中的 `"Key "`。 |
+| `hosts` | 额外接收 key 的主机，只走 https，例如任务 URL 在区域集群上时写 `["*.example.com"]`。`*.` 匹配任意子域名。安装第三方文件时会列出。 |
 | `env` | 额外读取 key 的环境变量，例如 `LAOZHANG_API_KEY`。`$IMG_CLI_<NAME>_KEY` 总是最先读取。 |
 | `key_url` | 用户创建 key 的地址；`provider login` 会显示它。 |
 
@@ -37,6 +39,8 @@ provider 文件可以包含的所有键。分步讲解见[编写 provider](writi
 cn = "https://grsai.dakka.com.cn"
 ```
 
+`provider host` 也接受任意 `https://` URL，用于每个账号有自己接入地址的厂商，例如 Azure。
+
 ## `[apis.<name>]`
 
 一种请求结构。模型通过 `api = "<name>"` 按名称引用它。
@@ -45,7 +49,10 @@ cn = "https://grsai.dakka.com.cn"
 | - | - |
 | `submit` | `"METHOD /path"`，是模板。发起生成。 |
 | `body` | JSON 请求体模板。没有请求体的请求可以省略。 |
-| `poll` | `"METHOD /path"`，是模板。查询 task。同步 API 省略。 |
+| `multipart` | 设为 `true` 时，渲染出的请求体以 multipart/form-data 发送：每个字段是一个表单字段，数组会重复该字段，对象以 JSON 文本发送，`data:` URI（`{{json .DataURI}}`）作为文件上传。 |
+| `headers` | submit、poll 和 fetch 额外带上的请求头，例如 `{ "X-Api-Version" = "2024-11-06" }`。 |
+| `poll` | `"METHOD /path"`，是模板。查询 task。同步 API 省略。路径可以是提交响应里的绝对 URL，例如 `id = "status_url"` 配合 `"GET {{.RawID}}"`。 |
+| `fetch` | `"METHOD /path"`，是模板。`poll` 返回 `done` 状态后再请求一次以读取结果，用于状态响应里没有文件的 API；输出、错误和费用改从这个响应读取。`.Response` 是最后一次轮询的响应，例如 `"GET {{.Response.response_url}}"`。 |
 | `poll_every` | 两次轮询的间隔，例如 `"10s"`。图像和语音默认 3s，视频和音乐默认 5s。 |
 | `media` | API 对输入文件只接受公开 URL 时设为 `"url"`；此时本地文件会被拒绝。 |
 | `idempotency` | 请求头名称，用于 API 按其中的 key 对提交去重的情况。设置后 img-cli 每次提交都发送一个新的 UUID，并在网络错误和服务器错误后重试提交。不设置时，提交从不重试。 |
@@ -61,7 +68,7 @@ cn = "https://grsai.dakka.com.cn"
 | `done` | | 表示成功的状态值。 |
 | `failed` | | 表示失败的状态值。其他任何值都表示仍在运行。 |
 | `outputs` | | 结果 URL 的路径。 |
-| `outputs_auth` | | 下载结果 URL 需要 API key 时设为 `true`。key 仍然只发往 `base_url` 的主机。 |
+| `outputs_auth` | | 下载结果 URL 需要 API key 时设为 `true`。key 仍然只发往 `base_url` 的主机和 `[auth] hosts`。 |
 | `outputs_base64` | | 结果数据的路径，格式为 base64 或 `data:` URI。 |
 | `outputs_body` | | 响应体本身就是结果文件（例如音频）时设为 `true`。只能用于没有 `poll` 的 API。如果响应是 JSON 或文本，视为失败，错误信息取 `error`。 |
 | `error` | | 错误信息的路径。 |
@@ -111,8 +118,9 @@ Go 的内置函数同样可用：`if`、`with`、`range`、`or`、`and`、`eq`�
 | `.Refs` | 文件列表 | `--ref` |
 | `.FirstFrame`, `.LastFrame` | 文件或 nil | `--first-frame`、`--last-frame` |
 | `.Fields` | map | 模型的 `fields` |
-| `.ID` | string | task id，已做路径转义；仅用于 `poll` |
-| `.RawID` | string | 原样返回的 task id；仅用于 `poll` |
+| `.ID` | string | task id，已做路径转义；仅用于 `poll` 和 `fetch` |
+| `.RawID` | string | 原样返回的 task id；仅用于 `poll` 和 `fetch` |
+| `.Response` | map | 解码后的轮询响应；仅用于 `fetch` |
 
 当模型在 `supports` 中列出了允许的取值时，字段中是列出的写法：如果模型列出的是 `720P`，用户输入的 `720p` 就会变成 `720P`。
 

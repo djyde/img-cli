@@ -422,6 +422,8 @@ func ext(mimeType, rawURL string) string {
 	switch mimeType {
 	case "image/jpeg":
 		return ".jpg"
+	case "video/mp4": // some systems map it to .f4v first
+		return ".mp4"
 	case "audio/mpeg":
 		return ".mp3"
 	case "audio/wave", "audio/wav", "audio/x-wav": // audio/wave is what Go sniffs

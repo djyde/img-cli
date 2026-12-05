@@ -101,7 +101,11 @@ img-cli provider host <name> <host>     # pick one
 img-cli provider host <name> default    # go back
 ```
 
-用于在插件的 `[hosts]` 中列出了区域接入地址的厂商。
+用于在插件的 `[hosts]` 中列出了区域接入地址的厂商。把 host 名换成 `https://` URL 可以设置你自己的接入地址，适用于每个账号有单独地址的厂商：
+
+```sh
+img-cli provider host azure https://my-resource.openai.azure.com/openai
+```
 
 ## provider remove
 

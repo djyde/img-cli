@@ -63,6 +63,8 @@ type Input struct {
 	ID string
 	// RawID is the remote task id as returned, for query strings.
 	RawID string
+	// Response is the decoded poll response, in fetch templates.
+	Response any
 }
 
 // Media is an input file: a remote URL or a local file. Its data is read

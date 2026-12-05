@@ -46,20 +46,30 @@ type Auth struct {
 	Type   string `toml:"type"`   // bearer (default), header, or query
 	Header string `toml:"header"` // header name for type header
 	Query  string `toml:"query"`  // parameter name for type query
+	Prefix string `toml:"prefix"` // text before the key, such as "Key "
 	KeyURL string `toml:"key_url"`
 	Env    string `toml:"env"` // extra environment variable that holds the key
+	// Hosts are more hosts that receive the key, such as "*.example.com"
+	// for task URLs on regional clusters.
+	Hosts []string `toml:"hosts"`
 }
 
 // API is one request shape: how to submit, how to poll, and where the result
 // is in the response. An API without Poll is synchronous.
 type API struct {
-	Submit      string `toml:"submit"` // "POST /path", a template
-	Poll        string `toml:"poll"`   // "GET /path/{{.ID}}", a template
-	PollEvery   string `toml:"poll_every"`
-	Body        string `toml:"body"`        // JSON body template
-	Media       string `toml:"media"`       // "url": only public URLs are accepted
-	Idempotency string `toml:"idempotency"` // header name, when the API deduplicates submits
-	Result      Result `toml:"result"`
+	Submit    string `toml:"submit"` // "POST /path", a template
+	Poll      string `toml:"poll"`   // "GET /path/{{.ID}}", a template
+	PollEvery string `toml:"poll_every"`
+	// Fetch is "GET /path", a template, that reads the result once poll
+	// reports success, for APIs whose status response has no outputs.
+	// .Response is the decoded poll response.
+	Fetch       string            `toml:"fetch"`
+	Body        string            `toml:"body"`        // JSON body template
+	Multipart   bool              `toml:"multipart"`   // send the body's fields as multipart/form-data
+	Headers     map[string]string `toml:"headers"`     // extra request headers
+	Media       string            `toml:"media"`       // "url": only public URLs are accepted
+	Idempotency string            `toml:"idempotency"` // header name, when the API deduplicates submits
+	Result      Result            `toml:"result"`
 }
 
 // Result says where values are in a submit or poll response.
@@ -237,8 +247,13 @@ func merge(parent, child *Provider) *Provider {
 		Type:   pick(child.Auth.Type, parent.Auth.Type),
 		Header: pick(child.Auth.Header, parent.Auth.Header),
 		Query:  pick(child.Auth.Query, parent.Auth.Query),
+		Prefix: pick(child.Auth.Prefix, parent.Auth.Prefix),
 		KeyURL: pick(child.Auth.KeyURL, parent.Auth.KeyURL),
 		Env:    pick(child.Auth.Env, parent.Auth.Env),
+		Hosts:  parent.Auth.Hosts,
+	}
+	if child.Auth.Hosts != nil {
+		p.Auth.Hosts = child.Auth.Hosts
 	}
 	if child.Hosts != nil {
 		p.Hosts = child.Hosts
@@ -299,14 +314,19 @@ func (p *Provider) FindModel(id string) *Model {
 var ErrNoHost = errors.New("unknown host")
 
 // HostURL returns the base URL for a named host; "" or "default" is base_url.
+// An https URL is used as is, for vendors where each account has its own
+// endpoint.
 func (p *Provider) HostURL(host string) (string, error) {
 	if host == "" || host == "default" {
 		return p.BaseURL, nil
 	}
+	if strings.HasPrefix(host, "https://") {
+		return strings.TrimRight(host, "/"), nil
+	}
 	if u, ok := p.Hosts[host]; ok {
 		return u, nil
 	}
-	return "", fmt.Errorf("%w %q for %s (hosts: default %s)", ErrNoHost, host, p.Name, strings.Join(p.HostNames(), " "))
+	return "", fmt.Errorf("%w %q for %s (hosts: default %s, or an https:// URL)", ErrNoHost, host, p.Name, strings.Join(p.HostNames(), " "))
 }
 
 // HostNames returns the alternative host names in order.
@@ -329,6 +349,9 @@ func (p *Provider) KeyHosts() []string {
 	}
 	for _, n := range p.HostNames() {
 		urls = append(urls, p.Hosts[n])
+	}
+	for _, h := range p.Auth.Hosts {
+		urls = append(urls, "https://"+h)
 	}
 	return urls
 }

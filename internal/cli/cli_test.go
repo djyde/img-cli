@@ -214,6 +214,92 @@ func TestTemplateProviderAsyncTask(t *testing.T) {
 	}
 }
 
+// A queue API: a multipart submit with a file, extra headers, a key with a
+// prefix, a status URL from the submit response, and the result fetched
+// from a URL in the final status.
+func TestQueueAPIWithMultipartAndFetch(t *testing.T) {
+	_, dir := setup(t)
+	t.Setenv("IMG_CLI_QUEUE_KEY", "k-q")
+	var mu sync.Mutex
+	var form map[string][]string
+	var file, badAuth string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		defer mu.Unlock()
+		if r.URL.Path == "/a.png" {
+			io.WriteString(w, "PNG")
+			return
+		}
+		if r.Header.Get("Authorization") != "Key k-q" || r.Header.Get("X-Version") != "7" {
+			badAuth = r.Method + " " + r.URL.Path
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		base := "http://" + r.Host
+		switch r.URL.Path {
+		case "/submit":
+			if err := r.ParseMultipartForm(1 << 20); err != nil {
+				t.Errorf("parse form: %v", err)
+			}
+			form = r.MultipartForm.Value
+			f, _, _ := r.FormFile("image")
+			b, _ := io.ReadAll(f)
+			file = string(b)
+			io.WriteString(w, `{"status_url":"`+base+`/q/1/status"}`)
+		case "/q/1/status":
+			io.WriteString(w, `{"status":"COMPLETED","response_url":"`+base+`/q/1"}`)
+		case "/q/1":
+			io.WriteString(w, `{"images":[{"url":"`+base+`/a.png"}]}`)
+		}
+	}))
+	defer srv.Close()
+	os.WriteFile(filepath.Join(dir, "providers", "queue.toml"), []byte(`schema = 1
+name = "queue"
+base_url = "`+srv.URL+`"
+[auth]
+type = "header"
+header = "Authorization"
+prefix = "Key "
+[apis.q]
+submit = "POST /submit"
+poll = "GET {{.RawID}}"
+poll_every = "10ms"
+fetch = "GET {{.Response.response_url}}"
+multipart = true
+headers = { X-Version = "7" }
+body = '{"prompt": {{json .Prompt}}, "tags": ["a", "b"], {{with .Refs}}"image": {{json (index . 0).DataURI}},{{end}}}'
+[apis.q.result]
+id = "status_url"
+status = "status"
+done = ["COMPLETED"]
+outputs = "images[].url"
+[[models]]
+id = "m"
+kind = "image"
+api = "q"
+`), 0o600)
+	ref := filepath.Join(dir, "ref.png")
+	os.WriteFile(ref, []byte("\x89PNG\r\n\x1a\nREF"), 0o600)
+
+	code, _, stderr := run(t, "image", "-m", "queue:m", "a cat", "--ref", ref, "-o", filepath.Join(dir, "out"))
+	if code != 0 || badAuth != "" {
+		t.Fatalf("exit %d, unauthorized %q\n%s", code, badAuth, stderr)
+	}
+	if got := strings.Join(form["prompt"], "|") + " " + strings.Join(form["tags"], "|"); got != "a cat a|b" {
+		t.Errorf("form fields = %q", got)
+	}
+	if file != "\x89PNG\r\n\x1a\nREF" {
+		t.Errorf("uploaded file = %q", file)
+	}
+	saved, _ := filepath.Glob(filepath.Join(dir, "out", "*.png"))
+	if len(saved) != 1 {
+		t.Fatalf("saved files = %v", saved)
+	}
+	if b, _ := os.ReadFile(saved[0]); string(b) != "PNG" {
+		t.Errorf("saved = %q", b)
+	}
+}
+
 func TestOutputsAuthDownloadsWithKey(t *testing.T) {
 	f, dir := setup(t)
 	p := filepath.Join(dir, "providers", "fake.toml")

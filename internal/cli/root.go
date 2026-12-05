@@ -176,6 +176,7 @@ func (a *App) engine(name string, needKey bool) (*engine.Engine, error) {
 	c := &httpx.Client{
 		BaseURL:    base,
 		Authorize:  authorizer(p.Auth, key),
+		KeyHosts:   p.Auth.Hosts,
 		UserAgent:  config.App + "/" + a.Version,
 		HTTP:       a.HTTP,
 		MaxRetries: max(a.flagMaxRetries, 0),
@@ -210,6 +211,7 @@ func authorizer(auth provider.Auth, key string) func(*http.Request) error {
 		if key == "" {
 			return nil
 		}
+		key := auth.Prefix + key
 		switch auth.Type {
 		case "", "bearer":
 			r.Header.Set("Authorization", "Bearer "+key)

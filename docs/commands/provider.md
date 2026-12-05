@@ -101,7 +101,11 @@ img-cli provider host <name> <host>     # pick one
 img-cli provider host <name> default    # go back
 ```
 
-For vendors with regional endpoints listed in the plugin's `[hosts]`.
+For vendors with regional endpoints listed in the plugin's `[hosts]`. An `https://` URL in place of a host name sets your own endpoint, for vendors where each account has one:
+
+```sh
+img-cli provider host azure https://my-resource.openai.azure.com/openai
+```
 
 ## provider remove
 
