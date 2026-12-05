@@ -1,5 +1,5 @@
 // Page metadata shared by every page: canonical URL, hreflang alternates, and
-// Open Graph and Twitter cards with the risograph image in public/og.jpg.
+// Open Graph and Twitter cards with the text-only card in public/og.jpg.
 import type { Metadata } from "next";
 import { type Lang, langs } from "./i18n";
 
@@ -7,7 +7,7 @@ const ogImage = {
   url: "/og.jpg",
   width: 1200,
   height: 630,
-  alt: "img-cli: one CLI for every image, video, and speech API",
+  alt: "img-cli: A universal CLI for image, video, and audio generation",
 };
 
 const locales = { en: "en_US", zh: "zh_CN" } as const;
