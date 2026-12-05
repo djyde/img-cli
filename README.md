@@ -1,6 +1,6 @@
 # img-cli
 
-One command line for every image, video, speech, and music API. The commands and flags are the same for every vendor; each vendor is a provider plugin, a single TOML file that adapts them to its API.
+Let your agent generate images, video, speech, and music with your own API keys. The commands and flags are the same for every vendor, and each vendor is a provider plugin, a single TOML file that adapts them to its API.
 
 ```sh
 img-cli provider add vibetoken           # install a provider plugin
@@ -47,6 +47,7 @@ go install github.com/djyde/img-cli/cmd/img-cli@latest
 
 ## Why img-cli
 
+- **Your own API keys.** img-cli calls each vendor's API with the key from your account there, and you pay the vendor directly. Keys are stored where img-cli runs, in the system keychain by default.
 - **One CLI for every vendor.** `image`, `video`, `speech`, and `music` take the same flags everywhere. Switching vendors means changing `-m`.
 - **Providers are plugins.** A provider is one TOML file: a request template and where the answer is. No code, no build. Install one from a name, a file, or a URL.
 - **Checked before it's sent.** Each model declares the flags and values it accepts, so a wrong value fails at once, not after a paid request.

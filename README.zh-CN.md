@@ -1,6 +1,6 @@
 # img-cli
 
-一个命令行，调用所有图像、视频、语音和音乐 API。命令和参数对每家厂商都一样；每家厂商是一个 provider 插件，也就是一个 TOML 文件，负责把命令适配到它的 API。
+让你的 Agent 用你自己的 API Key 生成图像、视频、语音和音乐。命令和参数对每家厂商都一样，每家厂商是一个 provider 插件，也就是一个 TOML 文件，负责把命令适配到它的 API。
 
 ```sh
 img-cli provider add vibetoken           # install a provider plugin
@@ -47,6 +47,7 @@ go install github.com/djyde/img-cli/cmd/img-cli@latest
 
 ## 为什么用 img-cli
 
+- **用你自己的 API Key。** img-cli 用你在各家厂商的 key 直接调用它的 API，费用直接付给厂商。key 存在 img-cli 运行的机器上，默认放在系统钥匙串里。
 - **一个 CLI 对接所有厂商。** `image`、`video`、`speech` 和 `music` 在哪里都使用同样的参数。换厂商只需要改 `-m`。
 - **provider 就是插件。** 一个 provider 就是一个 TOML 文件：一份请求模板，加上结果在响应里的位置。不用写代码，不用构建。可以按名称、从文件或从 URL 安装。
 - **发送前先检查。** 每个模型都声明了它接受的参数和取值，取值错了会立即报错，而不是等付费请求发出之后。
