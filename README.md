@@ -47,7 +47,7 @@ go install github.com/djyde/img-cli/cmd/img-cli@latest
 
 ## Why img-cli
 
-- **Your own API keys.** img-cli calls each vendor's API with the key from your account there, and you pay the vendor directly. Keys are stored where img-cli runs, in the system keychain by default.
+- **Your own API keys.** img-cli calls each vendor's API with the key from your account there, and you pay the vendor directly. Keys are stored where img-cli runs, in a config file only you can read.
 - **One CLI for every vendor.** `image`, `video`, `speech`, and `music` take the same flags everywhere. Switching vendors means changing `-m`.
 - **Providers are plugins.** A provider is one TOML file: a request template and where the answer is. No code, no build. Install one from a name, a file, or a URL.
 - **Checked before it's sent.** Each model declares the flags and values it accepts, so a wrong value fails at once, not after a paid request.

@@ -22,7 +22,7 @@ Yes, img-cli is free, and its source is on [GitHub](https://github.com/djyde/img
 
 ## Where are my API keys stored?
 
-In the system keychain (macOS Keychain, Windows Credential Manager, Secret Service on Linux), one entry per provider, or in an environment variable you set. They are sent only to that provider. See [Authentication](authentication.md).
+In img-cli's config file, readable only by you (mode 0600), or in an environment variable you set. They are sent only to that provider. See [Authentication](authentication.md).
 
 ## Does it work with Claude Code, Codex, or Cursor?
 

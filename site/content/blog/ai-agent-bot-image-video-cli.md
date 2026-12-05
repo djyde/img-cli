@@ -1,6 +1,6 @@
 ---
 title: "One CLI to Give Every AI Agent and Bot Image and Video Generation"
-description: "Give Claude Code, Cursor, Codex, Grok Bot, Telegram, and Discord bots a single CLI for Nano Banana, GPT Image, Grok Imagine, FLUX, Seedream, Veo, and Seedance—with pre-flight validation, keychain or env auth, and zero MCP context bloat."
+description: "Give Claude Code, Cursor, Codex, Grok Bot, Telegram, and Discord bots a single CLI for Nano Banana, GPT Image, Grok Imagine, FLUX, Seedream, Veo, and Seedance—with pre-flight validation, config-file or env auth, and zero MCP context bloat."
 date: "2026-12-05"
 author: "Randy Lu"
 pinned: true
@@ -44,7 +44,7 @@ Whether you are wiring a local coding agent or a hosted chat bot, connecting med
 | **Context & startup overhead** | MCP servers inject dozens of tool schemas into every turn | Zero standing context cost; the agent reads `img-cli --help` only when needed |
 | **Pre-flight validation** | Guessing an unsupported aspect ratio or resolution wastes a paid API call | Each model declares `supports`; bad flags fail locally with exit code `2` before sending |
 | **Retry & double-charge safety** | Blindly retrying after a submit timeout can create and bill duplicate jobs | Safe reads/polls auto-retry; post-submit network failures exit with `9` to stop blind retries |
-| **Key hygiene** | Secrets often leak into prompts, config files, or chat logs | Keychain locally, `IMG_CLI_<NAME>_KEY` env vars on servers, plus explicit hostname allowlists |
+| **Key hygiene** | Secrets often leak into prompts, config files, or chat logs | A 0600 config file via `provider login`, or `IMG_CLI_<NAME>_KEY` env vars, plus explicit hostname allowlists |
 
 ## Choosing the right integration pattern by host
 
@@ -54,7 +54,7 @@ Every host runs the same binary, while **authentication, output paths, and async
 
 Claude Code excels at generating landing-page visuals, product diagrams, and reference-image composites right inside your repository. You do not need a long prompt block in `CLAUDE.md`—two lines pointing Claude to `img-cli --help` are enough:
 
-- Store keys in your OS keychain (`img-cli provider login`), let Claude pass `--json -q -o <dir>`, and read `outputs[].file` to wire assets into components.
+- Save keys once with `img-cli provider login`, let Claude pass `--json -q -o <dir>`, and read `outputs[].file` to wire assets into components.
 - Full walkthrough (including Nano Banana vs. GPT Image, `--ref` edits, and switching between OpenRouter, Google, OpenAI, fal, and Grsai): 👉 **[How to Use Nano Banana and GPT Image in Claude Code](/blog/claude-nanobanana-gpt-image/)**
 
 ### 2. Cursor and Codex
@@ -62,7 +62,7 @@ Claude Code excels at generating landing-page visuals, product diagrams, and ref
 Cursor Agent and OpenAI Codex CLI follow the same pattern via `AGENTS.md` (or Cursor rules):
 
 - Add two lines from the [AI agents guide](/docs/ai-agents/) telling the agent to run `img-cli --help` and `img-cli models show <provider:model> --json` and always pass `--json -q`.
-- Because `img-cli` stores providers and keychain credentials once per machine, Claude Code, Codex, and Cursor all share the exact same setup immediately.
+- Because `img-cli` stores providers and keys once per machine, Claude Code, Codex, and Cursor all share the exact same setup immediately.
 
 ### 3. Grok Bot, Telegram, and Discord Bots (server-side & async)
 
@@ -110,6 +110,6 @@ Every vendor SDK brings its own payload format, auth setup, polling loop, and er
 
 No. `img-cli --help`, `img-cli <command> --help`, and `img-cli models show` already expose everything an agent needs. Two lines telling it to check `--help` and pass `--json -q` are enough.
 
-### How do I run img-cli in Docker or on a headless Linux server without a keychain?
+### How do I run img-cli in Docker or on a headless Linux server?
 
-Set `IMG_CLI_<PROVIDER>_KEY` (such as `IMG_CLI_OPENROUTER_KEY` or `IMG_CLI_XAI_KEY`) or standard vendor environment variables (`OPENROUTER_API_KEY`, `OPENAI_API_KEY`, `XAI_API_KEY`). See [Authentication](/docs/authentication/).
+Run `img-cli provider login <name>` as on a desktop; the key goes into a config file only you can read. In containers, you can instead set `IMG_CLI_<PROVIDER>_KEY` (such as `IMG_CLI_OPENROUTER_KEY` or `IMG_CLI_XAI_KEY`) or standard vendor environment variables (`OPENROUTER_API_KEY`, `OPENAI_API_KEY`, `XAI_API_KEY`). See [Authentication](/docs/authentication/).

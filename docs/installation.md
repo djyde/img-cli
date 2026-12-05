@@ -54,7 +54,7 @@ If the shell cannot find `img-cli`, the install directory is not on your `PATH`;
 
 ## Uninstall
 
-Delete the binary, then, to remove providers, keys saved in files, and task records, the config directory listed in [Using providers](providers.md#where-files-live). Keys saved in the system keychain are removed with `img-cli provider logout <name>` before you delete the binary.
+Delete the binary, then, to remove providers, saved keys, and task records, the config directory listed in [Using providers](providers.md#where-files-live).
 
 ## Next
 

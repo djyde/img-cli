@@ -54,7 +54,7 @@ img-cli version
 
 ## 卸载
 
-删除二进制文件即可。如果还想删除 provider、存在文件中的 key 和 task 记录，再删除[使用 provider](providers.md#文件位置) 中列出的配置目录。存在系统钥匙串中的 key 要在删除二进制文件之前用 `img-cli provider logout <name>` 删除。
+删除二进制文件即可。如果还想删除 provider、已保存的 key 和 task 记录，再删除[使用 provider](providers.md#文件位置) 中列出的配置目录。
 
 ## 下一步
 

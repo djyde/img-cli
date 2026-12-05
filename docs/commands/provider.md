@@ -67,15 +67,15 @@ img-cli provider update acme
 img-cli provider list
 ```
 
-Shows each installed provider, its base URL, and where its key comes from (`env`, `keyring`, `file`, or `none`). `*` marks the default.
+Shows each installed provider, its base URL, and where its key comes from (`env`, `file`, or `none`). `*` marks the default.
 
 ## provider login
 
 ```sh
-img-cli provider login <name> [--file]
+img-cli provider login <name>
 ```
 
-Reads the key from a hidden prompt, or from stdin when piped, and saves it in the system keychain. `--file` saves it in the config file instead. See [Authentication](../authentication.md).
+Reads the key from a hidden prompt, or from stdin when piped, and saves it in the config file, readable only by you. See [Authentication](../authentication.md).
 
 ## provider logout
 
@@ -83,7 +83,7 @@ Reads the key from a hidden prompt, or from stdin when piped, and saves it in th
 img-cli provider logout <name>
 ```
 
-Deletes the saved key from the keychain and the config file.
+Deletes the saved key from the config file.
 
 ## provider default
 

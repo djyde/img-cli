@@ -64,9 +64,9 @@ Each provider has its own key. Where keys are stored, and the order img-cli look
 ```sh
 $ img-cli provider list
 NAME         TITLE         BASE URL                 KEY
-grsai        Grsai         https://grsaiapi.com     keyring
+grsai        Grsai         https://grsaiapi.com     file
 laozhang     LaoZhang API  https://api.laozhang.ai  env
-vibetoken *  VibeToken     https://vibetoken.cn     keyring
+vibetoken *  VibeToken     https://vibetoken.cn     file
 ```
 
 `*` marks the default provider. `KEY` says where the key comes from, or `none`.

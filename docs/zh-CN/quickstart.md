@@ -28,7 +28,7 @@ img-cli provider add vibetoken
 img-cli provider login vibetoken
 ```
 
-在隐藏输入的提示符中粘贴 key。它会存进系统钥匙串，每个 provider 一条。在 CI 中，改为设置 `IMG_CLI_VIBETOKEN_KEY`，见[认证](authentication.md)。
+在隐藏输入的提示符中粘贴 key。它会存进只有你自己可读的配置文件。在 CI 中，改为设置 `IMG_CLI_VIBETOKEN_KEY`，见[认证](authentication.md)。
 
 ## 4. 生成
 

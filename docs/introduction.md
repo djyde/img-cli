@@ -12,7 +12,7 @@ It is built to be:
 
 - **Universal:** one set of flags for every vendor. Switching vendors means changing `-m`.
 - **Pluggable:** vendors are data files you install, share, or write yourself.
-- **Safe to automate:** flags are checked against the model before anything is sent, keys live in the system keychain, and a submit is never blindly retried.
+- **Safe to automate:** flags are checked against the model before anything is sent, keys are read from environment variables or a config file only you can read, and a submit is never blindly retried.
 - **Agent-friendly:** JSON output, stable exit codes, and a `--dry-run` that costs nothing.
 
 ## Why use img-cli?

@@ -47,7 +47,7 @@ go install github.com/djyde/img-cli/cmd/img-cli@latest
 
 ## 为什么用 img-cli
 
-- **用你自己的 API Key。** img-cli 用你在各家厂商的 key 直接调用它的 API，费用直接付给厂商。key 存在 img-cli 运行的机器上，默认放在系统钥匙串里。
+- **用你自己的 API Key。** img-cli 用你在各家厂商的 key 直接调用它的 API，费用直接付给厂商。key 存在 img-cli 运行的机器上，放在只有你自己可读的配置文件里。
 - **一个 CLI 对接所有厂商。** `image`、`video`、`speech` 和 `music` 在哪里都使用同样的参数。换厂商只需要改 `-m`。
 - **provider 就是插件。** 一个 provider 就是一个 TOML 文件：一份请求模板，加上结果在响应里的位置。不用写代码，不用构建。可以按名称、从文件或从 URL 安装。
 - **发送前先检查。** 每个模型都声明了它接受的参数和取值，取值错了会立即报错，而不是等付费请求发出之后。

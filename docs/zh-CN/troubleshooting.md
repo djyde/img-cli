@@ -24,9 +24,7 @@ error: provider "grsai" is not installed; install it with: img-cli provider add 
 
 ## `no API key for x`（退出码 3）
 
-没有找到 key。运行 `img-cli provider login <name>`，或者设置 `IMG_CLI_<NAME>_KEY`。如果你已经登录过，可能是 key 被厂商拒绝了；从厂商控制台拿一个新 key 再登录一次。
-
-在无法访问系统钥匙串的沙箱中，比如某些 AI 助手，请使用环境变量或 `provider login --file`。
+没有找到 key。运行 `img-cli provider login <name>`，或者设置 `IMG_CLI_<NAME>_KEY`。如果你已经登录过，可能是 key 被厂商拒绝了；从厂商控制台拿一个新 key 再登录一次。v0.2.3 及更早版本保存的 key 在系统钥匙串里，img-cli 现在不再读取；重新登录一次即可存进配置文件。
 
 ## `--x is not supported`（退出码 2）
 

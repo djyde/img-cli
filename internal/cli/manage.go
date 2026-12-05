@@ -148,16 +148,14 @@ replaced; --yes skips the question.`,
 		},
 	}
 
-	var toFile bool
 	login := &cobra.Command{
 		Use:   "login <name>",
 		Short: "Save a provider's API key",
-		Long: `Save a provider's API key in the system keychain, or in the config file
-(mode 0600) when there is none or --file is set. The key is read from a
-hidden prompt, or from stdin when piped.
+		Long: `Save a provider's API key in the config file, readable only by you
+(mode 0600). The key is read from a hidden prompt, or from stdin when piped.
 
 Keys are looked up in $IMG_CLI_<NAME>_KEY, then the provider's own variable
-(auth.env), then the keychain, then the config file.`,
+(auth.env), then the config file.`,
 		Example: `  ` + config.App + ` provider login vibetoken
   echo "$KEY" | ` + config.App + ` provider login grsai`,
 		Args: cobra.ExactArgs(1),
@@ -178,15 +176,17 @@ Keys are looked up in $IMG_CLI_<NAME>_KEY, then the provider's own variable
 			if err != nil {
 				return err
 			}
-			where, err := a.cfg.SaveKey(name, key, toFile)
-			if err != nil {
+			if err := a.cfg.SaveKey(name, key); err != nil {
 				return err
 			}
-			a.printer.Infof("saved the %s API key to %s", name, where)
+			path, _ := config.Path()
+			a.printer.Infof("saved the %s API key to %s", name, path)
 			return nil
 		},
 	}
-	login.Flags().BoolVar(&toFile, "file", false, "save to the config file instead of the keychain")
+	// --file chose the config file over the keychain; keys now always go there.
+	login.Flags().Bool("file", false, "")
+	_ = login.Flags().MarkHidden("file")
 
 	logout := &cobra.Command{
 		Use:   "logout <name>",

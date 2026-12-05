@@ -48,7 +48,7 @@ Whether you call vendors directly or through an aggregator, letting an AI agent 
 
 - **One set of flags everywhere:** Switching from Nano Banana to GPT Image—or from OpenRouter to Google, OpenAI, or fal—only changes `-m provider:model`.
 - **Validated before sending:** Each model declares what `aspect`, `size`, `n`, and `ref` values it accepts. Invalid commands fail locally with exit code `2` before any request is sent.
-- **OS keychain storage:** `img-cli provider login <name>` saves your key in macOS Keychain, Windows Credential Manager, or Linux Secret Service—never in `CLAUDE.md` or chat history.
+- **Keys stay out of prompts:** `img-cli provider login <name>` saves your key in a config file only you can read—never in `CLAUDE.md` or chat history.
 - **Structured JSON and deterministic exit codes:** Passing `--json -q` gives Claude exact saved paths (`outputs[].file`) and cost info so it can wire images straight into your code.
 
 ## Step 1: Install img-cli and pick a provider
@@ -94,7 +94,7 @@ img-cli provider add openrouter
 img-cli provider login openrouter
 ```
 
-Paste your key at the hidden prompt to store it in your system keychain. In containers or CI without a keychain, set `OPENROUTER_API_KEY` or `IMG_CLI_OPENROUTER_KEY` (or `IMG_CLI_<NAME>_KEY` for any provider).
+Paste your key at the hidden prompt to store it in img-cli's config file (mode 0600). In containers or CI, you can instead set `OPENROUTER_API_KEY` or `IMG_CLI_OPENROUTER_KEY` (or `IMG_CLI_<NAME>_KEY` for any provider).
 
 If you mostly stick to one provider, set it as your default so you can omit the `provider:` prefix in `-m`:
 
@@ -222,4 +222,4 @@ MCP servers inject tool schemas into every turn of your context window and often
 
 ### Are my API keys safe when Claude runs img-cli?
 
-Yes. Keys stay in your OS keychain or local environment variables—never in `CLAUDE.md` or chat—and each provider plugin declares an explicit allowlist of hostnames allowed to receive your key.
+Yes. Keys stay in img-cli's config file or local environment variables—never in `CLAUDE.md` or chat—and each provider plugin declares an explicit allowlist of hostnames allowed to receive your key.

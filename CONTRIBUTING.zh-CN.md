@@ -13,7 +13,7 @@ internal/provider/    provider file parsing and extends
 internal/protocols/   built-in protocols (OpenAI Images, Videos, Speech, Gemini)
 internal/gen/         the fixed input and task types shared by everything
 internal/httpx/       HTTP client: retries, dry runs, error decoding
-internal/config/      config file, keychain, task records
+internal/config/      config file, keys, task records
 providers/            official provider files, embedded in the binary
 install.sh            the curl | bash installer
 install.ps1           the irm | iex installer for Windows
@@ -29,7 +29,7 @@ make build   # ./bin/img-cli
 make test    # go vet + go test
 ```
 
-测试使用一个虚构的厂商和内存中的钥匙串，从不调用真实 API。测试还会安装每个官方 provider 文件，并用它渲染一次请求。
+测试使用一个虚构的厂商和临时配置目录，从不调用真实 API。测试还会安装每个官方 provider 文件，并用它渲染一次请求。
 
 ## 添加官方 provider
 

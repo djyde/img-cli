@@ -45,7 +45,7 @@ img-cli video -m xai:grok-imagine-video-1.5 "camera orbit" --no-wait --json -q
 | **上下文与冷启动** | MCP Server 向每轮对话注入大量 Tool Schema，换模型还要重启配置 | 单文件二进制零上下文常驻开销，Agent 只需运行一次 `img-cli --help` |
 | **参数校验与防扣费** | Agent 猜错比例或分辨率后直接发付费请求，报错才扣完费 | 模型声明 `supports`，错误参数在本地以退出码 `2` 拦截，**0 网络请求** |
 | **网络失败重发风险** | 提交超时后盲目重试容易造成双倍扣费 | 区分重试策略，提交后异常返回退出码 `9`，明确禁止自动重发 |
-| **密钥安全** | 明文 Key 容易混入配置文件或对话日志 | 本地存系统钥匙串，服务端走 `IMG_CLI_<NAME>_KEY` 环境变量，并校验域名白名单 |
+| **密钥安全** | 明文 Key 容易混入配置文件或对话日志 | `provider login` 存进权限 0600 的配置文件，或走 `IMG_CLI_<NAME>_KEY` 环境变量，并校验域名白名单 |
 
 ## 按场景选择接法：从本地编程 Agent 到线上 Bot
 
@@ -55,7 +55,7 @@ img-cli video -m xai:grok-imagine-video-1.5 "camera orbit" --no-wait --json -q
 
 Claude Code 适合在仓库内直接生成 UI 配图、产品图和参考图合成。你不需要在 `CLAUDE.md` 里贴几十行说明，只需要告诉它使用 `img-cli` 并先看 `img-cli --help`：
 
-- 推荐做法：用系统钥匙串存 Key（`img-cli provider login`），让 Claude 自动加 `--json -q -o <目录>`，拿到 `outputs[].file` 后直接写进组件或 Markdown。
+- 推荐做法：用 `img-cli provider login` 保存 Key，让 Claude 自动加 `--json -q -o <目录>`，拿到 `outputs[].file` 后直接写进组件或 Markdown。
 - 完整实战教程（含 Nano Banana / GPT Image 对比、参考图 `--ref` 与多种 Provider 切换）：👉 **[如何在 Claude 中使用 Nano Banana / GPT Image 等生图模型](/zh/blog/claude-nanobanana-gpt-image/)**
 
 ### 2. Cursor 与 Codex
@@ -63,13 +63,13 @@ Claude Code 适合在仓库内直接生成 UI 配图、产品图和参考图合�
 Cursor Agent 和 OpenAI Codex CLI 的运行机制与 Claude Code 基本一致，同样读取项目根目录的 `AGENTS.md`（或 Cursor Rules）：
 
 - 在 `AGENTS.md` 里放两行通用指引（见 [AI Agent 指南](/zh/docs/ai-agents/)），说明“生成图片/视频/语音使用 `img-cli`，先跑 `img-cli --help` 和 `img-cli models show <provider:model> --json`，始终传 `--json -q`”。
-- 当你在多个编辑器间切换（例如早上用 Claude Code 写原型，下午用 Codex / Cursor 修页面），所有工具共享本机同一份已登录的 Provider 与钥匙串配置，无需重复配置环境变量或 MCP。
+- 当你在多个编辑器间切换（例如早上用 Claude Code 写原型，下午用 Codex / Cursor 修页面），所有工具共享本机同一份已登录的 Provider 与 Key 配置，无需重复配置环境变量或 MCP。
 
 ### 3. Grok Bot、Telegram Bot 与 Discord Bot（服务端异步场景）
 
 把生图或视频生成能力接进 **Grok Bot、Telegram Bot、Discord Bot 或企业微信/飞书机器人** 时，运行环境通常在容器或无头服务器上，重点需要处理好四件事：
 
-1. **无钥匙串鉴权**：在容器里直接注入环境变量即可（例如 `IMG_CLI_OPENROUTER_KEY`、`IMG_CLI_XAI_KEY`、`IMG_CLI_GOOGLE_KEY` 或插件声明的 `OPENAI_API_KEY`、`XAI_API_KEY`），无需交互式登录。
+1. **容器内鉴权**：在容器里直接注入环境变量即可（例如 `IMG_CLI_OPENROUTER_KEY`、`IMG_CLI_XAI_KEY`、`IMG_CLI_GOOGLE_KEY` 或插件声明的 `OPENAI_API_KEY`、`XAI_API_KEY`），无需交互式登录。
 2. **异步非阻塞执行**：特别是视频生成往往需要几十秒到数分钟，不要让 Bot 消息处理器死等同步返回。提交时传 `--no-wait --json -q` 立刻拿到 `id`（task id），再通过后台队列运行 `img-cli task wait <task> --json -q -o /tmp/bot-out/`；遇到退出码 `8`（仍在运行）时延后再次 `task wait`。
 3. **防止重复扣费**：捕获到退出码 `9`（提交后网络异常）时不要自动重跑原始 `image` / `video` 命令，避免用户一条消息被扣两次钱。
 4. **命令路由多模型**：Bot 服务端只需要把用户斜杠指令映射到不同的 `-m`：
@@ -111,6 +111,6 @@ img-cli models show xai:grok-imagine-image-2.0 # 查看单个模型允许的参�
 
 不需要。`img-cli --help`、`img-cli <command> --help` 和 `img-cli models show` 已经把参数规则、JSON 输出和退出码写得很清楚。你只需在 `CLAUDE.md`、`AGENTS.md` 或 Bot 系统提示词里放两行引导它看 `--help` 并传 `--json -q` 即可。
 
-### 怎么在没有系统钥匙串的 Linux 服务器或 Docker 里运行？
+### 怎么在 Linux 服务器或 Docker 里运行？
 
-直接在环境变量中设置 `IMG_CLI_<PROVIDER>_KEY`（例如 `IMG_CLI_OPENROUTER_KEY`、`IMG_CLI_XAI_KEY`），或厂商标准环境变量（如 `OPENAI_API_KEY`、`OPENROUTER_API_KEY`、`XAI_API_KEY`）。`img-cli` 会优先读取环境变量，详见 [认证文档](/zh/docs/authentication/)。
+和桌面一样运行 `img-cli provider login <name>` 即可，key 会存进只有你自己可读的配置文件。在容器里也可以直接在环境变量中设置 `IMG_CLI_<PROVIDER>_KEY`（例如 `IMG_CLI_OPENROUTER_KEY`、`IMG_CLI_XAI_KEY`），或厂商标准环境变量（如 `OPENAI_API_KEY`、`OPENROUTER_API_KEY`、`XAI_API_KEY`）。`img-cli` 会优先读取环境变量，详见 [认证文档](/zh/docs/authentication/)。

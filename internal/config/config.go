@@ -14,7 +14,6 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/zalando/go-keyring"
 
 	"github.com/djyde/img-cli/internal/gen"
 )
@@ -22,7 +21,7 @@ import (
 // EnvConfigDir overrides the configuration directory.
 const EnvConfigDir = "IMG_CLI_CONFIG_DIR"
 
-// App is the program name, used for directories and the keychain entry.
+// App is the program name, used for directories and messages.
 const App = "img-cli"
 
 // Config is config.json. Every field is optional.
@@ -30,7 +29,7 @@ type Config struct {
 	DefaultProvider string `json:"default_provider,omitempty"`
 	// Hosts picks a provider's alternative host by name.
 	Hosts map[string]string `json:"hosts,omitempty"`
-	// Keys holds API keys when no system keychain is available.
+	// Keys holds API keys saved by `provider login`. The file is mode 0600.
 	Keys map[string]string `json:"keys,omitempty"`
 }
 
@@ -121,10 +120,9 @@ func writeFile(p string, b []byte) error {
 
 // Key sources.
 const (
-	SourceFlag    = "flag"
-	SourceEnv     = "env"
-	SourceKeyring = "keyring"
-	SourceFile    = "file"
+	SourceFlag = "flag"
+	SourceEnv  = "env"
+	SourceFile = "file"
 )
 
 // KeyEnv is the environment variable for a provider's key, such as
@@ -134,7 +132,7 @@ func KeyEnv(provider string) string {
 }
 
 // Key finds a provider's API key: $IMG_CLI_<NAME>_KEY, then extraEnv (the
-// provider file's auth.env), then the keychain, then the config file.
+// provider file's auth.env), then the config file.
 func (c *Config) Key(provider, extraEnv string) (key, source string) {
 	if k := os.Getenv(KeyEnv(provider)); k != "" {
 		return k, SourceEnv
@@ -144,50 +142,28 @@ func (c *Config) Key(provider, extraEnv string) (key, source string) {
 			return k, SourceEnv
 		}
 	}
-	if k, err := keyring.Get(App, provider); err == nil && k != "" {
-		return k, SourceKeyring
-	}
 	if k := c.Keys[provider]; k != "" {
 		return k, SourceFile
 	}
 	return "", ""
 }
 
-// SaveKey stores a key in the keychain, or in the config file when
-// toFile is set or no keychain works. It returns where the key went.
-func (c *Config) SaveKey(provider, key string, toFile bool) (string, error) {
-	if !toFile {
-		if err := keyring.Set(App, provider, key); err == nil {
-			if _, ok := c.Keys[provider]; ok {
-				delete(c.Keys, provider)
-				if err := c.Save(); err != nil {
-					return "", err
-				}
-			}
-			return SourceKeyring, nil
-		}
-	}
+// SaveKey stores a provider's key in the config file.
+func (c *Config) SaveKey(provider, key string) error {
 	if c.Keys == nil {
 		c.Keys = map[string]string{}
 	}
 	c.Keys[provider] = key
-	if err := c.Save(); err != nil {
-		return "", err
-	}
-	_ = keyring.Delete(App, provider)
-	return SourceFile, nil
+	return c.Save()
 }
 
-// DeleteKey removes a provider's stored key from both stores.
+// DeleteKey removes a provider's key from the config file.
 func (c *Config) DeleteKey(provider string) error {
-	if err := keyring.Delete(App, provider); err != nil && !errors.Is(err, keyring.ErrNotFound) {
-		return err
+	if _, ok := c.Keys[provider]; !ok {
+		return nil
 	}
-	if _, ok := c.Keys[provider]; ok {
-		delete(c.Keys, provider)
-		return c.Save()
-	}
-	return nil
+	delete(c.Keys, provider)
+	return c.Save()
 }
 
 // NewTaskID returns a new local task id.

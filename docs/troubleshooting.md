@@ -24,9 +24,7 @@ Run the command it suggests. A provider that extends another, such as `routerbas
 
 ## `no API key for x` (exit code 3)
 
-No key was found. Run `img-cli provider login <name>`, or set `IMG_CLI_<NAME>_KEY`. If you already logged in, the key may have been rejected by the vendor; log in again with a new key from its dashboard.
-
-In a sandbox that can't reach the system keychain, such as some AI assistants, use the environment variable or `provider login --file`.
+No key was found. Run `img-cli provider login <name>`, or set `IMG_CLI_<NAME>_KEY`. If you already logged in, the key may have been rejected by the vendor; log in again with a new key from its dashboard. Keys saved by v0.2.3 or earlier were in the system keychain, which img-cli no longer reads; log in again to save them in the config file.
 
 ## `--x is not supported` (exit code 2)
 

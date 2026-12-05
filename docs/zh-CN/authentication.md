@@ -2,7 +2,7 @@
 
 [English](../authentication.md)
 
-每个 provider 有自己的 API key，从对应厂商的控制台获取。img-cli 把它存在系统钥匙串中，并且只发送给这个 provider。
+每个 provider 有自己的 API key，从对应厂商的控制台获取。img-cli 把它存在自己的配置文件中，并且只发送给这个 provider。
 
 ## 保存 key
 
@@ -19,11 +19,9 @@ img-cli provider login vibetoken
 echo "$KEY" | img-cli provider login vibetoken
 ```
 
-key 会存进系统钥匙串：macOS 钥匙串、Windows 凭据管理器，或 Linux 上的 Secret Service。没有钥匙串时，或者加了 `--file`，它会存进配置文件，只有你自己可读：
+key 会存进配置文件，即[使用 provider](providers.md#文件位置) 中列出的目录下的 `config.json`，只有你自己可读（权限 0600）。在桌面、服务器和容器中行为一致。`img-cli provider logout <name>` 会删除它。
 
-```sh
-img-cli provider login vibetoken --file
-```
+v0.2.3 及更早的版本把 key 存在系统钥匙串里，img-cli 现在不再读取；请重新运行 `provider login`，把它存进配置文件。
 
 ## key 从哪里来
 
@@ -31,16 +29,15 @@ img-cli provider login vibetoken --file
 
 1. `IMG_CLI_<NAME>_KEY`，例如 `IMG_CLI_GRSAI_KEY`；`my-vendor` 则是 `IMG_CLI_MY_VENDOR_KEY`。
 2. 插件在 `auth.env` 中指定的变量（如果有）。LaoZhang 读取 `LAOZHANG_API_KEY`。
-3. 系统钥匙串。
-4. 配置文件。
+3. 配置文件。
 
 `img-cli provider list` 会显示每个 provider 的 key 来自哪里：
 
 ```text
 NAME         TITLE         BASE URL                 KEY
-grsai        Grsai         https://grsaiapi.com     keyring
+grsai        Grsai         https://grsaiapi.com     file
 laozhang     LaoZhang API  https://api.laozhang.ai  env
-vibetoken *  VibeToken     https://vibetoken.cn     keyring
+vibetoken *  VibeToken     https://vibetoken.cn     file
 ```
 
 ## 在 CI 中

@@ -2,7 +2,7 @@
 
 [中文](zh-CN/authentication.md)
 
-Each provider has its own API key, from that vendor's dashboard. img-cli stores it in your system keychain and sends it only to that provider.
+Each provider has its own API key, from that vendor's dashboard. img-cli stores it in its config file and sends it only to that provider.
 
 ## Save a key
 
@@ -19,11 +19,9 @@ Paste the key at the hidden prompt. To pass it from a script, pipe it in:
 echo "$KEY" | img-cli provider login vibetoken
 ```
 
-The key goes into the system keychain: macOS Keychain, Windows Credential Manager, or Secret Service on Linux. Where there is no keychain, or with `--file`, it goes into the config file, readable only by you:
+The key goes into the config file, `config.json` in the directory listed in [Using providers](providers.md#where-files-live), readable only by you (mode 0600). This works the same on a desktop, a server, and in a container. `img-cli provider logout <name>` deletes it.
 
-```sh
-img-cli provider login vibetoken --file
-```
+Earlier versions (v0.2.3 and before) saved keys in the system keychain, which img-cli no longer reads; run `provider login` again to save them in the config file.
 
 ## Where keys come from
 
@@ -31,16 +29,15 @@ For each request img-cli looks for the provider's key in this order:
 
 1. `IMG_CLI_<NAME>_KEY`, such as `IMG_CLI_GRSAI_KEY`; for `my-vendor` it is `IMG_CLI_MY_VENDOR_KEY`.
 2. The variable the plugin names in `auth.env`, if any. LaoZhang reads `LAOZHANG_API_KEY`.
-3. The system keychain.
-4. The config file.
+3. The config file.
 
 `img-cli provider list` shows where each provider's key comes from:
 
 ```text
 NAME         TITLE         BASE URL                 KEY
-grsai        Grsai         https://grsaiapi.com     keyring
+grsai        Grsai         https://grsaiapi.com     file
 laozhang     LaoZhang API  https://api.laozhang.ai  env
-vibetoken *  VibeToken     https://vibetoken.cn     keyring
+vibetoken *  VibeToken     https://vibetoken.cn     file
 ```
 
 ## In CI

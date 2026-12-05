@@ -13,15 +13,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
-
-	"github.com/zalando/go-keyring"
 )
-
-// Tests use an in-memory keyring, never the real system keychain.
-func TestMain(m *testing.M) {
-	keyring.MockInit()
-	os.Exit(m.Run())
-}
 
 // fakeVendor is a made-up vendor API: an async task API with its own field
 // names, and a Gemini-compatible endpoint for the built-in protocol.
@@ -517,5 +509,33 @@ api = "gen"
 	}
 	if b, _ := os.ReadFile(installed); !strings.Contains(string(b), strings.Repeat("b", 40)) {
 		t.Errorf("file replaced without confirmation:\n%s", b)
+	}
+}
+
+// login saves the key in the config file, readable only by the owner, and
+// logout removes it.
+func TestLoginAndLogout(t *testing.T) {
+	_, dir := setup(t)
+	t.Setenv("IMG_CLI_FAKE_KEY", "")
+	cfgPath := filepath.Join(dir, "config.json")
+
+	var errb bytes.Buffer
+	a := &App{Version: "test", In: strings.NewReader("k-saved\n"), Out: io.Discard, Err: &errb}
+	if code := a.Run(context.Background(), []string{"provider", "login", "fake"}); code != 0 {
+		t.Fatalf("login exit %d\n%s", code, errb.String())
+	}
+	cfg, _ := os.ReadFile(cfgPath)
+	if !strings.Contains(string(cfg), `"k-saved"`) {
+		t.Fatalf("key not in config file:\n%s", cfg)
+	}
+	if fi, err := os.Stat(cfgPath); err != nil || fi.Mode().Perm() != 0o600 {
+		t.Errorf("config file mode = %v, %v; want 0600", fi.Mode().Perm(), err)
+	}
+	if code, _, stderr := run(t, "provider", "logout", "fake"); code != 0 {
+		t.Fatalf("logout exit %d\n%s", code, stderr)
+	}
+	cfg, _ = os.ReadFile(cfgPath)
+	if strings.Contains(string(cfg), "k-saved") {
+		t.Errorf("logout left the key in the config file:\n%s", cfg)
 	}
 }

@@ -22,7 +22,7 @@
 
 ## 我的 API key 存在哪里？
 
-存在系统钥匙串中（macOS 钥匙串、Windows 凭据管理器、Linux 上的 Secret Service），每个 provider 一条；或者存在你自己设置的环境变量中。key 只会发送给对应的 provider。见[认证](authentication.md)。
+存在 img-cli 的配置文件中，只有你自己可读（权限 0600）；或者存在你自己设置的环境变量中。key 只会发送给对应的 provider。见[认证](authentication.md)。
 
 ## 能配合 Claude Code、Codex 或 Cursor 使用吗？
 

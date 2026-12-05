@@ -28,7 +28,7 @@ Other official plugins are `routerbase`, `grsai`, and `laozhang`. You can also i
 img-cli provider login vibetoken
 ```
 
-Paste the key at the hidden prompt. It goes into the system keychain, one entry per provider. In CI, set `IMG_CLI_VIBETOKEN_KEY` instead; see [Authentication](authentication.md).
+Paste the key at the hidden prompt. It goes into the config file, readable only by you. In CI, set `IMG_CLI_VIBETOKEN_KEY` instead; see [Authentication](authentication.md).
 
 ## 4. Generate
 

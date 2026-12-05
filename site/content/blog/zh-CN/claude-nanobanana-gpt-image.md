@@ -1,6 +1,6 @@
 ---
 title: "如何在 Claude 中使用 Nano Banana / GPT Image 等生图模型（以 OpenRouter 为例）"
-description: "用 img-cli 让 Claude Code、终端或本地 Agent 直接调用 Nano Banana、GPT Image、FLUX、Seedream 等生图模型：支持 Google、OpenAI、OpenRouter、fal、Replicate、VibeToken、Grsai 等 24+ 家 Provider，统一参数、本地校验防误扣费、钥匙串安全存 Key。"
+description: "用 img-cli 让 Claude Code、终端或本地 Agent 直接调用 Nano Banana、GPT Image、FLUX、Seedream 等生图模型：支持 Google、OpenAI、OpenRouter、fal、Replicate、VibeToken、Grsai 等 24+ 家 Provider，统一参数、本地校验防误扣费、Key 不进提示词。"
 date: "2026-12-05"
 author: "Randy Lu"
 tags: ["Claude Code", "Nano Banana", "GPT Image", "AI Agent", "OpenRouter"]
@@ -49,7 +49,7 @@ img-cli provider login openrouter
 
 - **同一套命令切换所有模型与通道**：从 Nano Banana 换到 GPT Image，或者从 OpenRouter 切到 Google / OpenAI / Grsai，只改 `-m provider:model` 一处。
 - **发请求前先做本地校验**：每个模型声明了自己支持的 `aspect`、`size`、`n` 和 `ref` 上限，传错直接以退出码 `2` 在本地拦截，**不发网络请求、不扣费**。
-- **Key 存在系统钥匙串**：通过 `img-cli provider login <name>` 存入 macOS 钥匙串、Windows 凭据管理器或 Linux Secret Service，不进 `CLAUDE.md` 和对话历史。
+- **Key 不进提示词**：通过 `img-cli provider login <name>` 存入只有你自己可读的配置文件，不进 `CLAUDE.md` 和对话历史。
 - **Agent 友好的 JSON 输出与退出码**：加 `--json -q` 后直接返回 `outputs[].file` 本地路径和 `cost`，方便 Claude 接着写入代码或视觉回看。
 
 ## 第一步：安装 img-cli 并选择你的 Provider
@@ -95,7 +95,7 @@ img-cli provider add openrouter
 img-cli provider login openrouter
 ```
 
-在提示符里粘贴 API Key，回车后会直接加密写入系统钥匙串。如果在容器或无钥匙串的 CI 环境运行，也可以设置对应环境变量（如 `OPENROUTER_API_KEY` 或 `IMG_CLI_OPENROUTER_KEY`；其他 provider 对应 `IMG_CLI_<NAME>_KEY`）。
+在提示符里粘贴 API Key，回车后会写入 img-cli 的配置文件（权限 0600）。如果在容器或 CI 环境运行，也可以设置对应环境变量（如 `OPENROUTER_API_KEY` 或 `IMG_CLI_OPENROUTER_KEY`；其他 provider 对应 `IMG_CLI_<NAME>_KEY`）。
 
 如果你平时主要固定用某一家，可以把它设为默认 Provider，之后 `-m` 可以省略前缀：
 
@@ -225,4 +225,4 @@ MCP Server 会把大量工具 Schema 注入每轮对话上下文，而且换一�
 
 ### 把生图命令交给 Claude，API Key 会泄露吗？
 
-不会。密钥保存在你的系统钥匙串或本地环境变量中，既不会写进 `CLAUDE.md`，也不会出现在对话内容里；每个 Provider 插件都声明了允许接收 Key 的目标域名白名单，密钥只会发送到对应服务商的官方域名。
+不会。密钥保存在 img-cli 的配置文件或本地环境变量中，既不会写进 `CLAUDE.md`，也不会出现在对话内容里；每个 Provider 插件都声明了允许接收 Key 的目标域名白名单，密钥只会发送到对应服务商的官方域名。

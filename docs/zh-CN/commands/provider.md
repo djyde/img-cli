@@ -67,15 +67,15 @@ img-cli provider update acme
 img-cli provider list
 ```
 
-显示每个已安装的 provider、它的 base URL，以及它的 key 来自哪里（`env`、`keyring`、`file` 或 `none`）。`*` 标记默认 provider。
+显示每个已安装的 provider、它的 base URL，以及它的 key 来自哪里（`env`、`file` 或 `none`）。`*` 标记默认 provider。
 
 ## provider login
 
 ```sh
-img-cli provider login <name> [--file]
+img-cli provider login <name>
 ```
 
-从隐藏输入的提示符读取 key（通过管道传入时从 stdin 读取），并保存到系统钥匙串。`--file` 改为保存到配置文件。见[认证](../authentication.md)。
+从隐藏输入的提示符读取 key（通过管道传入时从 stdin 读取），并保存到只有你自己可读的配置文件。见[认证](../authentication.md)。
 
 ## provider logout
 
@@ -83,7 +83,7 @@ img-cli provider login <name> [--file]
 img-cli provider logout <name>
 ```
 
-从钥匙串和配置文件中删除已保存的 key。
+从配置文件中删除已保存的 key。
 
 ## provider default
 
