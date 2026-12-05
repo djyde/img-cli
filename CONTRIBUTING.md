@@ -55,4 +55,4 @@ npm run preview   # build, then run the Worker locally (serves the installers to
 npm run deploy    # build and deploy to Cloudflare; needs CLOUDFLARE_API_TOKEN
 ```
 
-The doc pages (`/docs/…` and `/zh/docs/…`) are rendered at build time from `docs/**/*.md` and `docs/zh-CN/**/*.md` by `site/lib/docs.ts`, which also lists the sidebar order; edit the Markdown, not the generated HTML. A new page needs an entry there and a Chinese version. The Worker serves `/install.sh` and `/install.ps1` from the repository's scripts.
+The doc pages (`/docs/…` and `/zh/docs/…`) are rendered at build time from `docs/**/*.md` and `docs/zh-CN/**/*.md` by `site/lib/docs.ts`, which also lists the sidebar order; edit the Markdown, not the generated HTML. A new page needs an entry there and a Chinese version. The Worker serves `/install.sh` and `/install.ps1` from the repository's scripts. Because the site reads `docs/` and the install scripts from the repository root, the Cloudflare Workers Builds watch paths must include everything (`*`) for both production and previews; a narrower path such as `site/*` skips builds for docs-only changes.

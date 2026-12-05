@@ -55,4 +55,4 @@ npm run preview   # build, then run the Worker locally (serves the installers to
 npm run deploy    # build and deploy to Cloudflare; needs CLOUDFLARE_API_TOKEN
 ```
 
-文档页面（`/docs/…` 和 `/zh/docs/…`）由 `site/lib/docs.ts` 在构建时从 `docs/**/*.md` 和 `docs/zh-CN/**/*.md` 渲染生成，侧边栏顺序也在这个文件里；请修改 Markdown，而不是生成的 HTML。新增页面要在那里加一项，并写好中文版。Worker 直接从仓库中的脚本提供 `/install.sh` 和 `/install.ps1`。
+文档页面（`/docs/…` 和 `/zh/docs/…`）由 `site/lib/docs.ts` 在构建时从 `docs/**/*.md` 和 `docs/zh-CN/**/*.md` 渲染生成，侧边栏顺序也在这个文件里；请修改 Markdown，而不是生成的 HTML。新增页面要在那里加一项，并写好中文版。Worker 直接从仓库中的脚本提供 `/install.sh` 和 `/install.ps1`。站点会从仓库根目录读取 `docs/` 和安装脚本，所以 Cloudflare Workers Builds 的构建监视路径在生产和预览上都要包含全部文件（`*`）；如果写成 `site/*` 这样更窄的路径，只改文档的提交就不会触发构建。
