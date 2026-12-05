@@ -1,0 +1,301 @@
+schema = 1
+name = "minimax"
+title = "MiniMax"
+description = "MiniMax H3 and Hailuo video, H3-Image and image-01, speech-2.8 text to speech, and Music 3.0."
+homepage = "https://platform.minimax.io"
+author = "img-cli"
+base_url = "https://api.minimax.io"
+
+# Accounts on the mainland China platform (platform.minimaxi.com) use the cn
+# host: img-cli provider host minimax cn
+[hosts]
+cn = "https://api.minimaxi.com"
+
+[auth]
+type = "bearer"
+env = "MINIMAX_API_KEY"
+key_url = "https://platform.minimax.io/user-center/basic-information/interface-key"
+
+# MiniMax-H3-Image, OpenAI-shaped: /generations, or /edits with 1 to 16
+# reference images as URLs or data URIs. --size is the area tier (1K, 2K, 4K);
+# the server works out width and height from it and --aspect.
+[apis.h3-image]
+submit = "POST /v1/images/{{if .Refs}}edits{{else}}generations{{end}}"
+body = '''
+{
+  "model": {{json .Model}},
+  "prompt": {{json .Prompt}},
+  {{with .Refs}}"images": [{{range .}}{"image_url": {{json (or .URL .DataURI)}}},{{end}}],{{end}}
+  "n": {{json .N}},
+  "aspect_ratio": {{json .Aspect}},
+  "area": {{json .Size}},
+  "response_format": "url",
+}
+'''
+
+[apis.h3-image.result]
+outputs = "data[].url"
+error = "error.message"
+
+# image-01: text to image, or with --ref a portrait as the subject reference.
+# Errors come back as HTTP 200 with base_resp.status_code set.
+[apis.image-01]
+submit = "POST /v1/image_generation"
+body = '''
+{
+  "model": {{json .Model}},
+  "prompt": {{json .Prompt}},
+  {{with .Refs}}"subject_reference": [{{range .}}{"type": "character", "image_file": {{json (or .URL .DataURI)}}},{{end}}],{{end}}
+  "aspect_ratio": {{json .Aspect}},
+  "n": {{json .N}},
+  "seed": {{json .Seed}},
+  "response_format": "url",
+}
+'''
+
+[apis.image-01.result]
+outputs = "data.image_urls[]"
+error = "base_resp.status_msg"
+
+# H3 video (v2): one content array for text, first and last frames, and
+# reference images. duration and resolution are required, so they default to
+# 5 s at 768P. Text to video needs a concrete ratio, so without --aspect it is
+# 16:9; with a first or last frame the ratio follows the image.
+[apis.h3-video]
+submit = "POST /v2/video_generation"
+poll = "GET /v2/query/video_generation/{{.ID}}"
+poll_every = "10s"
+body = '''
+{
+  "model": {{json .Model}},
+  "content": [
+    {"type": "text", "text": {{json .Prompt}}},
+    {{with .FirstFrame}}{"type": "image_url", "image_url": {"url": {{json (or .URL .DataURI)}}}, "role": "first_frame"},{{end}}
+    {{with .LastFrame}}{"type": "image_url", "image_url": {"url": {{json (or .URL .DataURI)}}}, "role": "last_frame"},{{end}}
+    {{range .Refs}}{"type": "image_url", "image_url": {"url": {{json (or .URL .DataURI)}}}, "role": "reference_image"},{{end}}
+  ],
+  "resolution": {{json (default "768P" .Resolution)}},
+  "duration": {{json (or .Duration 5)}},
+  {{if .Aspect}}"ratio": {{json .Aspect}},{{else if not (or .FirstFrame .LastFrame)}}"ratio": "16:9",{{end}}
+  "generate_audio": {{json .Audio}},
+}
+'''
+
+[apis.h3-video.result]
+id = "task_id"
+status = "task.status"
+done = ["succeeded"]
+failed = ["failed", "cancelled"]
+outputs = "task.content.url"
+error = "task.error.message"
+
+# Hailuo video (v1). The finished task has only a file_id; the download URL
+# comes from the file API.
+[apis.hailuo]
+submit = "POST /v1/video_generation"
+poll = "GET /v1/query/video_generation?task_id={{urlquery .RawID}}"
+fetch = "GET /v1/files/retrieve?file_id={{urlquery (print .Response.file_id)}}"
+poll_every = "10s"
+body = '''
+{
+  "model": {{json .Model}},
+  "prompt": {{json .Prompt}},
+  {{with .FirstFrame}}"first_frame_image": {{json (or .URL .DataURI)}},{{end}}
+  {{with .LastFrame}}"last_frame_image": {{json (or .URL .DataURI)}},{{end}}
+  "duration": {{json .Duration}},
+  "resolution": {{json .Resolution}},
+}
+'''
+
+[apis.hailuo.result]
+id = "task_id"
+status = "status"
+done = ["Success"]
+failed = ["Fail"]
+outputs = "file.download_url"
+error = "base_resp.status_msg"
+
+# Text to speech. The audio comes back as a URL instead of the default hex.
+# Without --voice it is English_Graceful_Lady, a system voice.
+[apis.tts]
+submit = "POST /v1/t2a_v2"
+body = '''
+{
+  "model": {{json .Model}},
+  "text": {{json .Prompt}},
+  "voice_setting": {"voice_id": {{json (default "English_Graceful_Lady" .Voice)}}, "speed": {{json .Speed}}},
+  {{with .Format}}"audio_setting": {"format": {{json .}}},{{end}}
+  "output_format": "url",
+}
+'''
+
+[apis.tts.result]
+outputs = "data.audio"
+error = "base_resp.status_msg"
+
+# A song from a description and lyrics. Without --lyrics and --instrumental,
+# MiniMax writes the lyrics from the prompt.
+[apis.music]
+submit = "POST /v1/music_generation"
+body = '''
+{
+  "model": {{json .Model}},
+  "prompt": {{json .Prompt}},
+  "lyrics": {{json .Lyrics}},
+  "is_instrumental": {{json .Instrumental}},
+  {{if and (not .Lyrics) (ne (json .Instrumental) "true")}}"lyrics_optimizer": true,{{end}}
+  {{with .Format}}"audio_setting": {"format": {{json .}}},{{end}}
+  "output_format": "url",
+}
+'''
+
+[apis.music.result]
+outputs = "data.audio"
+error = "base_resp.status_msg"
+
+# System voices, then the account's cloned and designed voices. Cloned and
+# designed voices show up only after they were used once.
+[voices]
+post = "/v1/get_voice"
+body = '{"voice_type": "all"}'
+items = ["system_voice", "voice_cloning", "voice_generation"]
+id = "voice_id"
+name = "voice_name"
+
+[[models]]
+id = "MiniMax-H3-Image"
+kind = "image"
+api = "h3-image"
+supports = { aspect = ["auto", "21:9", "3:1", "2:1", "16:9", "3:2", "4:3", "1:1", "3:4", "2:3", "9:16", "1:2", "1:3"], size = ["1K", "2K", "4K"], n = "1..10", ref = 16 }
+
+[[models]]
+id = "MiniMax-H3-Image-Highspeed"
+kind = "image"
+api = "h3-image"
+supports = { aspect = ["auto", "21:9", "3:1", "2:1", "16:9", "3:2", "4:3", "1:1", "3:4", "2:3", "9:16", "1:2", "1:3"], size = ["1K", "2K", "4K"], n = "1..10", ref = 16 }
+
+[[models]]
+id = "image-01"
+kind = "image"
+api = "image-01"
+supports = { aspect = ["1:1", "16:9", "4:3", "3:2", "2:3", "3:4", "9:16", "21:9"], n = "1..9", seed = true, ref = 1 }
+
+[[models]]
+id = "image-01-live"
+kind = "image"
+api = "image-01"
+supports = { aspect = ["1:1", "16:9", "4:3", "3:2", "2:3", "3:4", "9:16", "21:9"], n = "1..9", seed = true, ref = 1 }
+
+[[models]]
+id = "MiniMax-H3"
+kind = "video"
+api = "h3-video"
+supports = { aspect = ["adaptive", "21:9", "16:9", "4:3", "1:1", "3:4", "9:16"], resolution = ["480P", "768P", "2K"], duration = "4..15", audio = true, first_frame = true, last_frame = true, ref = 9 }
+
+[[models]]
+id = "MiniMax-H3-Highspeed"
+kind = "video"
+api = "h3-video"
+supports = { aspect = ["adaptive", "21:9", "16:9", "4:3", "1:1", "3:4", "9:16"], resolution = ["480P", "768P"], duration = "4..15", audio = true, first_frame = true, last_frame = true, ref = 9 }
+
+# Lite and NC do not take adaptive with reference images.
+[[models]]
+id = "MiniMax-H3-Lite"
+kind = "video"
+api = "h3-video"
+supports = { aspect = ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"], resolution = ["480P", "768P"], duration = "4..15", audio = true, first_frame = true, last_frame = true, ref = 9 }
+
+[[models]]
+id = "MiniMax-H3-Max"
+kind = "video"
+api = "h3-video"
+supports = { aspect = ["adaptive", "21:9", "16:9", "4:3", "1:1", "3:4", "9:16"], resolution = ["480P", "768P"], duration = "5..15", audio = true, first_frame = true, last_frame = true, ref = 9 }
+
+[[models]]
+id = "MiniMax-H3-Max-Turbo"
+kind = "video"
+api = "h3-video"
+supports = { aspect = ["adaptive", "21:9", "16:9", "4:3", "1:1", "3:4", "9:16"], resolution = ["480P", "768P"], duration = "5..15", audio = true, first_frame = true, last_frame = true, ref = 9 }
+
+[[models]]
+id = "MiniMax-H3-MG"
+kind = "video"
+api = "h3-video"
+supports = { aspect = ["adaptive", "21:9", "16:9", "4:3", "1:1", "3:4", "9:16"], resolution = ["768P", "2K"], duration = "4..15", audio = true, first_frame = true, last_frame = true, ref = 9 }
+
+[[models]]
+id = "MiniMax-H3-NC"
+kind = "video"
+api = "h3-video"
+supports = { aspect = ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"], resolution = ["480P", "768P"], duration = "4..15", audio = true, first_frame = true, last_frame = true, ref = 9 }
+
+# 1080P is 6 s only; 10 s is 768P.
+[[models]]
+id = "MiniMax-Hailuo-2.3"
+kind = "video"
+api = "hailuo"
+supports = { resolution = ["768P", "1080P"], duration = [6, 10], first_frame = true }
+
+# Image to video only: --first-frame is required.
+[[models]]
+id = "MiniMax-Hailuo-2.3-Fast"
+kind = "video"
+api = "hailuo"
+supports = { resolution = ["768P", "1080P"], duration = [6, 10], first_frame = true }
+
+# 512P is image to video only; first and last frame takes 768P or 1080P.
+[[models]]
+id = "MiniMax-Hailuo-02"
+kind = "video"
+api = "hailuo"
+supports = { resolution = ["512P", "768P", "1080P"], duration = [6, 10], first_frame = true, last_frame = true }
+
+[[models]]
+id = "speech-2.8-hd"
+kind = "speech"
+api = "tts"
+supports = { voice = true, speed = "0.5..2", format = ["mp3", "wav", "flac", "opus"] }
+
+[[models]]
+id = "speech-2.8-turbo"
+kind = "speech"
+api = "tts"
+supports = { voice = true, speed = "0.5..2", format = ["mp3", "wav", "flac", "opus"] }
+
+[[models]]
+id = "speech-2.6-hd"
+kind = "speech"
+api = "tts"
+supports = { voice = true, speed = "0.5..2", format = ["mp3", "wav", "flac", "opus"] }
+
+[[models]]
+id = "speech-2.6-turbo"
+kind = "speech"
+api = "tts"
+supports = { voice = true, speed = "0.5..2", format = ["mp3", "wav", "flac", "opus"] }
+
+[[models]]
+id = "speech-02-hd"
+kind = "speech"
+api = "tts"
+supports = { voice = true, speed = "0.5..2", format = ["mp3", "wav", "flac", "opus"] }
+
+[[models]]
+id = "speech-02-turbo"
+kind = "speech"
+api = "tts"
+supports = { voice = true, speed = "0.5..2", format = ["mp3", "wav", "flac", "opus"] }
+
+# Since 2026-08-20 the paid music API is closed to new accounts; accounts that
+# already paid keep it.
+[[models]]
+id = "music-3.0"
+kind = "music"
+api = "music"
+supports = { lyrics = true, instrumental = true, format = ["mp3", "wav"] }
+
+[[models]]
+id = "music-2.6"
+kind = "music"
+api = "music"
+supports = { lyrics = true, instrumental = true, format = ["mp3", "wav"] }

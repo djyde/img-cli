@@ -426,6 +426,8 @@ func TestOfficialProvidersRender(t *testing.T) {
 		{"speech", "-m", "azure:gpt-4o-mini-tts", "p", "--voice", "marin", "--format", "wav"},
 		{"music", "-m", "stability:stable-audio-3", "p", "--duration", "30", "--format", "wav"},
 		{"image", "-m", "ideogram:ideogram-4-quality", "p", "--size", "2560x1440", "--n", "3"},
+		{"video", "-m", "minimax:MiniMax-Hailuo-02", "p", "--first-frame", "https://x/a.png", "--last-frame", "https://x/b.png", "--resolution", "768p", "--duration", "10"},
+		{"music", "-m", "minimax:music-3.0", "p", "--instrumental", "--format", "wav"},
 	} {
 		code, stdout, stderr := run(t, append(c, "--dry-run")...)
 		if code != 0 || !strings.Contains(stdout, `"dry_run": true`) {

@@ -170,6 +170,7 @@ export const langs = {
         azure: { body: "GPT Image, OpenAI voices, and Sora 2 on your own Azure resource.", kinds: ["image", "speech", "video"] },
         stability: { body: "Stable Image Ultra, Core, and SD 3.5 images, and Stable Audio music.", kinds: ["image", "music"] },
         ideogram: { body: "Images with crisp text, editing, style references, and transparency.", kinds: ["image"] },
+        minimax: { body: "MiniMax H3 and Hailuo video, H3-Image, speech-2.8 voices, and Music 3.0.", kinds: ["image", "video", "speech", "music"] },
       } as Record<string, { body: string; kinds: string[] }>,
       write: {
         title: "Write your own provider",
@@ -315,6 +316,7 @@ export const langs = {
         azure: { body: "在你自己的 Azure 资源上使用 GPT Image、OpenAI 语音和 Sora 2。", kinds: ["image", "speech", "video"] },
         stability: { body: "Stable Image Ultra、Core、SD 3.5 图像和 Stable Audio 音乐。", kinds: ["image", "music"] },
         ideogram: { body: "擅长文字渲染的图像，支持编辑、风格参考和透明背景。", kinds: ["image"] },
+        minimax: { body: "MiniMax H3 与海螺视频、H3-Image 图像、speech-2.8 语音和 Music 3.0 音乐。", kinds: ["image", "video", "speech", "music"] },
       } as Record<string, { body: string; kinds: string[] }>,
       write: {
         title: "编写自己的 provider",

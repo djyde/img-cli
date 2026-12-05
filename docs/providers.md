@@ -30,6 +30,7 @@ A provider is a plugin that connects img-cli to one vendor. This page covers ins
 | `azure` | [Azure OpenAI](https://learn.microsoft.com/azure/foundry/openai/) | GPT Image, text to speech, and Sora 2 on your own resource. Set its endpoint with `img-cli provider host azure https://<resource>.openai.azure.com/openai`. Model ids are deployment names. |
 | `stability` | [Stability AI](https://docs.stability.ai) | Stable Image Ultra and Core, Stable Diffusion 3.5 with image to image, and Stable Audio 3.0 and 2.5. `--ref` takes local files only. |
 | `ideogram` | [Ideogram](https://developer.ideogram.ai) | Ideogram 4.6, 4.5, 4.0, 3.0, and auto. Quality and speed levels are separate models. Style, character, and edit references; `--ref` takes local files only. |
+| `minimax` | [MiniMax](https://platform.minimax.io) | MiniMax H3 and Hailuo video, H3-Image and image-01 images (up to 16 reference images), speech-2.8 text to speech, and Music 3.0. Mainland China accounts use `img-cli provider host minimax cn`. `img-cli voices minimax` lists system voices and your cloned and designed ones; without `--voice` the voice is English_Graceful_Lady. Key from `MINIMAX_API_KEY`. |
 
 They ship inside the binary but are not active until you add them.
 
