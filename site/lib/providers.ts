@@ -6,6 +6,8 @@ import { github } from "./i18n";
 
 const dir = path.resolve(process.cwd(), "..", "providers");
 const order = ["vibetoken", "routerbase", "grsai", "laozhang", "aihubmix"];
+// Logos that are a black mark on transparent; the dark site shows them inverted.
+const blackLogos = ["vibetoken", "grsai"];
 
 export type ProviderInfo = {
   slug: string;
@@ -19,6 +21,8 @@ export type ProviderInfo = {
   file: string;
   /** The logo in public/providers, when there is one. */
   icon?: string;
+  /** The logo is black on transparent, so draw it inverted. */
+  invertIcon: boolean;
 };
 
 // The value of `key = "..."` in one TOML section ("" is the top level).
@@ -42,6 +46,7 @@ function parse(slug: string, text: string): ProviderInfo {
     extends: value(sections, "", "extends"),
     hosts,
     file: `${github}/blob/main/providers/${slug}.toml`,
+    invertIcon: blackLogos.includes(slug),
     icon: [".svg", ".png"].map((ext) => `/providers/${slug}${ext}`).find((f) => fs.existsSync(path.join(process.cwd(), "public", f))),
   };
 }

@@ -21,11 +21,11 @@
 .termTitle { flex: 1; margin-right: 52px; text-align: center; }
 .lights { display: inline-flex; gap: 6px; }
 .lights i { width: 10px; height: 10px; border-radius: 50%; background: oklch(100% 0 0 / .18); }
-.terminal { overflow: hidden; border: 1px solid oklch(100% 0 0 / .06); border-radius: var(--radius-panel); background: oklch(18% .005 260); }
-:global(:root[data-theme="dark"]) .terminal { border-color: var(--border); background: oklch(15% .005 260); }
+.terminal { overflow: hidden; border: 1px solid var(--border); background: #000; }
 .termBody { margin: 0; padding: var(--space-4) var(--space-5); color: oklch(92% 0 0); font-family: var(--font-mono); font-size: 12.5px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
-.ps1, .dim { color: oklch(62% 0 0); }
-.caret { display: inline-block; width: .55em; height: 1.15em; translate: 0 .2em; background: oklch(85% 0 0); animation: blink 1s steps(1) infinite; }
+.ps1 { color: var(--accent-strong); }
+.dim { color: oklch(62% 0 0); }
+.caret { display: inline-block; width: .55em; height: 1.15em; translate: 0 .2em; background: var(--accent-strong); animation: blink 1s steps(1) infinite; }
 
 /* `open` shows the saved file in a viewer window over the terminal. */
 .preview { position: absolute; right: var(--space-4); bottom: var(--space-4); width: min(240px, 52%); overflow: hidden; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-floating); animation: rise var(--duration-considered) var(--ease-enter); }

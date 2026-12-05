@@ -1,14 +1,14 @@
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
 import "@fontsource-variable/inter";
+import "@radix-ui/colors/sage-dark.css";
+import "@radix-ui/colors/sage-dark-alpha.css";
+import "@radix-ui/colors/green-dark.css";
+import "@radix-ui/colors/green-dark-alpha.css";
 import "@/components/arc/foundation.css";
 import "@/app/globals.css";
 import type { ReactNode } from "react";
 import { type Lang, langs } from "@/lib/i18n";
-
-// Arc switches themes with data-theme on <html>. The site follows the system
-// setting, so set it before first paint and keep it in sync.
-const themeScript = `(()=>{const m=matchMedia("(prefers-color-scheme: dark)");const s=()=>document.documentElement.dataset.theme=m.matches?"dark":"light";s();m.addEventListener("change",s)})()`;
 
 // Privacy-friendly analytics by Plausible, on every page.
 const plausibleSrc = "https://psb.djyde.com/js/pa-sl8OTwTXVrBblxgARnMam.js";
@@ -16,9 +16,10 @@ const plausibleInit = `window.plausible=window.plausible||function(){(plausible.
 
 export function RootDocument({ lang, children }: { lang: Lang; children: ReactNode }) {
   return (
-    <html lang={langs[lang].html} data-accent="neutral" suppressHydrationWarning>
+    // The site has one theme: black and green, from Radix Colors' dark sage and
+    // green scales. `.dark` turns on the Radix variables, data-theme Arc's.
+    <html lang={langs[lang].html} className="dark" data-theme="dark">
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <script async src={plausibleSrc} />
         <script dangerouslySetInnerHTML={{ __html: plausibleInit }} />
       </head>

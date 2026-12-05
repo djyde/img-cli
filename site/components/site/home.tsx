@@ -3,6 +3,7 @@ import { CodeBlock } from "@/components/arc/code-block/code-block";
 import { ArrowUpRight } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/arc/tabs/tabs";
 import { highlightLines } from "@/lib/highlight";
+import { officialProviders } from "@/lib/providers";
 import { type Lang, installCommands, langs, pluginCode } from "@/lib/i18n";
 import { Footer, Header } from "./chrome";
 import { Showcase } from "./demo";
@@ -27,11 +28,15 @@ export function Home({ lang }: { lang: Lang }) {
                 <ArrowUpRight className={styles.sponsorArrow} size={14} strokeWidth={1.75} aria-hidden="true" />
               </a>
             }
-            title={l.hero.title}
+            title={l.hero.title.map((line) => (
+              <span key={line} className={styles.heroLine}>
+                {line.split("*").map((part, i) => (i % 2 ? <em key={i} className={styles.highlight}>{part}</em> : part))}
+              </span>
+            ))}
             description={l.hero.description}
             primaryAction={{ label: l.hero.primary, href: "#install" }}
             install={[{ label: "sh", command: installCommands.unix }]}
-            media={<HeroDiagram copy={l.hero.diagram} alts={l.hero.alts} />}
+            media={<HeroDiagram copy={l.hero.diagram} alts={l.hero.alts} providers={officialProviders().map((p) => ({ name: p.title, icon: p.icon, invertIcon: p.invertIcon }))} ownHref={`${l.docsBase}writing-providers/`} allHref={`${l.home}providers/`} />}
           />
 
         <section className={styles.section} aria-labelledby="caps-title">

@@ -5,7 +5,7 @@
 .h2 { margin: 0; font-family: var(--font-display); font-size: clamp(var(--text-3xl), 2.2vw + 1rem, var(--text-5xl)); font-weight: 500; letter-spacing: var(--tracking-display); line-height: var(--leading-display); text-wrap: balance; }
 .lead { margin: 0; color: var(--text-secondary); font-size: var(--text-lg); line-height: var(--leading-body); text-wrap: pretty; }
 .note { margin: var(--space-3) 0 0; color: var(--text-secondary); font-size: var(--text-sm); }
-.textLink { justify-self: start; margin-top: var(--space-2); color: var(--foreground); font-size: var(--text-sm); font-weight: 500; text-decoration: none; }
+.textLink { justify-self: start; margin-top: var(--space-2); color: var(--accent-strong); font-size: var(--text-sm); font-weight: 500; text-decoration: none; }
 .textLink:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 .tabs { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
@@ -44,7 +44,7 @@
 .cap { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) auto; gap: var(--space-6); align-items: center; padding: var(--space-5) var(--space-6); }
 .cap + .cap { border-top: 1px solid var(--border-subtle); }
 .capHead { display: grid; gap: var(--space-2); }
-.capLink { color: var(--foreground); font-size: var(--text-sm); font-weight: 500; text-decoration: none; white-space: nowrap; }
+.capLink { color: var(--accent-strong); font-size: var(--text-sm); font-weight: 500; text-decoration: none; white-space: nowrap; }
 .capAll { display: table; margin: var(--space-6) auto 0; }
 .capLink:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 860px) { .cap { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); } }
@@ -55,5 +55,11 @@
 .installLinks { margin-top: var(--space-6); align-items: center; }
 .h3 { margin: 0; font-size: var(--text-lg); font-weight: 500; }
 .featureBody { margin: 0; color: var(--text-secondary); line-height: 1.55; }
+/* Hero title: each line on its own row, the media kinds in green. */
+/* The Chinese first line is wider than the hero column; let it overflow evenly. */
+.hero h1:lang(zh) { width: max-content; max-width: calc(100vw - 32px); }
+.heroLine { display: block; }
+.highlight { color: var(--accent-strong); font-style: normal; }
+.hero [class*="description"] { text-wrap: balance; }
 /* Show the whole install command in the hero, including "| bash". */
 .hero [class*="install"] { width: min(100%, 520px); }

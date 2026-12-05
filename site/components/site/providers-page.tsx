@@ -29,7 +29,7 @@ export function ProvidersPage({ lang }: { lang: Lang }) {
                 <article key={p.slug} id={p.slug} className={styles.provider}>
                   <header className={styles.head}>
                     <span className={styles.logo} aria-hidden="true">
-                      {p.icon ? <img src={p.icon} alt="" width={24} height={24} /> : p.title[0]}
+                      {p.icon ? <img src={p.icon} alt="" width={24} height={24} data-invert={p.invertIcon || undefined} /> : p.title[0]}
                     </span>
                     <div>
                       <h2 className={styles.h2}>{p.title}</h2>

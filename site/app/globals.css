@@ -31,14 +31,54 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-:root[data-theme="dark"] {
+/* Theme: Arc's tokens mapped onto Radix Colors' dark sage (gray) and green
+   scales. Square corners and no soft shadows, for a hard, technical look. */
+:root.dark[data-theme="dark"] {
   color-scheme: dark;
+  --background: var(--sage-1);
+  --surface: var(--sage-2);
+  --surface-raised: var(--sage-2);
+  --surface-muted: var(--sage-3);
+  --foreground: var(--sage-12);
+  --text-secondary: var(--sage-11);
+  --text-muted: var(--sage-10);
+  --border: var(--sage-6);
+  --border-subtle: var(--sage-4);
+  --border-strong: var(--sage-8);
+  --accent: var(--green-9);
+  --accent-hover: var(--green-10);
+  --accent-strong: var(--green-11);
+  --accent-subtle: var(--green-a3);
+  /* Near-black text on green-9 reads at about 7:1; white would not. */
+  --accent-foreground: var(--sage-1);
+  --control-on: var(--green-9);
+  --control-fill: var(--green-9);
+  --control-glyph: var(--sage-1);
+  --control-thumb-on: var(--sage-1);
+  --control-track: var(--sage-6);
+  --control-track-hover: var(--sage-7);
+  --success: var(--green-11);
+  --tone-green: var(--green-11);
+  --focus-outline: var(--green-11);
+  --series-1: var(--green-9);
+  --shadow-resting: none;
+  --shadow-raised: 0 0 0 1px var(--sage-6);
+  --shadow-floating: 0 0 0 1px var(--sage-6), 0 16px 40px rgb(0 0 0 / .5);
+  --radius-control: 0; --radius-panel: 0; --radius-surface: 0; --radius-pill: 0;
 }
 
-/* Shiki emits both themes' colors as variables; pick one by theme. */
-.shiki span[style], code .line span[style] {
-  color: var(--shiki-light);
+*,
+*::before,
+*::after {
+  border-radius: 0 !important;
 }
-:root[data-theme="dark"] :is(.shiki, code) span[style] {
+
+::selection {
+  background: var(--green-a6);
+  color: var(--sage-12);
+}
+
+/* Shiki emits both themes' colors as variables; the site is dark only. */
+.shiki span[style], code .line span[style] {
   color: var(--shiki-dark);
 }

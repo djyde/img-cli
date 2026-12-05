@@ -83,11 +83,12 @@ export const langs = {
       },
     },
     hero: {
-      title: "A universal CLI for image, video, and audio",
-      description: "Give your agent the power to generate images, video, and audio.",
+      // One array item per line; *word* is highlighted.
+      title: ["A universal CLI", "for *image*, *video*, and *audio* generation"],
+      description: "Give your agent the power to generate images, video, and audio. One CLI, the same commands, every provider.",
       primary: "Get started",
       alts: ["A paper boat on a still lake at dawn", "A ceramic teapot in a sunlit studio", "A neon-lit Tokyo alley in the rain"],
-      diagram: { label: "Provider plugins feed one img-cli CLI, which makes images, video, and audio", providers: "Provider plugins", outputs: "Results", own: "your.toml", image: "Image", video: "Video", audio: "Audio" },
+      diagram: { label: "Your agent calls img-cli, which unifies every provider and makes images, video, and audio", providers: "Every provider", all: "All providers", agent: "Your agent", agents: "Claude Code · Codex · Cursor", outputs: "Results", own: "Add your own provider", image: "Image", video: "Video", audio: "Audio" },
     },
     demo: {
       title: "Two ways to use it",
@@ -211,11 +212,11 @@ export const langs = {
       },
     },
     hero: {
-      title: "图像、视频、音频的通用 CLI",
-      description: "让你的 Agent 拥有图像/视频/音频生成能力",
+      title: ["*图像*、*视频*、*音频*生成的", "通用 CLI"],
+      description: "让你的 Agent 拥有图像、视频、音频生成能力。一个 CLI，同一套命令，统一所有 Provider。",
       primary: "开始使用",
       alts: ["黎明时静谧湖面上的纸船", "阳光下工作室里的陶瓷茶壶", "雨中霓虹闪烁的东京小巷"],
-      diagram: { label: "多个 provider 插件接入同一个 img-cli CLI，生成图像、视频和音频", providers: "Provider 插件", outputs: "结果", own: "your.toml", image: "图像", video: "视频", audio: "音频" },
+      diagram: { label: "你的 Agent 调用 img-cli，img-cli 统一所有 Provider，生成图像、视频和音频", providers: "所有 Provider", all: "全部 Provider", agent: "你的 Agent", agents: "Claude Code · Codex · Cursor", outputs: "结果", own: "接入你自己的 Provider", image: "图像", video: "视频", audio: "音频" },
     },
     demo: {
       title: "两种使用方式",
