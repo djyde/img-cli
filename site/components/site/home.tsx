@@ -3,7 +3,7 @@ import { CodeBlock } from "@/components/arc/code-block/code-block";
 import { ArrowUpRight } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/arc/tabs/tabs";
 import { highlightLines } from "@/lib/highlight";
-import { type Lang, github, installCommands, langs, pluginCode } from "@/lib/i18n";
+import { type Lang, installCommands, langs, pluginCode } from "@/lib/i18n";
 import { agentPrompt } from "@/lib/agent-prompt";
 import { AgentInstall } from "./agent-install";
 import { Footer, Header } from "./chrome";
@@ -82,7 +82,7 @@ export function Home({ lang }: { lang: Lang }) {
               </h2>
               <p className={styles.lead}>{l.plugins.description}</p>
               <div className={styles.links}>
-                <a className={styles.textLink} href={`${l.docsBase}providers/`}>
+                <a className={styles.textLink} href={`${l.home}providers/`}>
                   {l.plugins.use} <span aria-hidden="true">→</span>
                 </a>
                 <a className={styles.textLink} href={`${l.docsBase}writing-providers/`}>
@@ -96,7 +96,7 @@ export function Home({ lang }: { lang: Lang }) {
             {[...l.plugins.cards, l.plugins.own].map((c) => {
               const own = c === l.plugins.own;
               return (
-                <a key={c.slug} className={styles.card} data-own={own ? "" : undefined} href={own ? `${l.docsBase}writing-providers/` : `${github}/blob/main/providers/${c.slug}.toml`}>
+                <a key={c.slug} className={styles.card} data-own={own ? "" : undefined} href={own ? `${l.docsBase}writing-providers/` : `${l.home}providers/#${c.slug}`}>
                   <code className={styles.cardCmd}>{own ? "provider add ./your.toml" : `provider add ${c.slug}`}</code>
                   <span className={styles.cardVendor}>{c.name}</span>
                   <span className={styles.cardBody}>{c.body}</span>

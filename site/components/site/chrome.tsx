@@ -21,7 +21,7 @@ export function Header({ lang, current, otherHref }: { lang: Lang; current?: "do
       brand={{ name: "imgplug", href: l.home, mark: <Mark /> }}
       items={[
         { value: "docs", label: l.nav.docs, href: l.docsBase },
-        { value: "plugins", label: l.nav.plugins, href: `${l.docsBase}providers/` },
+        { value: "plugins", label: l.nav.plugins, href: `${l.home}providers/` },
         { value: "github", label: l.nav.github, href: github },
       ]}
       current={current}
@@ -33,20 +33,46 @@ export function Header({ lang, current, otherHref }: { lang: Lang; current?: "do
 
 export function Footer({ lang }: { lang: Lang }) {
   const l = langs[lang];
+  const f = l.footer;
+  const doc = (slug: string) => `${l.docsBase}${slug}/`;
   return (
     <SiteFooter
-      variant="minimal"
+      variant="columns"
       brand={{ name: "imgplug", href: l.home, mark: <Mark /> }}
-      copyright={false}
-      links={[
-        { label: l.nav.docs, href: l.docsBase },
-        { label: l.nav.plugins, href: `${l.docsBase}providers/` },
-        { label: l.nav.github, href: github, external: true },
-        { label: l.otherLabel, href: langs[l.other].home },
+      tagline={f.tagline}
+      columns={[
+        {
+          title: f.product,
+          links: [
+            { label: f.links.install, href: `${l.home}#install` },
+            { label: f.links.providers, href: `${l.home}providers/` },
+            { label: f.links.llms, href: "/llms.txt" },
+          ],
+        },
+        {
+          title: f.docs,
+          links: [
+            { label: f.links.quickstart, href: doc("quickstart") },
+            { label: f.links.commands, href: doc("commands") },
+            { label: f.links.agents, href: doc("ai-agents") },
+            { label: f.links.troubleshooting, href: doc("troubleshooting") },
+          ],
+        },
+        {
+          title: f.community,
+          links: [
+            { label: f.links.writing, href: doc("writing-providers") },
+            { label: f.links.reference, href: doc("provider-reference") },
+            { label: f.links.issues, href: `${github}/issues`, external: true },
+            { label: f.links.releases, href: `${github}/releases`, external: true },
+          ],
+        },
       ]}
-      socials={[]}
+      legal={[{ label: l.otherLabel, href: langs[l.other].home }]}
+      socials={[{ label: "GitHub", href: github, external: true }]}
       newsletter={null}
       status={null}
+      year={2026}
     />
   );
 }
