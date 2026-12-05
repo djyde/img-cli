@@ -32,6 +32,7 @@ provider 是把 img-cli 连接到某一家厂商的插件。本页介绍如何�
 | `ideogram` | [Ideogram](https://developer.ideogram.ai) | Ideogram 4.6、4.5、4.0、3.0 及自动选择。画质与速度档位是独立模型。支持风格、角色与编辑参考图；`--ref` 仅支持本地文件。 |
 | `minimax` | [MiniMax](https://platform.minimax.io) | MiniMax H3 与海螺视频，H3-Image 与 image-01 图像（最多 16 张参考图），speech-2.8 语音合成，Music 3.0 音乐。中国大陆账号使用 `img-cli provider host minimax cn`。`img-cli voices minimax` 列出系统音色及你克隆、设计的音色；不填 `--voice` 时为 English_Graceful_Lady。密钥读取 `MINIMAX_API_KEY`。 |
 | `volcengine` | [火山方舟](https://www.volcengine.com/product/ark) | 豆包 Seedream 5.5、5.0、4.5、4.0 图像（最多 14 张参考图），Seedance 2.5、2.0 视频（最高 4K、30 秒），Seed-Audio 1.5 语音。`--size` 填档位（如 `2K`）或 `宽x高`；图像不支持 `--aspect`。`--voice` 填豆包音色 id。密钥读取 `ARK_API_KEY`。价格以人民币计。 |
+| `bailian` | [阿里云百炼](https://bailian.console.aliyun.com) | 千问 Qwen-Image 3.0、2.1、2.0 与万相 2.7 图像，支持编辑（最多 10 张参考图），万相 3.0 视频（最长 30 秒），HappyHorse 1.1 与万相 2.7 视频，Qwen-Audio 与 Qwen3 语音合成。`--size` 填 `宽*高`，如 `2048*2048`；图像不支持 `--aspect`。默认北京地域；新加坡、美国、香港账号使用 `img-cli provider host bailian intl`（或 `us`、`hk`），也可填业务空间专属域名，如 `https://<WorkspaceId>.cn-beijing.maas.aliyuncs.com`。密钥读取 `DASHSCOPE_API_KEY`。价格以人民币计。 |
 
 它们随程序一起分发，但在你添加之前不会启用。
 

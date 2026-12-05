@@ -1,0 +1,251 @@
+schema = 1
+name = "bailian"
+title = "Bailian"
+description = "Alibaba Cloud Bailian (阿里云百炼, called Model Studio outside China): Qwen-Image and Wan images, Wan and HappyHorse video, and Qwen text to speech."
+homepage = "https://bailian.console.aliyun.com"
+author = "img-cli"
+base_url = "https://dashscope.aliyuncs.com"
+currency = "CNY"
+
+# Each region has its own API keys and models; a key works only on its
+# region's host. The default is Beijing. Other regions:
+#   img-cli provider host bailian intl    # Singapore (Model Studio international)
+#   img-cli provider host bailian us      # US (Virginia)
+#   img-cli provider host bailian hk      # Hong Kong
+# Alibaba recommends the workspace host instead, and adds new features only
+# there since 2026-09-30. To use it:
+#   img-cli provider host bailian https://<WorkspaceId>.cn-beijing.maas.aliyuncs.com
+[hosts]
+intl = "https://dashscope-intl.aliyuncs.com"
+us = "https://dashscope-us.aliyuncs.com"
+hk = "https://cn-hongkong.dashscope.aliyuncs.com"
+
+[auth]
+type = "bearer"
+env = "DASHSCOPE_API_KEY"
+key_url = "https://bailian.console.aliyun.com/?tab=model#/api-key"
+
+# Qwen-Image and Wan 2.7 / 2.6 images, synchronous. --ref images go before the
+# prompt in one message, as image 1, 2, and so on, which turns the request into
+# an edit. --size is WIDTH*HEIGHT, such as 2048*2048, or a tier (1K, 2K, 4K) on
+# Wan 2.7. Without --n one image is made; wan2.6-t2i would otherwise make four.
+# Watermarks are off.
+[apis.image]
+submit = "POST /api/v1/services/aigc/multimodal-generation/generation"
+body = '''
+{
+  "model": {{json .Model}},
+  "input": {"messages": [{"role": "user", "content": [
+    {{range .Refs}}{"image": {{json (or .URL .DataURI)}}},{{end}}
+    {"text": {{json .Prompt}}},
+  ]}]},
+  "parameters": {
+    "negative_prompt": {{json .Negative}},
+    "size": {{json .Size}},
+    "n": {{json (or .N 1)}},
+    "seed": {{json .Seed}},
+    "watermark": false,
+  },
+}
+'''
+
+[apis.image.result]
+outputs = "output.choices[].message.content[].image"
+error = "message"
+
+# Wan 3.0, Wan 2.7, and HappyHorse video: text, first frame, first and last
+# frames, or reference images, in one media array. Frames and reference images
+# cannot be mixed, except a first frame on wan2.7-r2v. Watermarks are off;
+# HappyHorse would otherwise add one.
+[apis.video]
+submit = "POST /api/v1/services/aigc/video-generation/video-synthesis"
+poll = "GET /api/v1/tasks/{{.ID}}"
+poll_every = "15s"
+headers = { "X-DashScope-Async" = "enable" }
+body = '''
+{
+  "model": {{json .Model}},
+  "input": {
+    "prompt": {{json .Prompt}},
+    "negative_prompt": {{json .Negative}},
+    {{if or .FirstFrame .LastFrame .Refs}}"media": [
+      {{with .FirstFrame}}{"type": "first_frame", "url": {{json (or .URL .DataURI)}}},{{end}}
+      {{with .LastFrame}}{"type": "last_frame", "url": {{json (or .URL .DataURI)}}},{{end}}
+      {{range .Refs}}{"type": "reference_image", "url": {{json (or .URL .DataURI)}}},{{end}}
+    ],{{end}}
+  },
+  "parameters": {
+    "resolution": {{json .Resolution}},
+    "ratio": {{json .Aspect}},
+    "duration": {{json .Duration}},
+    "audio": {{json .Audio}},
+    "seed": {{json .Seed}},
+    "watermark": false,
+  },
+}
+'''
+
+[apis.video.result]
+id = "output.task_id"
+status = "output.task_status"
+done = ["SUCCEEDED"]
+failed = ["FAILED", "CANCELED", "UNKNOWN"]
+outputs = "output.video_url"
+error = "output.message"
+
+# Qwen3-TTS, synchronous, WAV. --voice is a system voice such as Cherry or
+# Dylan; without it the voice is Cherry. Retires 2027-03-01.
+[apis.qwen-tts]
+submit = "POST /api/v1/services/aigc/multimodal-generation/generation"
+body = '''
+{
+  "model": {{json .Model}},
+  "input": {"text": {{json .Prompt}}, "voice": {{json (default "Cherry" .Voice)}}},
+}
+'''
+
+[apis.qwen-tts.result]
+outputs = "output.audio.url"
+error = "message"
+
+# Qwen-Audio TTS, synchronous. --voice is a voice id such as Emily_v3.1 or
+# yuxiaoyun_v3.1; without it the voice is Emily_v3.1, which, like the other
+# multilingual and premium English voices, works in Beijing and Singapore.
+[apis.qwen-audio-tts]
+submit = "POST /api/v1/services/audio/tts/SpeechSynthesizer"
+body = '''
+{
+  "model": {{json .Model}},
+  "input": {
+    "text": {{json .Prompt}},
+    "voice": {{json (default "Emily_v3.1" .Voice)}},
+    "format": {{json .Format}},
+    "rate": {{json .Speed}},
+  },
+}
+'''
+
+[apis.qwen-audio-tts.result]
+outputs = "output.audio.url"
+error = "message"
+
+# Not in the US region; the 2.0 models are Beijing and Singapore only.
+[[models]]
+id = "qwen-image-3.0-pro"
+kind = "image"
+api = "image"
+supports = { size = true, n = "1..6", seed = true, negative = true, ref = 3 }
+
+[[models]]
+id = "qwen-image-3.0"
+kind = "image"
+api = "image"
+supports = { size = true, n = "1..6", seed = true, negative = true, ref = 3 }
+
+[[models]]
+id = "qwen-image-2.1-pro"
+kind = "image"
+api = "image"
+supports = { size = true, n = "1..6", seed = true, ref = 10 }
+
+[[models]]
+id = "qwen-image-2.1-turbo"
+kind = "image"
+api = "image"
+supports = { size = true, n = "1..6", seed = true, ref = 10 }
+
+[[models]]
+id = "qwen-image-2.0-pro"
+kind = "image"
+api = "image"
+supports = { size = true, n = "1..6", seed = true, negative = true, ref = 3 }
+
+[[models]]
+id = "qwen-image-2.0"
+kind = "image"
+api = "image"
+supports = { size = true, n = "1..6", seed = true, negative = true, ref = 3 }
+
+# 4K is text to image only, on pro. Beijing and Singapore only.
+[[models]]
+id = "wan2.7-image-pro"
+kind = "image"
+api = "image"
+supports = { size = true, n = "1..4", seed = true, ref = 9 }
+
+[[models]]
+id = "wan2.7-image"
+kind = "image"
+api = "image"
+supports = { size = true, n = "1..4", seed = true, ref = 9 }
+
+# Text to image only. --size is 1280*1280 to 1440*1440 in area.
+[[models]]
+id = "wan2.6-t2i"
+kind = "image"
+api = "image"
+supports = { size = true, n = "1..4", seed = true, negative = true }
+
+# Without --duration, 5 s. Without --audio=false, the video has sound.
+[[models]]
+id = "wan3.0-video"
+kind = "video"
+api = "video"
+supports = { aspect = ["adaptive", "21:9", "16:9", "4:3", "1:1", "3:4", "9:16"], resolution = ["480P", "720P", "1080P"], duration = "2..30", audio = true, seed = true, first_frame = true, last_frame = true, ref = 10 }
+
+[[models]]
+id = "wan3.0-video-prime"
+kind = "video"
+api = "video"
+supports = { aspect = ["adaptive", "21:9", "16:9", "4:3", "1:1", "3:4", "9:16"], resolution = ["480P", "720P", "1080P"], duration = "2..30", audio = true, seed = true, first_frame = true, last_frame = true, ref = 10 }
+
+[[models]]
+id = "happyhorse-1.1-t2v"
+kind = "video"
+api = "video"
+supports = { aspect = ["16:9", "9:16", "1:1", "4:3", "3:4", "4:5", "5:4", "9:21", "21:9"], resolution = ["480P", "720P", "1080P"], duration = "3..15", seed = true }
+
+# Image to video only: --first-frame is required.
+[[models]]
+id = "happyhorse-1.1-i2v"
+kind = "video"
+api = "video"
+supports = { resolution = ["480P", "720P", "1080P"], duration = "3..15", seed = true, first_frame = true }
+
+# Reference images only; name them [Image 1], [Image 2] in the prompt.
+[[models]]
+id = "happyhorse-1.1-r2v"
+kind = "video"
+api = "video"
+supports = { aspect = ["16:9", "9:16", "1:1", "4:3", "3:4", "4:5", "5:4", "9:21", "21:9"], resolution = ["480P", "720P", "1080P"], duration = "3..15", seed = true, ref = 9 }
+
+[[models]]
+id = "wan2.7-t2v"
+kind = "video"
+api = "video"
+supports = { aspect = ["16:9", "9:16", "1:1", "4:3", "3:4"], resolution = ["720P", "1080P"], duration = "2..15", seed = true, negative = true }
+
+# --first-frame is required; the ratio follows it.
+[[models]]
+id = "wan2.7-i2v"
+kind = "video"
+api = "video"
+supports = { resolution = ["720P", "1080P"], duration = "2..15", seed = true, negative = true, first_frame = true, last_frame = true }
+
+[[models]]
+id = "wan2.7-r2v"
+kind = "video"
+api = "video"
+supports = { aspect = ["16:9", "9:16", "1:1", "4:3", "3:4"], resolution = ["720P", "1080P"], duration = "2..15", seed = true, negative = true, first_frame = true, ref = 5 }
+
+[[models]]
+id = "qwen-audio-3.1-tts-flash"
+kind = "speech"
+api = "qwen-audio-tts"
+supports = { voice = true, speed = "0.5..2", format = ["mp3", "wav", "pcm", "opus"] }
+
+[[models]]
+id = "qwen3-tts-flash"
+kind = "speech"
+api = "qwen-tts"
+supports = { voice = ["Cherry", "Serena", "Ethan", "Chelsie", "Momo", "Vivian", "Moon", "Maia", "Kai", "Nofish", "Bella", "Jennifer", "Ryan", "Katerina", "Aiden", "Eldric Sage", "Mia", "Mochi", "Bellona", "Vincent", "Bunny", "Neil", "Elias", "Arthur", "Nini", "Seren", "Pip", "Stella", "Bodega", "Sonrisa", "Alek", "Dolce", "Sohee", "Ono Anna", "Lenn", "Emilien", "Andre", "Radio Gol", "Jada", "Dylan", "Li", "Marcus", "Roy", "Peter", "Sunny", "Eric", "Rocky", "Kiki"] }

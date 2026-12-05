@@ -430,6 +430,8 @@ func TestOfficialProvidersRender(t *testing.T) {
 		{"music", "-m", "minimax:music-3.0", "p", "--instrumental", "--format", "wav"},
 		{"video", "-m", "volcengine:doubao-seedance-2-5-260628", "p", "--first-frame", "https://x/a.png", "--last-frame", "https://x/b.png", "--resolution", "4K", "--duration", "20"},
 		{"image", "-m", "volcengine:doubao-seedream-4-0-260415", "p", "--size", "2K", "--n", "4", "--ref", "https://x/a.png"},
+		{"image", "-m", "bailian:qwen-image-2.1-pro", "p", "--size", "2048*2048", "--n", "2", "--ref", "https://x/a.png", "--ref", "https://x/b.png"},
+		{"video", "-m", "bailian:wan3.0-video", "p", "--first-frame", "https://x/a.png", "--last-frame", "https://x/b.png", "--resolution", "720p", "--duration", "20", "--audio=false"},
 	} {
 		code, stdout, stderr := run(t, append(c, "--dry-run")...)
 		if code != 0 || !strings.Contains(stdout, `"dry_run": true`) {
