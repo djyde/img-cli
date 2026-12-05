@@ -61,6 +61,7 @@ cn = "https://grsai.dakka.com.cn"
 | `done` | | 表示成功的状态值。 |
 | `failed` | | 表示失败的状态值。其他任何值都表示仍在运行。 |
 | `outputs` | | 结果 URL 的路径。 |
+| `outputs_auth` | | 下载结果 URL 需要 API key 时设为 `true`。key 仍然只发往 `base_url` 的主机。 |
 | `outputs_base64` | | 结果数据的路径，格式为 base64 或 `data:` URI。 |
 | `error` | | 错误信息的路径。 |
 | `cost` | | 费用的路径，是以 `currency` 为单位的数字。 |

@@ -152,6 +152,7 @@ export const langs = {
         routerbase: { body: "VibeToken outside China. Billed in USD.", kinds: ["image", "video", "speech"] },
         grsai: { body: "Nano Banana image models. Has a mainland China host.", kinds: ["image"] },
         laozhang: { body: "Gemini, GPT Image, and MiniMax video in one account.", kinds: ["image", "video"] },
+        aihubmix: { body: "Image and video models from many labs. Billed in USD.", kinds: ["image", "video"] },
       } as Record<string, { body: string; kinds: string[] }>,
       write: {
         title: "Write your own provider",
@@ -279,6 +280,7 @@ export const langs = {
         routerbase: { body: "VibeToken 海外版，美元计费。", kinds: ["image", "video", "speech"] },
         grsai: { body: "Nano Banana 图像模型，有国内节点。", kinds: ["image"] },
         laozhang: { body: "一个账号用 Gemini、GPT Image 和 MiniMax 视频。", kinds: ["image", "video"] },
+        aihubmix: { body: "聚合多家图像和视频模型，美元计费。", kinds: ["image", "video"] },
       } as Record<string, { body: string; kinds: string[] }>,
       write: {
         title: "编写自己的 provider",

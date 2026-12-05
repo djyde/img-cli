@@ -68,6 +68,7 @@ type Result struct {
 	Done          []string `toml:"done"`
 	Failed        []string `toml:"failed"`
 	Outputs       string   `toml:"outputs"`        // path to result URLs
+	OutputsAuth   bool     `toml:"outputs_auth"`   // download result URLs with the key
 	OutputsBase64 string   `toml:"outputs_base64"` // path to base64 file data
 	Error         string   `toml:"error"`
 	Cost          string   `toml:"cost"`

@@ -1,0 +1,112 @@
+schema = 1
+name = "aihubmix"
+title = "AIHubMix"
+description = "Image and video models from many labs behind one key, billed in USD."
+homepage = "https://aihubmix.com"
+author = "img-cli"
+base_url = "https://aihubmix.com"
+currency = "USD"
+
+[auth]
+type = "bearer"
+env = "AIHUBMIX_API_KEY"
+key_url = "https://console.aihubmix.com/workspaces/default/keys"
+
+# The native /ai/v1 task APIs. They need async tasks turned on once at
+# https://console.aihubmix.com/async-tasks; until then they answer 403.
+[apis.images]
+submit = "POST /ai/v1/images/generations"
+poll = "GET /ai/v1/images/{{.ID}}"
+poll_every = "5s"
+body = '''
+{
+  "model": {{json .Model}},
+  "prompt": {{json .Prompt}},
+  "negative_prompt": {{json .Negative}},
+  // One input goes in image, which every model with inputs accepts.
+  {{with .Refs}}{{if eq (len .) 1}}{{range .}}"image": {{json (or .URL .DataURI)}},{{end}}{{else}}"images": [{{range .}}{{json (or .URL .DataURI)}},{{end}}],{{end}}{{end}}
+  "aspect_ratio": {{json .Aspect}},
+  // Gemini and Grok take 1K/2K/4K as resolution and have no size.
+  {{json (default "size" .Fields.size)}}: {{json .Size}},
+  "n": {{json .N}},
+  "seed": {{json .Seed}},
+  "async": true,
+}
+'''
+
+[apis.images.result]
+id = "id"
+status = "status"
+done = ["completed"]
+failed = ["failed", "cancelled"]
+outputs = "output[].content_url"
+outputs_auth = true   # content_url is on aihubmix.com and needs the key
+error = "error.message"
+
+[apis.videos]
+submit = "POST /ai/v1/videos"
+poll = "GET /ai/v1/videos/{{.ID}}"
+poll_every = "10s"
+body = '''
+{
+  "model": {{json .Model}},
+  "prompt": {{json .Prompt}},
+  "aspect_ratio": {{json .Aspect}},
+  "resolution": {{json .Resolution}},
+  "duration": {{json .Duration}},
+  "seed": {{json .Seed}},
+  "generate_audio": {{json .Audio}},
+  {{if or .FirstFrame .LastFrame}}"frame_images": [
+    {{with .FirstFrame}}{"frame_type": "first_frame", "image_url": {"url": {{json (or .URL .DataURI)}}}},{{end}}
+    {{with .LastFrame}}{"frame_type": "last_frame", "image_url": {"url": {{json (or .URL .DataURI)}}}},{{end}}
+  ],{{end}}
+  {{with .Refs}}"input_references": [{{range .}}{"type": "image_url", "url": {{json (or .URL .DataURI)}}},{{end}}],{{end}}
+}
+'''
+
+[apis.videos.result]
+id = "id"
+status = "status"
+done = ["completed"]
+failed = ["failed", "cancelled"]
+outputs = "output[].content_url"
+outputs_auth = true   # content_url is on aihubmix.com and needs the key
+error = "error.message"
+
+# Image and video models that have a published request schema.
+[catalog]
+get = "/api/v1/models?schema_checked=true&sort_by=order"
+items = "data"
+id = "model_id"
+kind = "types"
+kinds = { image_generation = "image", "image_generation,llm" = "image" }
+apis = { image = "images", video = "videos" }
+
+# Translate the JSON Schema of the model's /ai/v1 endpoint. Allowed values
+# are in enum, or in anyOf as enums and consts; a pattern means free-form.
+[catalog.detail]
+get = "/call/schema/models/{{.ID}}/endpoints"
+template = '''
+{{define "values"}}{{$free := not (or .enum .anyOf)}}{{range .anyOf}}{{if .pattern}}{{$free = true}}{{end}}{{end}}{{if $free}}true{{else}}[{{range .enum}}{{json .}},{{end}}{{range .anyOf}}{{range .enum}}{{json .}},{{end}}{{json .const}},{{end}}]{{end}}{{end}}
+{{define "duration"}}{{$lo := .minimum}}{{$hi := .maximum}}{{range .anyOf}}{{if not $hi}}{{$lo = .minimum}}{{$hi = .maximum}}{{end}}{{end}}{{if and $hi (not .enum)}}"{{default 1 $lo}}..{{$hi}}"{{else}}{{template "values" .}}{{end}}{{end}}
+{{range .endpoints}}{{if or (eq .path "/ai/v1/images/generations") (eq .path "/ai/v1/videos")}}{{$p := .request.schema.properties}}
+{
+  "supports": {
+    {{with $p.aspect_ratio}}"aspect": {{template "values" .}},{{end}}
+    {{with $p.size}}"size": {{template "values" .}},{{else}}{{if eq .path "/ai/v1/images/generations"}}{{with $p.resolution}}"size": {{template "values" .}},{{end}}{{end}}{{end}}
+    {{if eq .path "/ai/v1/videos"}}{{with $p.resolution}}"resolution": {{template "values" .}},{{end}}{{end}}
+    {{with $p.duration}}"duration": {{template "duration" .}},{{end}}
+    {{with $p.n}}{{if ne (print .maximum) "1"}}"n": {{if .maximum}}"{{default 1 .minimum}}..{{.maximum}}"{{else}}true{{end}},{{end}}{{end}}
+    {{if $p.seed}}"seed": true,{{end}}
+    {{if $p.negative_prompt}}"negative": true,{{end}}
+    {{if $p.generate_audio}}"audio": true,{{end}}
+    {{with $p.images}}"ref": {{json (default true .maxItems)}},{{else}}{{if $p.image}}"ref": 1,{{end}}{{end}}
+    {{with $p.input_references}}"ref": {{json (default true .maxItems)}},{{end}}
+    {{if $p.frame_images}}"first_frame": true, "last_frame": true,{{end}}
+  },
+  "fields": {
+    {{if and (not $p.size) $p.resolution (eq .path "/ai/v1/images/generations")}}"size": "resolution",{{end}}
+  },
+}
+{{end}}{{end}}
+'''

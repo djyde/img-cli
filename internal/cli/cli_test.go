@@ -181,6 +181,19 @@ func TestTemplateProviderAsyncTask(t *testing.T) {
 	}
 }
 
+func TestOutputsAuthDownloadsWithKey(t *testing.T) {
+	f, dir := setup(t)
+	p := filepath.Join(dir, "providers", "fake.toml")
+	b, _ := os.ReadFile(p)
+	os.WriteFile(p, []byte(strings.Replace(string(b), `outputs = "task.files[].url"`, "outputs = \"task.files[].url\"\noutputs_auth = true", 1)), 0o600)
+	if code, _, stderr := run(t, "image", "-m", "fake:m/1", "p", "-o", filepath.Join(dir, "out")); code != 0 {
+		t.Fatalf("exit %d\n%s", code, stderr)
+	}
+	if f.mediaHdr != "Bearer k-test" {
+		t.Errorf("result download Authorization = %q, want the key", f.mediaHdr)
+	}
+}
+
 func TestFailedTaskExitCode(t *testing.T) {
 	setup(t)
 	code, _, stderr := run(t, "image", "-m", "fake:m/1", "fail")

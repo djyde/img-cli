@@ -52,7 +52,7 @@ go install github.com/djyde/img-cli/cmd/img-cli@latest
 - **Checked before it's sent.** Each model declares the flags and values it accepts, so a wrong value fails at once, not after a paid request.
 - **Built for scripts and agents.** JSON output, stable exit codes, dry runs, local task records, and no double charges from retries.
 
-Official providers: `vibetoken`, `routerbase`, `grsai`, `laozhang`. Built-in protocols: OpenAI Images, OpenAI Videos, OpenAI Speech, and Gemini.
+Official providers: `vibetoken`, `routerbase`, `grsai`, `laozhang`, `aihubmix`. Built-in protocols: OpenAI Images, OpenAI Videos, OpenAI Speech, and Gemini.
 
 ## Documentation
 

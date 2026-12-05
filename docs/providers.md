@@ -12,6 +12,7 @@ A provider is a plugin that connects img-cli to one vendor. This page covers ins
 | `routerbase` | [RouterBase](https://routerbase.com) | VibeToken's international service. Same models, separate accounts, prices in USD. Needs `vibetoken` installed too. |
 | `grsai` | [Grsai](https://grsai.ai) | Nano Banana image models. Has a mainland China host. |
 | `laozhang` | [LaoZhang API](https://docs.laozhang.ai) | Gemini, GPT Image, Muse video, and MiniMax H3. |
+| `aihubmix` | [AIHubMix](https://aihubmix.com) | Image and video models from many labs. Models and their parameters come from the API. Prices in USD. Turn on async tasks in the console first. |
 
 They ship inside the binary but are not active until you add them.
 

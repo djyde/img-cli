@@ -329,7 +329,7 @@ func outputs(v any, r provider.Result) []gen.Output {
 	if r.Outputs != "" {
 		for _, u := range tmpl.Extract(v, r.Outputs) {
 			if s := tmpl.Text(u); s != "" {
-				out = append(out, gen.Output{URL: s})
+				out = append(out, gen.Output{URL: s, Auth: r.OutputsAuth})
 			}
 		}
 	}

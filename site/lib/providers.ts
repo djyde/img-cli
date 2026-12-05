@@ -5,7 +5,7 @@ import path from "node:path";
 import { github } from "./i18n";
 
 const dir = path.resolve(process.cwd(), "..", "providers");
-const order = ["vibetoken", "routerbase", "grsai", "laozhang"];
+const order = ["vibetoken", "routerbase", "grsai", "laozhang", "aihubmix"];
 
 export type ProviderInfo = {
   slug: string;

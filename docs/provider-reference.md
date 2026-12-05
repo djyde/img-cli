@@ -61,6 +61,7 @@ Where values are in the responses. Paths are dot-separated keys; `[]` steps into
 | `done` | | Status values that mean success. |
 | `failed` | | Status values that mean failure. Any other value means still running. |
 | `outputs` | | Path to result URLs. |
+| `outputs_auth` | | `true` when downloading result URLs needs the API key. The key is still sent only to `base_url`'s host. |
 | `outputs_base64` | | Path to result data, as base64 or `data:` URIs. |
 | `error` | | Path to the error message. |
 | `cost` | | Path to the cost, a number in `currency`. |

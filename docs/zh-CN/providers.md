@@ -12,6 +12,7 @@ provider 是把 img-cli 连接到某一家厂商的插件。本页介绍如何�
 | `routerbase` | [RouterBase](https://routerbase.com) | VibeToken 的国际版服务。模型相同，账号独立，以 USD 计价。需要同时安装 `vibetoken`。 |
 | `grsai` | [Grsai](https://grsai.ai) | Nano Banana 图像模型。有中国大陆 host。 |
 | `laozhang` | [LaoZhang API](https://docs.laozhang.ai) | Gemini、GPT Image、Muse 视频和 MiniMax H3。 |
+| `aihubmix` | [AIHubMix](https://aihubmix.com) | 聚合多家图像和视频模型，模型及其参数来自 API，美元计费。需先在控制台开启异步任务。 |
 
 它们随程序一起分发，但在你添加之前不会启用。
 
