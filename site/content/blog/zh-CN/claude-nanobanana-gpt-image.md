@@ -25,16 +25,15 @@ img-cli provider login openrouter
 ```
 
 ```markdown
-# 2. 在 CLAUDE.md 里告诉 Claude 调用 img-cli（仅需一次）
-用 `img-cli image -m <provider:model> "<prompt>" --json -q -o <dir>` 生图；
-先用 `img-cli models list --kind image --json` 和 `models show` 确认参数。
+# 2. 在 CLAUDE.md 里写一句（或直接对话里说一句）
+生成图片、视频或音频时使用 `img-cli`，先运行 `img-cli --help` 了解用法。
 ```
 
 > **3. 在 Claude Code 中直接用自然语言出图并写进代码：**
 >
 > **你：** “帮我用 Nano Banana 生成一张 16:9 暗黑极客风 Hero 配图保存到 `public/hero.png`，并写进首页。”
 >
-> **Claude：** 查 `models show` 确认参数 → 执行 `img-cli image` 保存到 `public/hero.png` → 读取 JSON 中的 `outputs[0].file` → 更新组件。
+> **Claude：** 自动运行 `img-cli --help` / `models show` → 执行 `img-cli image` 保存到 `public/hero.png` → 读取 JSON 中的 `outputs[0].file` → 更新组件。
 
 下面展开每一步的完整细节，以及为什么用 OpenRouter 演示同时适用于你手头任何一家的 API Key。
 
@@ -170,32 +169,18 @@ img-cli image -m openrouter:openai/gpt-image-2.6-flare "a red apple" --aspect 16
 
 ## 第三步：在 Claude 中接入这套生图能力
 
-把 `img-cli` 交给 Claude Code 或其他支持终端工具的 Claude 环境，最稳妥的方式是在项目根目录的 `CLAUDE.md`（或全局 `~/.claude/CLAUDE.md`）写入一份与具体 Provider 解耦的调用规范：
+其实不需要往 `CLAUDE.md` 贴一长串规则。`img-cli --help`、`img-cli image --help` 以及 `img-cli models show` 本身已经把子命令、`--json` 输出格式、模型参数和全部退出码写清楚了，Claude 看一眼 `--help` 就能自己学会。
+
+在项目根目录的 `CLAUDE.md`（或全局 `~/.claude/CLAUDE.md`）里加一两句话就够了（甚至不写 `CLAUDE.md`，直接在对话里提一句 `img-cli` 也行）：
 
 ```markdown
-## Generating media with img-cli
+## Generating media
 
-Use the `img-cli` CLI to generate images, video, speech, and music.
-
-- Always pass `--json -q`. Results are JSON on stdout; errors are JSON on stderr.
-- Check what is configured with `img-cli provider list --json`.
-- Models are `provider:model`. List them with `img-cli models list --kind <image|video|speech|music> --json`,
-  and read the flags a model accepts with `img-cli models show <provider:model> --json`.
-- Use only the flags in the model's `supports`. Common ones: `--aspect 16:9`, `--size 2K`,
-  `--resolution 720p`, `--duration 5`, `--ref <url-or-file>` (repeatable), `--first-frame`.
-- Preview a request with `--dry-run`; it sends nothing and costs nothing.
-- Add `-o <dir>` to save results; the JSON then lists local paths in `outputs[].file`.
-- For video, pass `--no-wait`, then run `img-cli task wait <task> --json -q -o <dir>`.
-  Exit code 8 means the task is still running: run `task wait` again.
-- Exit code 2 means a flag or value was wrong and nothing was sent: fix it from `models show`.
-- Exit code 9 after submitting means the request may have reached the provider. Do not
-  resubmit; tell the user, since a second submit may be charged.
-- If a provider is missing (`provider ... is not installed`) or has no key (exit code 3), ask
-  the user to run `img-cli provider add <name>` and `img-cli provider login <name>` themselves.
-  Never ask them to paste an API key into the chat.
+Use `img-cli` to generate images, video, speech, and music.
+Run `img-cli --help` first to discover commands, flags, and exit codes, and pass `--json -q`.
 ```
 
-> 这份规范与 [AI Agent 官方文档](/zh/docs/ai-agents/) 完全一致，没有写死任何单一厂商。Claude 会先通过 `provider list --json` 和 `models list --json` 发现你本地已安装的渠道，再用 `models show` 读取允许的参数。
+更多关于命令发现、JSON 结构与单文件文档 [`/llms.txt`](/llms.txt) 的说明，见 [AI Agent 指南](/zh/docs/ai-agents/)。
 
 ### 在 Claude Code 中的日常用法
 

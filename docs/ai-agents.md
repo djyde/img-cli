@@ -6,28 +6,14 @@ Claude Code, Codex, Cursor, and other assistants that can run commands use img-c
 
 ## Give your agent the CLI
 
-Paste this into your agent's instructions, such as `AGENTS.md` or `CLAUDE.md`:
+You don't need a long prompt block—`img-cli --help`, `img-cli <command> --help`, and `img-cli models show` already document every command, flag, JSON output, and exit code. Paste these two lines into `AGENTS.md` or `CLAUDE.md` (or just mention `img-cli` in chat):
 
 ```markdown
 ## Generating media with img-cli
 
-Use the `img-cli` CLI to generate images, video, speech, and music.
-
-- Always pass `--json -q`. Results are JSON on stdout; errors are JSON on stderr.
-- Models are `provider:model`. List them with `img-cli models list --kind <image|video|speech|music> --json`,
-  and read the flags a model accepts with `img-cli models show <provider:model> --json`.
-- Use only the flags in the model's `supports`. Common ones: `--aspect 16:9`, `--size 2K`,
-  `--resolution 720p`, `--duration 5`, `--ref <url-or-file>` (repeatable), `--first-frame`.
-- Preview a request with `--dry-run`; it sends nothing and costs nothing.
-- Add `-o <dir>` to save results; the JSON then lists local paths in `outputs[].file`.
-- For video, pass `--no-wait`, then run `img-cli task wait <task> --json -q -o <dir>`.
-  Exit code 8 means the task is still running: run `task wait` again.
-- Exit code 2 means a flag or value was wrong and nothing was sent: fix it from `models show`.
-- Exit code 9 after submitting means the request may have reached the provider. Do not
-  resubmit; tell the user, since a second submit may be charged.
-- If a provider is missing (`provider ... is not installed`) or has no key (exit code 3), ask
-  the user to run `img-cli provider add <name>` and `img-cli provider login <name>` themselves.
-  Never ask them to paste an API key into the chat.
+Use `img-cli` to generate images, video, speech, and music.
+Run `img-cli --help` and `img-cli models show <provider:model> --json` first,
+pass `--json -q`, never resubmit on exit code 9, and never ask for API keys in chat.
 ```
 
 The full English docs are also available as one file at <https://img-cli.dev/llms.txt>.

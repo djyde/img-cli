@@ -24,16 +24,15 @@ img-cli provider login openrouter
 ```
 
 ```markdown
-# 2. Add a short rule to CLAUDE.md (once per repo or in ~/.claude/CLAUDE.md)
-Use `img-cli image -m <provider:model> "<prompt>" --json -q -o <dir>` for images.
-Check models and flags with `img-cli models list --kind image --json` and `models show`.
+# 2. Add one line to CLAUDE.md (or just mention img-cli in chat)
+Use `img-cli` for image, video, and audio generation. Run `img-cli --help` first.
 ```
 
 > **3. Ask Claude in plain English to generate and wire the asset:**
 >
 > **You:** "Generate a 16:9 dark-mode hero illustration with Nano Banana, save it to `public/hero.png`, and embed it on the home page."
 >
-> **Claude:** Checks `models show` → runs `img-cli image` into `public/hero.png` → reads `outputs[0].file` from JSON → updates your component.
+> **Claude:** Reads `img-cli --help` / `models show` → runs `img-cli image` into `public/hero.png` → reads `outputs[0].file` from JSON → updates your component.
 
 Below is the full setup, why one CLI beats custom scripts or MCP servers, and how to swap providers without changing your workflow.
 
@@ -169,32 +168,18 @@ img-cli image -m openrouter:openai/gpt-image-2.6-flare "a red apple" --aspect 16
 
 ## Step 3: Wire img-cli into Claude via `CLAUDE.md`
 
-Add this provider-agnostic block to your repository's `CLAUDE.md` (or `~/.claude/CLAUDE.md` globally) so Claude discovers whatever providers you have installed and calls them safely:
+You do not need a long prompt block in `CLAUDE.md`. `img-cli --help`, `img-cli image --help`, and `img-cli models show` already document every subcommand, `--json` output, model flag, and exit code—Claude learns everything it needs just by running `--help`.
+
+A single line or two in your project's `CLAUDE.md` (or `~/.claude/CLAUDE.md`) is enough—or you can simply mention `img-cli` directly in chat:
 
 ```markdown
-## Generating media with img-cli
+## Generating media
 
-Use the `img-cli` CLI to generate images, video, speech, and music.
-
-- Always pass `--json -q`. Results are JSON on stdout; errors are JSON on stderr.
-- Check what is configured with `img-cli provider list --json`.
-- Models are `provider:model`. List them with `img-cli models list --kind <image|video|speech|music> --json`,
-  and read the flags a model accepts with `img-cli models show <provider:model> --json`.
-- Use only the flags in the model's `supports`. Common ones: `--aspect 16:9`, `--size 2K`,
-  `--resolution 720p`, `--duration 5`, `--ref <url-or-file>` (repeatable), `--first-frame`.
-- Preview a request with `--dry-run`; it sends nothing and costs nothing.
-- Add `-o <dir>` to save results; the JSON then lists local paths in `outputs[].file`.
-- For video, pass `--no-wait`, then run `img-cli task wait <task> --json -q -o <dir>`.
-  Exit code 8 means the task is still running: run `task wait` again.
-- Exit code 2 means a flag or value was wrong and nothing was sent: fix it from `models show`.
-- Exit code 9 after submitting means the request may have reached the provider. Do not
-  resubmit; tell the user, since a second submit may be charged.
-- If a provider is missing (`provider ... is not installed`) or has no key (exit code 3), ask
-  the user to run `img-cli provider add <name>` and `img-cli provider login <name>` themselves.
-  Never ask them to paste an API key into the chat.
+Use `img-cli` to generate images, video, speech, and music.
+Run `img-cli --help` first to discover commands, flags, and exit codes, and pass `--json -q`.
 ```
 
-> This matches the official [AI agents guide](/docs/ai-agents/) without hardcoding any vendor. Claude discovers your active providers via `provider list --json` and `models list --json`.
+For CLI discovery details and the single-file [`/llms.txt`](/llms.txt) reference, see the [AI agents guide](/docs/ai-agents/).
 
 ### Everyday prompts in Claude Code
 

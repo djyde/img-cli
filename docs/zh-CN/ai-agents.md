@@ -6,28 +6,14 @@ Claude Code、Codex、Cursor 以及其他能运行命令的助手都能很好地
 
 ## 把 CLI 交给你的 agent
 
-把下面的内容粘贴到 agent 的说明文件中，例如 `AGENTS.md` 或 `CLAUDE.md`：
+不需要往 `AGENTS.md` 或 `CLAUDE.md` 粘贴一长串说明——`img-cli --help`、`img-cli <command> --help` 和 `img-cli models show` 已经把所有命令、参数、JSON 输出和退出码写清楚了。只需要放两句话（或者直接在对话里提到 `img-cli`）：
 
 ```markdown
 ## Generating media with img-cli
 
-Use the `img-cli` CLI to generate images, video, speech, and music.
-
-- Always pass `--json -q`. Results are JSON on stdout; errors are JSON on stderr.
-- Models are `provider:model`. List them with `img-cli models list --kind <image|video|speech|music> --json`,
-  and read the flags a model accepts with `img-cli models show <provider:model> --json`.
-- Use only the flags in the model's `supports`. Common ones: `--aspect 16:9`, `--size 2K`,
-  `--resolution 720p`, `--duration 5`, `--ref <url-or-file>` (repeatable), `--first-frame`.
-- Preview a request with `--dry-run`; it sends nothing and costs nothing.
-- Add `-o <dir>` to save results; the JSON then lists local paths in `outputs[].file`.
-- For video, pass `--no-wait`, then run `img-cli task wait <task> --json -q -o <dir>`.
-  Exit code 8 means the task is still running: run `task wait` again.
-- Exit code 2 means a flag or value was wrong and nothing was sent: fix it from `models show`.
-- Exit code 9 after submitting means the request may have reached the provider. Do not
-  resubmit; tell the user, since a second submit may be charged.
-- If a provider is missing (`provider ... is not installed`) or has no key (exit code 3), ask
-  the user to run `img-cli provider add <name>` and `img-cli provider login <name>` themselves.
-  Never ask them to paste an API key into the chat.
+Use `img-cli` to generate images, video, speech, and music.
+Run `img-cli --help` and `img-cli models show <provider:model> --json` first,
+pass `--json -q`, never resubmit on exit code 9, and never ask for API keys in chat.
 ```
 
 完整的英文文档也提供了单文件版本：<https://img-cli.dev/llms.txt>。
