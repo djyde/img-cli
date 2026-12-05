@@ -18,9 +18,10 @@ export function Header({ lang, current, otherHref }: { lang: Lang; current?: "do
   return (
     <SiteHeader
       variant="simple"
-      brand={{ name: "vibetoken-cli", href: l.home, mark: <Mark /> }}
+      brand={{ name: "imgplug", href: l.home, mark: <Mark /> }}
       items={[
         { value: "docs", label: l.nav.docs, href: `${l.docsBase}installation/` },
+        { value: "plugins", label: l.nav.plugins, href: `${l.docsBase}providers/` },
         { value: "github", label: l.nav.github, href: github },
       ]}
       current={current}
@@ -35,11 +36,11 @@ export function Footer({ lang }: { lang: Lang }) {
   return (
     <SiteFooter
       variant="minimal"
-      brand={{ name: "vibetoken-cli", href: l.home, mark: <Mark /> }}
+      brand={{ name: "imgplug", href: l.home, mark: <Mark /> }}
       copyright={false}
       links={[
         { label: l.nav.docs, href: `${l.docsBase}installation/` },
-        { label: l.footer.vibetoken, href: l.ref, external: true },
+        { label: l.nav.plugins, href: `${l.docsBase}providers/` },
         { label: l.nav.github, href: github, external: true },
         { label: l.otherLabel, href: langs[l.other].home },
       ]}

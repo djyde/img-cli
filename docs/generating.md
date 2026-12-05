@@ -2,66 +2,127 @@
 
 [中文](zh-CN/generating.md)
 
-Images, video, and 3D models all work the same way. `create` submits a task, waits for it, and prints the result. Speech returns an audio file directly.
+Three commands generate media: `image`, `video`, and `speech`. They take the same flags whatever the provider, and each model rejects the flags it does not support before anything is sent.
 
-## Images, video, and 3D
+## Pick a model
 
 ```sh
-vibetoken image create -m bytedance/seedream-5.0-flash "a red apple on a white table" --dir ./out
-vibetoken video create -m bytedance/seedance-2-t2v "a cat playing piano" --duration 5 --dir ./out
-vibetoken 3d create -m tripo/h3.1-text-to-3d "a ceramic teapot" --dir ./models
+imgplug models list                         # every installed provider
+imgplug models list --provider grsai --kind image
+imgplug models show vibetoken:bytedance/seedance-2-t2v
 ```
 
-| Option | Effect |
+`models show` prints the flags a model accepts:
+
+```text
+model:  vibetoken:bytedance/seedance-2-t2v
+kind:   video
+api:    generations
+
+FLAG          VALUES
+--aspect      adaptive, 21:9, 16:9, 4:3, 1:1, 3:4, 9:16
+--audio       any
+--duration    4 to 15
+--resolution  480p, 720p, 1080p
+```
+
+A model is always `provider:model`. After `imgplug provider default <name>`, `-m` can name just the model.
+
+## Images
+
+```sh
+imgplug image -m vibetoken:bytedance/seedream-5.0-flash "a red apple" --aspect 16:9 --size 2K -o out/
+imgplug image -m grsai:nano-banana-2.1 "make it watercolor" --ref photo.jpg
+```
+
+| Flag | Format |
 | - | - |
-| `-m`, `--model` | Model id (required); see [Models and parameters](models.md) |
-| `-p`, `--prompt` | The prompt; or pass it as the trailing arguments, as above |
-| `-i`, `--image` | Input image: URL or local file; repeatable |
-| `-d`, `--dir` | Download every result file into this directory, as `<id>-<name>` |
-| `--no-wait` | Return the task id right after submitting |
-| `--timeout` | How long to wait (default `20m`) |
-| `--poll-interval` | Time between status checks (default `3s` for images, `5s` for video and 3D) |
-| `--client-request-id` | Idempotency key; see [Retry without paying twice](ai-agents.md#retry-without-paying-twice) |
-| `--callback-url` | HTTPS URL that receives the result when the task finishes |
+| `--aspect` | `W:H`, such as `16:9`, or `auto` |
+| `--size` | `1K`, `2K`, `4K`, or `WIDTHxHEIGHT` |
+| `-n`, `--n` | number of images |
+| `--seed` | integer |
+| `--negative` | what to leave out |
+| `--ref` | reference image, URL or local file; repeat for more |
 
-Model options such as size, aspect ratio, and duration are covered in [Models and parameters](models.md#pass-options).
+## Video
 
-Without `--dir`, only the result URLs are printed. They expire after 7 days, so download anything you want to keep.
+```sh
+imgplug video -m vibetoken:bytedance/seedance-2-t2v "a cat playing piano" --duration 5 --aspect 16:9 --audio
+imgplug video -m laozhang:MiniMax-H3 "camera zooms out" --first-frame https://example.com/a.png --resolution 768p --duration 6
+```
 
-## Long-running tasks
+| Flag | Format |
+| - | - |
+| `--aspect` | `W:H` |
+| `--resolution` | `480p`, `720p`, `1080p`, `2k`, `4k` |
+| `--duration` | whole seconds |
+| `--audio` | generate a soundtrack; `--audio=false` turns it off |
+| `--first-frame`, `--last-frame` | image, URL or local file |
+| `--ref` | reference image; repeat for more |
+| `--seed`, `--negative` | as for images |
 
-Images take seconds; video and 3D can take several minutes. While `create` waits, you can stop waiting at any time without losing the task.
-
-| Command | Does | Options |
-| - | - | - |
-| `video create … --no-wait` | Submit, print the task id, and return | |
-| `video get <id>` | Show the status once | `--dir` downloads it if finished |
-| `video wait <id>` | Wait until it finishes | `--dir`, `--timeout`, `--poll-interval` |
-| `video find <key>` | Find a task by its `--client-request-id` | |
-
-Ctrl-C only stops waiting; the task keeps running, and is charged if it succeeds. The CLI prints the `wait` command to pick it up again. The same applies when `--timeout` (default 20 minutes) runs out.
-
-Replace `video` with `image` or `3d` for those tasks.
+Write values in imgplug's format. When a model spells a listed value differently, such as `720P`, imgplug sends the model's spelling.
 
 ## Speech
 
 ```sh
-vibetoken audio speech -m minimax/speech-2.8-turbo --voice English_Trustworthy_Man "Hello, world!"
+imgplug speech -m vibetoken:minimax/speech-2.8-hd "你好" --voice "Chinese (Mandarin)_News_Anchor" -o hello.mp3
 ```
 
-The audio is saved as `speech.mp3`.
-
-| Option | Effect |
+| Flag | Format |
 | - | - |
-| `-m`, `--model` | Speech model id (required), such as `minimax/speech-2.8-turbo` |
-| `--voice` | Voice id; see [MiniMax system voices](https://platform.minimaxi.com/docs/faq/system-voice-id) |
-| `-O`, `--out` | Output file (default `speech.<format>`); `-` writes to stdout |
-| `-f`, `--format` | `mp3` (default), `wav`, `flac`, `pcm`, or `opus` |
-| `--speed` | Speaking speed, `0.5` to `2` (default `1`) |
-| `-P field=value` | Any other field, such as `-P provider.options.minimax.emotion=happy` |
+| `--voice` | voice id; `models show` lists them when the provider declares them |
+| `--speed` | number, such as `1.2` |
+| `--format` | `mp3`, `wav`, … |
 
-With no text arguments, the text is read from stdin:
+## Prompts and input files
+
+Pass the prompt as arguments, with `--prompt`, or as `-` to read it from stdin:
 
 ```sh
-cat script.txt | vibetoken audio speech -m minimax/speech-2.8-hd --voice English_Trustworthy_Man -O narration.mp3
+cat prompt.txt | imgplug image -m vibetoken:bytedance/seedream-5.0-flash -
+```
+
+`--ref`, `--first-frame`, and `--last-frame` take an `https://` URL, a local file, or a `data:` URI. Some APIs accept only public URLs; for those models a local file is rejected with a message saying so.
+
+## Results
+
+By default imgplug waits for the task and prints its result URLs. Add `-o`:
+
+- `-o out/` saves every result into `out/` as `<task>.<ext>`, or `<task>-1.<ext>`, `<task>-2.<ext>` for several.
+- `-o cat.png` saves the single result to that file.
+
+Results that come back as data instead of a URL, such as Gemini images and speech, are always saved: into `-o`, or the current directory.
+
+Result links usually expire after a few days, so save what you want to keep.
+
+## Tasks
+
+Every generation is recorded locally with a short task id, so you can come back to it:
+
+```sh
+imgplug video -m vibetoken:bytedance/seedance-2-t2v "a cat" --no-wait   # submit and return
+imgplug task wait 8a1c2e44b0f1 -o out/                                   # wait and download
+imgplug task get 8a1c2e44b0f1                                            # check once
+imgplug task list                                                        # recent tasks
+```
+
+Ctrl-C stops waiting, not the task; it keeps running at the provider. `--timeout` (default 20 minutes) limits how long to wait, and `--poll-interval` overrides how often to check.
+
+## Costs and balance
+
+When the provider reports a cost, it is part of the result, in the provider's currency:
+
+```text
+cost:       0.084 CNY
+```
+
+`imgplug balance` shows the balance of every provider whose plugin declares a balance endpoint.
+
+## Preview a request
+
+`--dry-run` prints the request imgplug would send, after checking the flags, and sends nothing. It is the quickest way to see what a plugin does with your flags:
+
+```sh
+imgplug image -m grsai:nano-banana-2.1 "a fox" --aspect 16:9 --dry-run
 ```

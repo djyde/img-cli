@@ -15,21 +15,24 @@ const github = "https://github.com/djyde/vibetoken-cli/blob/main/";
 
 type Source = { file: string; section?: string; title?: string };
 
-// Sidebar order. `section` takes one "## " section of a file instead of the
-// whole file.
-const pages: { slug: string; en: Source; zh: Source }[] = [
+// Sidebar order, in groups. `section` takes one "## " section of a file
+// instead of the whole file.
+type Group = "start" | "use" | "plugins" | "reference";
+const pages: { slug: string; group: Group; en: Source; zh: Source }[] = [
   {
     slug: "installation",
+    group: "start",
     en: { file: "README.md", section: "Install", title: "Installation" },
     zh: { file: "README.zh-CN.md", section: "安装", title: "安装" },
   },
-  { slug: "quickstart", en: { file: "docs/quickstart.md" }, zh: { file: "docs/zh-CN/quickstart.md" } },
-  { slug: "authentication", en: { file: "docs/authentication.md" }, zh: { file: "docs/zh-CN/authentication.md" } },
-  { slug: "models", en: { file: "docs/models.md" }, zh: { file: "docs/zh-CN/models.md" } },
-  { slug: "generating", en: { file: "docs/generating.md" }, zh: { file: "docs/zh-CN/generating.md" } },
-  { slug: "billing", en: { file: "docs/billing.md" }, zh: { file: "docs/zh-CN/billing.md" } },
-  { slug: "ai-agents", en: { file: "docs/ai-agents.md" }, zh: { file: "docs/zh-CN/ai-agents.md" } },
-  { slug: "reference", en: { file: "docs/reference.md" }, zh: { file: "docs/zh-CN/reference.md" } },
+  { slug: "quickstart", group: "start", en: { file: "docs/quickstart.md" }, zh: { file: "docs/zh-CN/quickstart.md" } },
+  { slug: "how-it-works", group: "start", en: { file: "docs/how-it-works.md" }, zh: { file: "docs/zh-CN/how-it-works.md" } },
+  { slug: "generating", group: "use", en: { file: "docs/generating.md" }, zh: { file: "docs/zh-CN/generating.md" } },
+  { slug: "ai-agents", group: "use", en: { file: "docs/ai-agents.md" }, zh: { file: "docs/zh-CN/ai-agents.md" } },
+  { slug: "providers", group: "plugins", en: { file: "docs/providers.md" }, zh: { file: "docs/zh-CN/providers.md" } },
+  { slug: "writing-providers", group: "plugins", en: { file: "docs/writing-providers.md" }, zh: { file: "docs/zh-CN/writing-providers.md" } },
+  { slug: "provider-reference", group: "plugins", en: { file: "docs/provider-reference.md" }, zh: { file: "docs/zh-CN/provider-reference.md" } },
+  { slug: "reference", group: "reference", en: { file: "docs/reference.md" }, zh: { file: "docs/zh-CN/reference.md" } },
 ];
 
 export const docSlugs = pages.map((p) => p.slug);
@@ -93,11 +96,11 @@ function source(spec: Source): string {
   return text.replace(/^\[(中文|English)\]\([^)]*\)\n+/m, "");
 }
 
-export type DocLink = { slug: string; title: string };
+export type DocLink = { slug: string; title: string; group: Group };
 export type Doc = DocLink & { lead?: string; html: string; toc: { id: string; title: string }[] };
 
 export function docNav(lang: Lang): DocLink[] {
-  return pages.map((p) => ({ slug: p.slug, title: p[lang].title ?? source(p[lang]).match(/^# (.+)$/m)![1] }));
+  return pages.map((p) => ({ slug: p.slug, group: p.group, title: p[lang].title ?? source(p[lang]).match(/^# (.+)$/m)![1] }));
 }
 
 // Every doc page in one language as a single Markdown file, in sidebar order,
@@ -129,5 +132,5 @@ export function getDoc(lang: Lang, slug: string): Doc {
   if (leadMatch) text = text.slice(leadMatch[0].length);
   const html = md.render(text, env);
   const toc = [...html.matchAll(/<h2 id="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => ({ id: m[1], title: m[2].replace(/<[^>]+>/g, "").replace(/&amp;/g, "&") }));
-  return { slug, title, lead, html, toc };
+  return { slug, group: page.group, title, lead, html, toc };
 }

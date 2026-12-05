@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { ArrowLeft, ArrowRight, ArrowUp } from "lucide-react";
 import { Breadcrumb } from "@/components/arc/breadcrumb/breadcrumb";
 import { docNav, getDoc } from "@/lib/docs";
@@ -19,11 +20,13 @@ export function DocPage({ lang, slug }: { lang: Lang; slug: string }) {
       <div className={styles.layout}>
         <aside className={styles.sidebar}>
           <nav aria-label={l.docs.title}>
-            <p className={styles.sideTitle}>{l.docs.title}</p>
-            {nav.map((p) => (
-              <a key={p.slug} href={href(p.slug)} className={styles.sideLink} aria-current={p.slug === slug ? "page" : undefined}>
-                {p.title}
-              </a>
+            {nav.map((p, j) => (
+              <Fragment key={p.slug}>
+                {p.group !== nav[j - 1]?.group && <p className={styles.sideGroup}>{l.docs.groups[p.group]}</p>}
+                <a href={href(p.slug)} className={styles.sideLink} aria-current={p.slug === slug ? "page" : undefined}>
+                  {p.title}
+                </a>
+              </Fragment>
             ))}
           </nav>
         </aside>
