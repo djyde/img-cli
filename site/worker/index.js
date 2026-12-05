@@ -12,6 +12,12 @@ const installers = {
 
 // /docs/ and /zh/docs/ open the first doc page.
 const docsIndex = { "/docs": "/docs/installation/", "/docs/": "/docs/installation/", "/zh/docs": "/zh/docs/installation/", "/zh/docs/": "/zh/docs/installation/" };
+const redirects = {
+  "/blog/claude-nanobanana-gpt-image-openrouter": "/blog/claude-nanobanana-gpt-image/",
+  "/blog/claude-nanobanana-gpt-image-openrouter/": "/blog/claude-nanobanana-gpt-image/",
+  "/zh/blog/claude-nanobanana-gpt-image-openrouter": "/zh/blog/claude-nanobanana-gpt-image/",
+  "/zh/blog/claude-nanobanana-gpt-image-openrouter/": "/zh/blog/claude-nanobanana-gpt-image/",
+};
 
 export default {
   async fetch(request, env) {
@@ -21,6 +27,9 @@ export default {
       return new Response(installer[0], {
         headers: { "content-type": installer[1], "cache-control": "public, max-age=300" },
       });
+    }
+    if (redirects[pathname]) {
+      return Response.redirect(new URL(redirects[pathname], request.url), 301);
     }
     if (docsIndex[pathname]) {
       return Response.redirect(new URL(docsIndex[pathname], request.url), 302);

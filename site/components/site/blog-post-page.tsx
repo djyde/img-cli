@@ -63,7 +63,7 @@ export function BlogPostPage({ lang, slug }: { lang: Lang; slug: string }) {
               <a className={styles.ctaPrimary} href={`${l.docsBase}ai-agents/`}>
                 {b.ctaPrimary}
               </a>
-              <a className={styles.ctaSecondary} href={`${l.home}providers/#openrouter`}>
+              <a className={styles.ctaSecondary} href={`${l.home}providers/`}>
                 {b.ctaSecondary} <span aria-hidden="true">→</span>
               </a>
             </div>
