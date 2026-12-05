@@ -75,3 +75,9 @@
 .agentFooter { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-4); color: var(--text-muted); font-size: var(--text-xs); }
 .agentFooter > span { flex: 1 1 220px; }
 @media (prefers-reduced-motion: reduce) { .agentButton { transition: none; } .agentButton:active { transform: none; } }
+
+.steps { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-3); counter-reset: step; }
+.step { display: grid; align-content: start; gap: var(--space-2); border: 1px solid var(--border); border-radius: var(--radius-panel); padding: var(--space-6); background: var(--surface); }
+ol > .step { counter-increment: step; }
+ol > .step::before { content: counter(step); display: grid; place-items: center; width: 28px; height: 28px; margin-bottom: var(--space-2); border-radius: 999px; background: var(--foreground); color: var(--background); font-size: var(--text-sm); font-weight: 500; }
+.steps + .links { margin-top: var(--space-6); align-items: center; }

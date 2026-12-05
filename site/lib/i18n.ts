@@ -19,12 +19,6 @@ export const demoRuns = [
   { prompt: "a neon-lit Tokyo alley in the rain, cinematic", id: "fc9aec93b85d", ticks: ["submitted image task fc9aec93b85d", "fc9aec93b85d: succeeded after 12s"] },
 ];
 
-// The same command against three providers; only -m changes.
-const anyProviderCode = `imgplug image -m vibetoken:bytedance/seedream-5.0-flash "a fox" --aspect 16:9
-imgplug image -m grsai:nano-banana-2.1                  "a fox" --aspect 16:9
-imgplug image -m laozhang:gemini-nano-banana-2.1        "a fox" --aspect 16:9
-imgplug image -m acme:pic-1                             "a fox" --aspect 16:9   # your own plugin`;
-
 // A shortened providers/grsai.toml.
 export const pluginCode = `schema = 1
 name = "grsai"
@@ -55,24 +49,6 @@ kind = "image"
 api = "generate"
 supports = { aspect = ["1:1", "16:9", "9:16"], size = ["1K", "2K", "4K"] }`;
 
-const checkSnippet = `$ imgplug video -m laozhang:MiniMax-H3 "a cat" \\
-    --resolution 1080p
-error: laozhang:MiniMax-H3: --resolution 1080p is not
-supported; use one of: 768p, 2k
-$ echo $?
-2`;
-
-const jsonSnippet = `$ imgplug task get 272c496cf2cc --json
-{"id":"272c496cf2cc","provider":"vibetoken",
- "status":"succeeded","outputs":[{"url":"…"}],
- "cost":{"amount":0.084,"currency":"CNY"}}`;
-
-const waitSnippet = `$ imgplug task wait 8a1c2e44b0f1
-^C
-error: stopped waiting for task 8a1c2e44b0f1;
-it keeps running on the provider. Resume with:
-imgplug task wait 8a1c2e44b0f1`;
-
 const providerSlugs = ["vibetoken", "routerbase", "grsai", "laozhang"] as const;
 
 export const langs = {
@@ -84,104 +60,96 @@ export const langs = {
     otherLabel: "中文",
     ref,
     meta: {
-      title: "imgplug: one CLI for every image, video, and speech API",
-      description: "Generate images, video, and speech with any vendor from one command line. Each vendor is a plugin: a single TOML file you can install, share, or write yourself.",
+      title: "imgplug — A universal CLI for image, video, and audio",
+      description: "A plugin-based CLI for generating images, video, and audio across any AI vendor, via Claude Code, Codex, Cursor, or your terminal.",
     },
     nav: { docs: "Docs", plugins: "Plugins", github: "GitHub", install: "Install" },
     hero: {
-      title: "One CLI for every image, video, and speech API",
-      description: "The same commands and flags for every vendor. Each vendor is a plugin: one TOML file you can install, share, or write yourself.",
-      primary: "Install the CLI",
+      title: "A universal CLI for image, video, and audio",
+      description: "Generate images, video, and audio through any AI vendor. Use it via Claude Code, Codex, or Cursor, or directly in your terminal.",
+      primary: "Get started",
       alts: ["A paper boat on a still lake at dawn", "A ceramic teapot in a sunlit studio", "A neon-lit Tokyo alley in the rain"],
-    },
-    anyProvider: {
-      title: "Same command, any provider",
-      description: "Learn the flags once. Moving a job to another vendor means changing -m, and nothing else: not your script, not your agent's instructions.",
-      file: "Terminal",
-      code: anyProviderCode,
     },
     demo: {
       title: "Two ways to use it",
-      description: "Run it yourself in a terminal, or let an AI agent call it for you.",
-      terminalBody: "Type a command, get a file on disk.",
-      chatBody: "Your agent checks what the model accepts, passes your photos as references, and shows you the result.",
+      description: "Ask your AI assistant in plain language, or run the command yourself.",
+      terminalBody: "One command with consistent flags across vendors. Output saves directly to disk.",
+      chatBody: "Attach reference images and describe the result. Your assistant checks the model options and runs imgplug.",
       label: "Two ways to use imgplug",
-      terminalTab: "In your terminal",
-      chatTab: "From an AI agent",
-      chatBar: "Agent",
+      terminalTab: "In the terminal",
+      chatTab: "With an AI assistant",
+      chatBar: "Assistant",
       ask: "Thinking about buying this sofa. How would it look against the empty wall in my living room?",
-      running: "Running a command",
-      ran: "Ran a command",
+      checking: "Checking model options",
+      checked: "Checked model options",
+      running: "Generating image",
+      ran: "Generated image",
       editPrompt: "put the sofa from image 2 against the empty wall in image 1, same light and angle",
-      reply: "Here it is against the empty wall. It fits the space between the plant and the corner, and the oak legs match your floor.",
+      reply: "Here it is against the empty wall. It fits between the plant and the corner, and the oak legs match the floor.",
       roomAlt: "A living room with an empty white wall",
       sofaAlt: "A grey boucle sofa with oak legs",
       resultAlt: "The same living room with the grey sofa against the wall",
     },
-    plugins: {
-      title: "Providers are plugins",
-      description: "A provider is one TOML file. It says where the API is, renders the request from a template, and says where the answer is. No code, nothing to compile.",
-      points: [
-        "Copy the request from the vendor's docs and fill in imgplug's fields.",
-        "Declare each model's flags, so bad values fail before a paid request.",
-        "Point standard APIs at built-in OpenAI and Gemini protocols instead.",
-        "Install from a name, a file, or a URL. Share it like any file.",
-      ],
-      write: "Write a provider",
-      use: "Using providers",
-      file: "grsai.toml",
-      cardsTitle: "Official plugins",
+    services: {
+      title: "Any vendor, via plugins",
+      description: "Install a plugin for the service you use, or add your own. Commands and workflows stay the same when you switch.",
       cards: [
-        { slug: providerSlugs[0], vendor: "VibeToken", body: "Image, video, and speech. Models and their flags come from the API." },
-        { slug: providerSlugs[1], vendor: "RouterBase", body: "VibeToken's international service, priced in USD. Extends vibetoken." },
-        { slug: providerSlugs[2], vendor: "Grsai", body: "Nano Banana image models, with a mainland China host." },
-        { slug: providerSlugs[3], vendor: "LaoZhang API", body: "Gemini, GPT Image, Muse, and MiniMax H3, through built-in protocols." },
+        { slug: providerSlugs[0], vendor: "VibeToken", body: "Image, video, and speech models from multiple providers. Billed in CNY." },
+        { slug: providerSlugs[1], vendor: "RouterBase", body: "VibeToken's international service. Billed in USD." },
+        { slug: providerSlugs[2], vendor: "Grsai", body: "Nano Banana image models with fast mainland China access." },
+        { slug: providerSlugs[3], vendor: "LaoZhang API", body: "Gemini, GPT Image, and MiniMax video in one account." },
       ],
-      own: { slug: "your-vendor", vendor: "Any vendor", body: "Write one TOML file and install it with provider add." },
-    },
-    install: {
-      title: "Install in one command",
-      description: "A single binary for macOS, Linux, and Windows. No runtime to set up.",
-      tabsLabel: "Platform",
-      tabs: { unix: "macOS and Linux", windows: "Windows", go: "Go" },
-      windowsNote: "Run it in PowerShell.",
+      own: { slug: "your-vendor", vendor: "Other vendors", body: "Any API can be added with a single TOML plugin. See below." },
     },
     features: {
-      title: "Built for scripts and agents",
-      description: "imgplug owns everything around the request, so every plugin gets it for free.",
+      title: "Built-in safeguards",
+      description: "Validation, credential storage, and task tracking work the same across every plugin.",
       items: [
-        { title: "Checked before it's sent", description: "Every model declares the flags and values it accepts. A wrong value fails at once, with the allowed values, and exit code 2.", code: checkSnippet },
-        { title: "One output for every vendor", description: "The same task JSON, statuses, and exit codes whichever plugin ran it. An agent learns them once.", code: jsonSnippet },
-        { title: "Safe by default", description: "Keys live in your keychain, one per provider. Submits are never blindly retried. Ctrl-C never cancels a task.", code: waitSnippet },
+        { title: "Pre-flight validation", description: "Each model declares its supported options. Unsupported values are rejected locally before any paid request is sent." },
+        { title: "System keychain storage", description: "API keys are stored per vendor in your operating system's keychain, never in plaintext files or chat history." },
+        { title: "Local output and resumable tasks", description: "Files save directly to disk. Long video jobs continue on the vendor if you close the terminal and can be fetched later." },
       ],
     },
     start: {
-      title: "From install to image in four commands",
-      description: "Add a provider, save its key, see what a model takes, then generate. imgplug waits for the task and saves the result.",
-      link: "Read the quickstart",
-      file: "Quick start",
-      code: `# install a provider plugin and save its key
-imgplug provider add vibetoken
-imgplug provider login vibetoken
-
-# see which flags a model accepts
-imgplug models show vibetoken:bytedance/seedream-5.0-flash
-
-# generate, wait, and save
-imgplug image -m vibetoken:bytedance/seedream-5.0-flash \\
-    "a red apple" --aspect 1:1 -o out/`,
+      title: "Get started",
+      description: "Your AI assistant can install imgplug and configure your vendor for you.",
+      link: "Quickstart guide",
+      steps: [
+        { title: "Paste the setup prompt", body: "Copy the prompt into Claude Code, Codex, or Cursor. It installs imgplug and saves the usage instructions." },
+        { title: "Add a vendor and sign in", body: "Choose a provider plugin and run the login command in your terminal. Keys stay in your OS keychain." },
+        { title: "Generate", body: "Describe the image, video, or audio you need. imgplug runs the request and saves the file locally." },
+      ],
+    },
+    install: {
+      title: "Install manually",
+      description: "Single binary for macOS, Windows, and Linux. No runtime required.",
+      tabsLabel: "Platform",
+      tabs: { unix: "macOS & Linux", windows: "Windows", go: "Go" },
+      windowsNote: "Run in PowerShell.",
+    },
+    plugins: {
+      title: "For developers: write a plugin in one file",
+      description: "Each vendor plugin is a single TOML file defining endpoints, request templates, and output paths. No code to compile, easy to share.",
+      points: [
+        "Map the vendor's request JSON to imgplug's template fields.",
+        "Declare per-model flags so invalid requests fail before billing.",
+        "Reuse built-in OpenAI and Gemini protocols for compatible APIs.",
+      ],
+      write: "Write a plugin",
+      use: "Using plugins",
+      file: "grsai.toml",
     },
     cta: {
-      title: "Bring your own vendor",
-      description: "Install the CLI, add a provider, or write a plugin for the API you already use.",
+      title: "Get started with imgplug",
+      description: "Install via your assistant or terminal, add a vendor plugin, and generate.",
       primary: "Read the docs",
-      secondary: "Write a provider",
+      secondary: "Write a plugin",
     },
     agentInstall: {
-      button: "Install with your agent",
-      title: "Install with your agent",
-      description: "Paste this prompt into your AI agent. It installs the CLI, helps you add a provider and sign in, and learns how to use it.",
-      works: "Works with Claude Code, Codex, Cursor, and other agents that can run commands.",
+      button: "Install with your assistant",
+      title: "Install with your assistant",
+      description: "Paste this prompt into Claude Code, Codex, or Cursor to install imgplug and configure your vendor.",
+      works: "Works with Claude Code, Codex, Cursor, and any assistant that can run commands.",
       copy: "Copy prompt",
     },
     sponsor: { label: "Sponsored by", description: "Your AI quotas on iPhone and Android" },
@@ -203,105 +171,97 @@ imgplug image -m vibetoken:bytedance/seedream-5.0-flash \\
     otherLabel: "English",
     ref,
     meta: {
-      title: "imgplug：一个 CLI，接入所有图像、视频和语音 API",
-      description: "用同一套命令行调用任意厂商的图像、视频和语音生成。每家厂商是一个插件：一个 TOML 文件，可以安装、分享，也可以自己写。",
+      title: "imgplug — 图像、视频、音频的通用 CLI",
+      description: "插件化的图像、视频与音频生成 CLI，支持任意 AI 厂商，可通过 Claude Code、Codex、Cursor 或终端使用。",
     },
     nav: { docs: "文档", plugins: "插件", github: "GitHub", install: "安装" },
     hero: {
-      title: "一个 CLI，接入所有图像、视频和语音 API",
-      description: "每家厂商都用同一套命令和参数。每家厂商是一个插件：一个 TOML 文件，可以安装、分享，也可以自己写。",
-      primary: "安装 CLI",
+      title: "图像、视频、音频的通用 CLI",
+      description: "支持任意 AI 厂商，每家服务通过一个插件接入。可通过 Claude Code、Codex、Cursor 对话调用，也可以在终端直接使用。",
+      primary: "开始使用",
       alts: ["黎明时静谧湖面上的纸船", "阳光下工作室里的陶瓷茶壶", "雨中霓虹闪烁的东京小巷"],
     },
-    anyProvider: {
-      title: "同一条命令，任意 provider",
-      description: "参数只学一次。把任务换到另一家厂商，只改 -m，脚本和 agent 的说明都不用动。",
-      file: "终端",
-      code: anyProviderCode.replace("# your own plugin", "# 你自己写的插件"),
-    },
     demo: {
-      title: "两种用法",
-      description: "自己在终端里运行，或者让 AI agent 替你调用。",
-      terminalBody: "输入一条命令，文件就保存到磁盘上。",
-      chatBody: "agent 先查模型支持哪些参数，再把你的照片作为参考图传进去，最后把结果给你看。",
+      title: "两种使用方式",
+      description: "通过 AI 助手自然语言调用，或者在终端里直接运行命令。",
+      terminalBody: "跨厂商统一的命令与参数，生成结果直接保存到本地。",
+      chatBody: "附上参考图并说明需求，助手会自动确认模型参数、调用 imgplug 并返回结果。",
       label: "使用 imgplug 的两种方式",
-      terminalTab: "在终端里",
-      chatTab: "交给 AI agent",
-      chatBar: "Agent",
-      ask: "在考虑买这张沙发，放到我家客厅那面空墙前会是什么样？",
-      running: "正在运行命令",
-      ran: "运行了命令",
+      terminalTab: "在终端中使用",
+      chatTab: "通过 AI 助手",
+      chatBar: "助手",
+      ask: "想买这张沙发，帮我看看摆在客厅那面空墙前是什么效果？",
+      checking: "查看模型参数",
+      checked: "已确认模型参数",
+      running: "正在生成图片",
+      ran: "已生成图片",
       editPrompt: "put the sofa from image 2 against the empty wall in image 1, same light and angle",
-      reply: "放好了，就在那面空墙前。绿植和墙角之间刚好放得下，橡木腿和你家地板也很搭。",
+      reply: "已放到空墙前。尺寸刚好在绿植和墙角之间，橡木腿和地板色调一致。",
       roomAlt: "有一面空白墙的客厅",
       sofaAlt: "一张橡木腿的灰色羊羔绒沙发",
       resultAlt: "同一个客厅，灰色沙发靠墙摆放",
     },
-    plugins: {
-      title: "provider 就是插件",
-      description: "一个 provider 就是一个 TOML 文件：写明 API 在哪里，用模板渲染请求，再写明结果在响应的哪里。不写代码，也不用编译。",
-      points: [
-        "从厂商文档里复制请求示例，把值换成 imgplug 的字段。",
-        "声明每个模型支持的参数，取值不对在付费请求之前就会报错。",
-        "标准接口直接用内置的 OpenAI 和 Gemini 协议，不用写模板。",
-        "用名字、本地文件或 URL 安装，像普通文件一样分享。",
-      ],
-      write: "编写 provider",
-      use: "使用 provider",
-      file: "grsai.toml",
-      cardsTitle: "官方插件",
+    services: {
+      title: "通过插件支持任意厂商",
+      description: "按需安装对应厂商的插件，或接入自己的服务。切换厂商时，命令和使用方式保持不变。",
       cards: [
-        { slug: providerSlugs[0], vendor: "VibeToken", body: "图像、视频和语音。模型列表和参数从接口读取。" },
-        { slug: providerSlugs[1], vendor: "RouterBase", body: "VibeToken 的海外服务，以美元计价。继承 vibetoken。" },
-        { slug: providerSlugs[2], vendor: "Grsai", body: "Nano Banana 图像模型，有国内节点。" },
-        { slug: providerSlugs[3], vendor: "老张 API", body: "Gemini、GPT Image、Muse 和 MiniMax H3，大多走内置协议。" },
+        { slug: providerSlugs[0], vendor: "VibeToken", body: "聚合多家主流图像、视频与语音模型，人民币计费。" },
+        { slug: providerSlugs[1], vendor: "RouterBase", body: "VibeToken 国际版，美元计费。" },
+        { slug: providerSlugs[2], vendor: "Grsai", body: "Nano Banana 图像模型，国内访问稳定快速。" },
+        { slug: providerSlugs[3], vendor: "老张 API", body: "同一账号支持 Gemini、GPT Image 与 MiniMax 视频。" },
       ],
-      own: { slug: "your-vendor", vendor: "任意厂商", body: "写一个 TOML 文件，用 provider add 安装。" },
-    },
-    install: {
-      title: "一条命令安装",
-      description: "macOS、Linux 和 Windows 上都是一个独立的可执行文件，不需要安装运行时。",
-      tabsLabel: "平台",
-      tabs: { unix: "macOS 和 Linux", windows: "Windows", go: "Go" },
-      windowsNote: "在 PowerShell 中运行。",
+      own: { slug: "your-vendor", vendor: "其他厂商", body: "任意 API 都可通过单个 TOML 插件接入，见下文。" },
     },
     features: {
-      title: "为脚本和 agent 设计",
-      description: "请求之外的事都由 imgplug 负责，每个插件都能直接用上。",
+      title: "内置保障",
+      description: "参数校验、密钥管理与任务追踪由 imgplug 统一处理，适用于所有插件。",
       items: [
-        { title: "发送前先检查", description: "每个模型都声明了支持的参数和取值。取值不对会立刻报错，列出可选值，退出码为 2。", code: checkSnippet },
-        { title: "所有厂商同一种输出", description: "无论哪个插件执行，task JSON、状态和退出码都一样。agent 只需要学一次。", code: jsonSnippet },
-        { title: "默认安全", description: "key 存在系统钥匙串里，每个 provider 一条。提交请求不会盲目重试。Ctrl-C 不会取消任务。", code: waitSnippet },
+        { title: "请求前校验参数", description: "每个模型声明支持的参数与取值范围。参数不合规会在本地直接报错，避免无效扣费。" },
+        { title: "系统钥匙串存放密钥", description: "各厂商 API key 独立存放在系统钥匙串中，不以明文写入文件，也不出现在聊天记录里。" },
+        { title: "结果落盘，长任务可续接", description: "输出文件直接保存到本地。耗时的视频任务在关闭窗口后仍于服务端运行，后续可随时取回。" },
       ],
     },
     start: {
-      title: "四条命令，从安装到图片",
-      description: "添加 provider，保存 key，查看模型支持的参数，然后生成。imgplug 会等待任务完成并保存结果。",
-      link: "阅读快速上手",
-      file: "快速开始",
-      code: `# 安装 provider 插件并保存 key
-imgplug provider add vibetoken
-imgplug provider login vibetoken
-
-# 查看模型支持哪些参数
-imgplug models show vibetoken:bytedance/seedream-5.0-flash
-
-# 生成、等待并保存
-imgplug image -m vibetoken:bytedance/seedream-5.0-flash \\
-    "a red apple" --aspect 1:1 -o out/`,
+      title: "开始使用",
+      description: "可交由 AI 助手自动完成安装与配置。",
+      link: "快速上手文档",
+      steps: [
+        { title: "发送安装提示", body: "将下方提示词发给 Claude Code、Codex 或 Cursor，自动安装 imgplug 并写入调用说明。" },
+        { title: "添加厂商并登录", body: "选择厂商插件，按提示在本地终端完成登录。API key 存入系统钥匙串，不经过对话。" },
+        { title: "开始生成", body: "直接说明要生成的图像、视频或音频，结果自动保存到本地目录。" },
+      ],
+    },
+    install: {
+      title: "手动安装",
+      description: "独立可执行文件，支持 macOS、Windows 和 Linux，无需额外运行时。",
+      tabsLabel: "平台",
+      tabs: { unix: "macOS 与 Linux", windows: "Windows", go: "Go" },
+      windowsNote: "在 PowerShell 中运行。",
+    },
+    plugins: {
+      title: "开发者：单文件编写插件",
+      description: "每个厂商插件对应一个 TOML 文件，定义接口地址、请求模板与输出字段即可，无需编写代码或编译。",
+      points: [
+        "参照厂商接口文档填写请求模板，并映射到 imgplug 字段。",
+        "声明各模型支持的参数与取值，在发起付费请求前完成校验。",
+        "兼容 OpenAI 或 Gemini 协议的服务可直接复用内置协议。",
+      ],
+      write: "编写插件",
+      use: "插件文档",
+      file: "grsai.toml",
     },
     cta: {
-      title: "接入你自己的厂商",
-      description: "安装 CLI，添加 provider，或者给你正在用的 API 写一个插件。",
+      title: "开始使用 imgplug",
+      description: "通过 AI 助手或终端安装，添加厂商插件即可使用。",
       primary: "阅读文档",
-      secondary: "编写 provider",
+      secondary: "编写插件",
     },
     agentInstall: {
-      button: "让 AI agent 安装",
-      title: "让 AI agent 安装",
-      description: "把这段 prompt 粘贴给你的 AI agent。它会安装 CLI，帮你添加 provider 并登录，然后学会怎么使用。",
-      works: "适用于 Claude Code、Codex、Cursor 等能运行命令的 agent。",
-      copy: "复制 prompt",
+      button: "让 AI 助手安装",
+      title: "让 AI 助手安装",
+      description: "将以下提示词粘贴给 Claude Code、Codex 或 Cursor，自动安装 imgplug 并完成厂商配置。",
+      works: "支持 Claude Code、Codex、Cursor 等可执行命令的 AI 助手。",
+      copy: "复制提示词",
     },
     sponsor: { label: "赞助商", description: "在 iPhone 和 Android 上显示你的 AI 额度" },
     docs: {

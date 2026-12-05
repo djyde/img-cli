@@ -43,7 +43,7 @@ function useLoop(play: (wait: (ms: number) => Promise<void>) => Promise<void>) {
 }
 
 export function Showcase({ copy, alts }: { copy: DemoCopy; alts: string[] }) {
-  const [active, setActive] = useState<Scene>("terminal");
+  const [active, setActive] = useState<Scene>("chat");
   return (
     <div className={styles.showcase}>
       <SegmentedControl
@@ -52,24 +52,24 @@ export function Showcase({ copy, alts }: { copy: DemoCopy; alts: string[] }) {
         value={active}
         onValueChange={(v) => setActive(v as Scene)}
         options={[
-          { value: "terminal", label: copy.terminalTab },
           { value: "chat", label: copy.chatTab },
+          { value: "terminal", label: copy.terminalTab },
         ]}
       />
       <div className={styles.scenes}>
-        <figure className={styles.scene} data-off={active !== "terminal" ? "" : undefined}>
-          <figcaption className={styles.caption}>
-            <h3>{copy.terminalTab}</h3>
-            <p>{copy.terminalBody}</p>
-          </figcaption>
-          <Terminal alts={alts} />
-        </figure>
         <figure className={styles.scene} data-off={active !== "chat" ? "" : undefined}>
           <figcaption className={styles.caption}>
             <h3>{copy.chatTab}</h3>
             <p>{copy.chatBody}</p>
           </figcaption>
           <Chat copy={copy} />
+        </figure>
+        <figure className={styles.scene} data-off={active !== "terminal" ? "" : undefined}>
+          <figcaption className={styles.caption}>
+            <h3>{copy.terminalTab}</h3>
+            <p>{copy.terminalBody}</p>
+          </figcaption>
+          <Terminal alts={alts} />
         </figure>
       </div>
     </div>
@@ -231,7 +231,7 @@ function Chat({ copy }: { copy: DemoCopy }) {
         )}
         {step >= 2 && (
           <ToolCall
-            label={step < 3 ? copy.running : copy.ran}
+            label={step < 3 ? copy.checking : copy.checked}
             command="imgplug models show vibetoken:bytedance/seedream-5.0-flash-edit"
             output={step >= 3 ? "--aspect  auto, 1:1, 4:3, 16:9, …\n--ref     up to 10 files" : undefined}
             running={step < 3}

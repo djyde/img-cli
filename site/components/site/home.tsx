@@ -4,7 +4,7 @@ import { CodeBlock } from "@/components/arc/code-block/code-block";
 import { ArrowUpRight } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/arc/tabs/tabs";
 import { highlightLines } from "@/lib/highlight";
-import { type Lang, github, installCommands, langs, pluginCode } from "@/lib/i18n";
+import { type Lang, installCommands, langs, pluginCode } from "@/lib/i18n";
 import { agentPrompt } from "@/lib/agent-prompt";
 import { AgentInstall } from "./agent-install";
 import { Footer, Header } from "./chrome";
@@ -32,20 +32,9 @@ export function Home({ lang }: { lang: Lang }) {
             }
             title={l.hero.title}
             description={l.hero.description}
-            primaryAction={{ label: l.hero.primary, href: "#install" }}
+            primaryAction={{ label: l.hero.primary, href: "#start" }}
             secondaryAction={<AgentInstall copy={l.agentInstall} prompt={agentPrompt(lang)} />}
-            install={[{ label: "sh", command: installCommands.unix }]}
           />
-
-        <section className={`${styles.section} ${styles.split}`} aria-labelledby="any-title">
-          <div className={styles.sectionHead}>
-            <h2 id="any-title" className={styles.h2}>
-              {l.anyProvider.title}
-            </h2>
-            <p className={styles.lead}>{l.anyProvider.description}</p>
-          </div>
-          <CodeBlock code={l.anyProvider.code} html={highlightLines(l.anyProvider.code, "sh")} filename={l.anyProvider.file} language="sh" />
-        </section>
 
         <section className={styles.section} aria-labelledby="demo-title">
           <div className={styles.sectionHead}>
@@ -57,37 +46,59 @@ export function Home({ lang }: { lang: Lang }) {
           <Showcase copy={l.demo} alts={l.hero.alts} />
         </section>
 
-        <section className={styles.section} id="plugins" aria-labelledby="plugins-title">
-          <div className={styles.split}>
-            <div className={styles.sectionHead}>
-              <h2 id="plugins-title" className={styles.h2}>
-                {l.plugins.title}
-              </h2>
-              <p className={styles.lead}>{l.plugins.description}</p>
-              <ul className={styles.points}>
-                {l.plugins.points.map((p) => (
-                  <li key={p}>{p}</li>
-                ))}
-              </ul>
-              <div className={styles.links}>
-                <a className={styles.textLink} href={`${l.docsBase}writing-providers/`}>
-                  {l.plugins.write} <span aria-hidden="true">→</span>
-                </a>
-                <a className={styles.textLink} href={`${l.docsBase}providers/`}>
-                  {l.plugins.use} <span aria-hidden="true">→</span>
-                </a>
-              </div>
-            </div>
-            <CodeBlock code={pluginCode} html={highlightLines(pluginCode, "toml")} filename={l.plugins.file} language="toml" maxLines={18} />
+        <section className={styles.section} id="services" aria-labelledby="services-title">
+          <div className={styles.sectionHead}>
+            <h2 id="services-title" className={styles.h2}>
+              {l.services.title}
+            </h2>
+            <p className={styles.lead}>{l.services.description}</p>
           </div>
-          <h3 className={`${styles.h3} ${styles.cardsTitle}`}>{l.plugins.cardsTitle}</h3>
           <div className={styles.cards}>
-            {[...l.plugins.cards, l.plugins.own].map((c) => (
-              <a key={c.slug} className={styles.card} data-own={c === l.plugins.own ? "" : undefined} href={c === l.plugins.own ? `${l.docsBase}writing-providers/` : `${github}/blob/main/providers/${c.slug}.toml`}>
-                <code className={styles.cardCmd}>{c === l.plugins.own ? "provider add ./your.toml" : `provider add ${c.slug}`}</code>
+            {[...l.services.cards, l.services.own].map((c) => (
+              <a key={c.slug} className={styles.card} data-own={c === l.services.own ? "" : undefined} href={c === l.services.own ? "#plugins" : `${l.docsBase}providers/`}>
                 <span className={styles.cardVendor}>{c.vendor}</span>
                 <span className={styles.cardBody}>{c.body}</span>
               </a>
+            ))}
+          </div>
+        </section>
+
+        <section className={styles.section} id="start" aria-labelledby="start-title">
+          <div className={styles.sectionHead}>
+            <h2 id="start-title" className={styles.h2}>
+              {l.start.title}
+            </h2>
+            <p className={styles.lead}>{l.start.description}</p>
+          </div>
+          <ol className={styles.steps}>
+            {l.start.steps.map((step) => (
+              <li key={step.title} className={styles.step}>
+                <h3 className={styles.h3}>{step.title}</h3>
+                <p className={styles.featureBody}>{step.body}</p>
+              </li>
+            ))}
+          </ol>
+          <div className={styles.links}>
+            <AgentInstall copy={l.agentInstall} prompt={agentPrompt(lang)} />
+            <a className={styles.textLink} href={`${l.docsBase}quickstart/`}>
+              {l.start.link} <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </section>
+
+        <section className={styles.section} aria-labelledby="features-title">
+          <div className={styles.sectionHead}>
+            <h2 id="features-title" className={styles.h2}>
+              {l.features.title}
+            </h2>
+            <p className={styles.lead}>{l.features.description}</p>
+          </div>
+          <div className={styles.steps}>
+            {l.features.items.map((item) => (
+              <div key={item.title} className={styles.step} data-plain="">
+                <h3 className={styles.h3}>{item.title}</h3>
+                <p className={styles.featureBody}>{item.description}</p>
+              </div>
             ))}
           </div>
         </section>
@@ -118,43 +129,27 @@ export function Home({ lang }: { lang: Lang }) {
           </Tabs>
         </section>
 
-        <section className={styles.section} aria-labelledby="features-title">
+        <section className={`${styles.section} ${styles.split}`} id="plugins" aria-labelledby="plugins-title">
           <div className={styles.sectionHead}>
-            <h2 id="features-title" className={styles.h2}>
-              {l.features.title}
+            <h2 id="plugins-title" className={styles.h2}>
+              {l.plugins.title}
             </h2>
-            <p className={styles.lead}>{l.features.description}</p>
+            <p className={styles.lead}>{l.plugins.description}</p>
+            <ul className={styles.points}>
+              {l.plugins.points.map((p) => (
+                <li key={p}>{p}</li>
+              ))}
+            </ul>
+            <div className={styles.links}>
+              <a className={styles.textLink} href={`${l.docsBase}writing-providers/`}>
+                {l.plugins.write} <span aria-hidden="true">→</span>
+              </a>
+              <a className={styles.textLink} href={`${l.docsBase}providers/`}>
+                {l.plugins.use} <span aria-hidden="true">→</span>
+              </a>
+            </div>
           </div>
-          <div className={styles.features}>
-            {l.features.items.map((item) => (
-              <div key={item.title} className={styles.feature}>
-                <div className={styles.featureText}>
-                  <h3 className={styles.h3}>{item.title}</h3>
-                  <p className={styles.featureBody}>{item.description}</p>
-                </div>
-                <pre className={styles.snippet}>
-                  {item.code.split("\n").map((line, i) => (
-                    <span key={i} className={line.startsWith("$ ") ? styles.cmd : undefined}>
-                      {line + "\n"}
-                    </span>
-                  ))}
-                </pre>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className={`${styles.section} ${styles.split}`} aria-labelledby="start-title">
-          <div className={styles.sectionHead}>
-            <h2 id="start-title" className={styles.h2}>
-              {l.start.title}
-            </h2>
-            <p className={styles.lead}>{l.start.description}</p>
-            <a className={styles.textLink} href={`${l.docsBase}quickstart/`}>
-              {l.start.link} <span aria-hidden="true">→</span>
-            </a>
-          </div>
-          <CodeBlock code={l.start.code} html={highlightLines(l.start.code, "sh")} filename={l.start.file} language="sh" />
+          <CodeBlock code={pluginCode} html={highlightLines(pluginCode, "toml")} filename={l.plugins.file} language="toml" maxLines={18} />
         </section>
 
         <div className={styles.ctaFrame}>
