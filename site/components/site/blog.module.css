@@ -1,0 +1,40 @@
+/* Blog index and article layouts, matching the black-and-green technical editorial look. */
+.indexWrap { width: 100%; max-width: 1200px; margin: 0 auto; padding: clamp(48px, 6vw, 72px) clamp(16px, 4vw, 40px) 0; }
+.indexHead { display: grid; gap: var(--space-3); max-width: 680px; margin-bottom: var(--space-10); }
+.indexTitle { margin: 0; font-family: var(--font-display); font-size: clamp(var(--text-4xl), 3vw + 1rem, var(--text-5xl)); font-weight: 500; letter-spacing: var(--tracking-display); line-height: var(--leading-display); }
+.indexLead { margin: 0; color: var(--text-secondary); font-size: var(--text-lg); line-height: 1.55; }
+
+.postList { display: grid; gap: var(--space-4); }
+.postCard { display: grid; gap: var(--space-3); border: 1px solid var(--border); padding: var(--space-6); background: var(--surface); color: inherit; text-decoration: none; transition: border-color var(--duration-fast) var(--ease-standard); }
+.postCard:hover { border-color: var(--accent); }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); color: var(--text-muted); font-size: var(--text-xs); font-family: var(--font-mono); }
+.postTitle { margin: 0; color: var(--foreground); font-family: var(--font-display); font-size: clamp(var(--text-xl), 1.4vw + .75rem, var(--text-2xl)); font-weight: 500; letter-spacing: -0.02em; line-height: 1.25; }
+.postDesc { margin: 0; color: var(--text-secondary); font-size: var(--text-base); line-height: 1.6; max-width: 72ch; }
+.postFoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-1); }
+.tags { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.tags li { border: 1px solid var(--border-subtle); padding: 2px var(--space-2); color: var(--text-muted); font-size: var(--text-xs); }
+.readMore { display: inline-flex; align-items: center; gap: 4px; color: var(--accent-strong); font-size: var(--text-sm); font-weight: 500; }
+
+/* Article layout: reading column + right sticky TOC. */
+.articleLayout { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: var(--space-12); width: 100%; max-width: 1060px; margin: 0 auto; padding: var(--space-10) clamp(16px, 4vw, 32px) var(--space-16); }
+.articleLayout > * { min-width: 0; }
+.articleMain { max-width: 760px; }
+.articleHeader { display: grid; gap: var(--space-4); margin-top: var(--space-6); border-bottom: 1px solid var(--border); padding-bottom: var(--space-8); }
+.articleTitle { margin: 0; font-family: var(--font-display); font-size: clamp(var(--text-3xl), 2.5vw + 1rem, var(--text-5xl)); font-weight: 500; letter-spacing: var(--tracking-display); line-height: 1.12; text-wrap: balance; }
+.articleLead { margin: 0; color: var(--text-secondary); font-size: var(--text-lg); line-height: 1.55; }
+
+.cta { display: grid; gap: var(--space-3); margin-top: var(--space-12); border: 1px solid var(--border); padding: var(--space-6); background: var(--surface); }
+.ctaTitle { margin: 0; color: var(--foreground); font-family: var(--font-display); font-size: var(--text-xl); font-weight: 500; letter-spacing: -0.02em; }
+.ctaBody { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.6; }
+.ctaActions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); margin-top: var(--space-1); }
+.ctaPrimary { display: inline-flex; height: 36px; align-items: center; padding: 0 14px; background: var(--accent); color: var(--accent-foreground); font-size: var(--text-sm); font-weight: 500; text-decoration: none; transition: background-color var(--duration-fast) var(--ease-standard); }
+.ctaPrimary:hover { background: var(--accent-hover); }
+.ctaSecondary { color: var(--accent-strong); font-size: var(--text-sm); font-weight: 500; text-decoration: none; }
+.ctaSecondary:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.backLink { display: inline-flex; align-items: center; gap: 6px; margin-top: var(--space-8); color: var(--text-secondary); font-size: var(--text-sm); font-weight: 500; text-decoration: none; }
+.backLink:hover { color: var(--foreground); }
+
+@media (max-width: 960px) {
+  .articleLayout { grid-template-columns: minmax(0, 1fr); }
+}

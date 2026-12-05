@@ -29,11 +29,12 @@ function XMark() {
 }
 
 // `otherHref` is this page in the other language.
-export function Header({ lang, current, otherHref }: { lang: Lang; current?: "docs" | "plugins"; otherHref: string }) {
+export function Header({ lang, current, otherHref }: { lang: Lang; current?: "docs" | "plugins" | "blog"; otherHref: string }) {
   const l = langs[lang];
   const nav = [
     { value: "docs", label: l.nav.docs, href: l.docsBase },
     { value: "plugins", label: l.nav.plugins, href: `${l.home}providers/` },
+    { value: "blog", label: l.nav.blog, href: `${l.home}blog/` },
   ];
   return (
     <header className={styles.header}>
@@ -84,6 +85,7 @@ export function Footer({ lang }: { lang: Lang }) {
           links: [
             { label: f.links.install, href: `${l.home}#install` },
             { label: f.links.providers, href: `${l.home}providers/` },
+            { label: f.links.blog, href: `${l.home}blog/` },
             { label: f.links.llms, href: "/llms.txt" },
           ],
         },

@@ -15,17 +15,27 @@ const locales = { en: "en_US", zh: "zh_CN" } as const;
 // path is the page's path in English, such as "/" or "/docs/quickstart/".
 export const localePath = (lang: Lang, path: string) => (lang === "zh" ? "/zh" + path : path);
 
-export function pageMetadata(lang: Lang, path: string, title: string, description: string): Metadata {
+export interface PageMetadataOptions {
+  type?: "website" | "article";
+  publishedTime?: string;
+  modifiedTime?: string;
+  authors?: string[];
+  keywords?: string[];
+}
+
+export function pageMetadata(lang: Lang, path: string, title: string, description: string, options?: PageMetadataOptions): Metadata {
   const url = localePath(lang, path);
+  const type = options?.type ?? "website";
   return {
     title,
     description,
+    ...(options?.keywords?.length ? { keywords: options.keywords } : {}),
     alternates: {
       canonical: url,
       languages: { en: path, "zh-CN": localePath("zh", path), "x-default": path },
     },
     openGraph: {
-      type: "website",
+      type,
       siteName: "img-cli",
       title,
       description,
@@ -33,6 +43,13 @@ export function pageMetadata(lang: Lang, path: string, title: string, descriptio
       locale: locales[lang],
       alternateLocale: locales[langs[lang].other],
       images: [ogImage],
+      ...(type === "article"
+        ? {
+            publishedTime: options?.publishedTime,
+            modifiedTime: options?.modifiedTime,
+            authors: options?.authors,
+          }
+        : {}),
     },
     twitter: { card: "summary_large_image", title, description, images: [ogImage] },
   };
