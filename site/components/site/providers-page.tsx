@@ -12,7 +12,6 @@ export function ProvidersPage({ lang }: { lang: Lang }) {
   const l = langs[lang];
   const c = l.providersPage;
   const providers = officialProviders();
-  const titles = new Map(providers.map((p) => [p.slug, p.title]));
   return (
     <>
       <Header lang={lang} current="plugins" otherHref={`${langs[l.other].home}providers/`} />
@@ -28,57 +27,31 @@ export function ProvidersPage({ lang }: { lang: Lang }) {
               const cmd = `img-cli provider add ${p.slug}`;
               return (
                 <article key={p.slug} id={p.slug} className={styles.provider}>
-                  <div className={styles.info}>
-                    <div className={styles.titleRow}>
-                      <h2 className={styles.h2}>{p.title}</h2>
-                      {d?.kinds.map((k) => (
-                        <span key={k} className={styles.kind}>
-                          {c.kindLabels[k as keyof typeof c.kindLabels] ?? k}
-                        </span>
-                      ))}
+                  <header className={styles.head}>
+                    <h2 className={styles.h2}>{p.title}</h2>
+                    <p className={styles.kinds}>{d?.kinds.map((k) => c.kindLabels[k as keyof typeof c.kindLabels] ?? k).join(" · ")}</p>
+                  </header>
+                  {(d?.body ?? p.description) && <p className={styles.body}>{d?.body ?? p.description}</p>}
+                  <div className={styles.foot}>
+                    <div className={styles.installRow}>
+                      <span className={styles.installLabel}>{c.install}</span>
+                      <CopyButton value={cmd} label={c.install} iconOnly variant="plain" />
                     </div>
-                    {(d?.body ?? p.description) && <p className={styles.body}>{d?.body ?? p.description}</p>}
-                    <dl className={styles.meta}>
-                      <dt>API</dt>
-                      <dd>
-                        <code>{p.baseUrl}</code>
-                      </dd>
-                      {p.hosts.length > 0 && (
-                        <>
-                          <dt>{c.hosts}</dt>
-                          <dd>{p.hosts.join(", ")}</dd>
-                        </>
-                      )}
-                      {p.extends && (
-                        <>
-                          <dt>{c.extends}</dt>
-                          <dd>
-                            <a href={`#${p.extends}`}>{titles.get(p.extends) ?? p.extends}</a>
-                          </dd>
-                        </>
-                      )}
-                    </dl>
+                    <code className={styles.cmd}>{cmd}</code>
                     <div className={styles.links}>
                       {p.homepage && (
                         <a href={p.homepage} target="_blank" rel="noopener">
-                          {c.website} <ArrowUpRight size={13} strokeWidth={1.75} aria-hidden="true" />
+                          {c.website} <ArrowUpRight size={12} strokeWidth={1.75} aria-hidden="true" />
                         </a>
                       )}
                       {p.keyUrl && (
                         <a href={p.keyUrl} target="_blank" rel="noopener">
-                          {c.key} <ArrowUpRight size={13} strokeWidth={1.75} aria-hidden="true" />
+                          {c.key} <ArrowUpRight size={12} strokeWidth={1.75} aria-hidden="true" />
                         </a>
                       )}
                       <a href={p.file} target="_blank" rel="noopener">
-                        {c.file} <ArrowUpRight size={13} strokeWidth={1.75} aria-hidden="true" />
+                        {c.file} <ArrowUpRight size={12} strokeWidth={1.75} aria-hidden="true" />
                       </a>
-                    </div>
-                  </div>
-                  <div className={styles.install}>
-                    <span className={styles.installLabel}>{c.install}</span>
-                    <div className={styles.cmd}>
-                      <code>{cmd}</code>
-                      <CopyButton value={cmd} label={c.install} iconOnly variant="plain" />
                     </div>
                   </div>
                 </article>
