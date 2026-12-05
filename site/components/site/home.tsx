@@ -13,7 +13,7 @@ import styles from "./home.module.css";
 
 export function Home({ lang }: { lang: Lang }) {
   const l = langs[lang];
-  const docs = `${l.docsBase}installation/`;
+  const docs = l.docsBase;
   return (
     <>
       <Header lang={lang} otherHref={langs[l.other].home} />

@@ -32,19 +32,10 @@ The first provider you add becomes the default.
 ## Save a key
 
 ```sh
-imgplug provider login grsai             # hidden prompt
-echo "$KEY" | imgplug provider login grsai
-imgplug provider login grsai --file      # config file instead of the keychain
+imgplug provider login grsai
 ```
 
-Each provider has its own key. imgplug looks for it in this order:
-
-1. `$IMGPLUG_<NAME>_KEY`, such as `IMGPLUG_GRSAI_KEY` or `IMGPLUG_MY_VENDOR_KEY` for `my-vendor`;
-2. the variable the plugin names in `auth.env`, if any; LaoZhang reads `LAOZHANG_API_KEY`;
-3. the system keychain (macOS Keychain, Windows Credential Manager, Secret Service on Linux);
-4. the config file, readable only by you.
-
-`imgplug provider logout <name>` deletes a saved key.
+Each provider has its own key. Where keys are stored, and the order imgplug looks for them in, is in [Authentication](authentication.md).
 
 ## See what is installed
 
@@ -82,12 +73,7 @@ $ imgplug provider host grsai cn
 
 ## Model lists
 
-Some plugins list their models in the file; others read them from the vendor's API. Lists and model parameters read from an API are cached for a day. To pick up new models sooner:
-
-```sh
-imgplug models refresh            # every provider
-imgplug models refresh vibetoken
-```
+Some plugins list their models in the file; others read them from the vendor's API and cache them for a day. `imgplug models refresh` picks up new models sooner; see [Models and parameters](models.md#where-model-lists-come-from).
 
 ## Try a provider without installing it
 

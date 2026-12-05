@@ -160,7 +160,7 @@ export const langs = {
       previous: "Previous",
       next: "Next",
       edit: "Edit this page on GitHub",
-      groups: { start: "Get started", use: "Use", plugins: "Plugins", reference: "Reference" },
+      groups: { start: "Getting started", concepts: "Concepts", guides: "Guides", plugins: "Plugins", commands: "Commands", resources: "Resources" },
     },
   },
   zh: {
@@ -271,7 +271,7 @@ export const langs = {
       previous: "上一页",
       next: "下一页",
       edit: "在 GitHub 上编辑此页",
-      groups: { start: "开始", use: "使用", plugins: "插件", reference: "参考" },
+      groups: { start: "开始", concepts: "概念", guides: "指南", plugins: "插件", commands: "命令", resources: "资源" },
     },
   },
 };

@@ -4,19 +4,18 @@ import { docSlugs, getDoc } from "@/lib/docs";
 import { langs } from "@/lib/i18n";
 import { htmlToText, pageMetadata } from "@/lib/seo";
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = { params: Promise<{ slug: string[] }> };
 
 export const dynamicParams = false;
-export const generateStaticParams = () => docSlugs.map((slug) => ({ slug }));
+export const generateStaticParams = () => docSlugs.filter(Boolean).map((slug) => ({ slug: slug.split("/") }));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
+  const slug = (await params).slug.join("/");
   const doc = getDoc("en", slug);
   const description = doc.lead ? htmlToText(doc.lead) : langs.en.meta.description;
   return pageMetadata("en", `/docs/${slug}/`, `${doc.title} · imgplug`, description);
 }
 
 export default async function Page({ params }: Props) {
-  const { slug } = await params;
-  return <DocPage lang="en" slug={slug} />;
+  return <DocPage lang="en" slug={(await params).slug.join("/")} />;
 }

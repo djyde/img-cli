@@ -55,4 +55,4 @@ npm run preview   # build, then run the Worker locally (serves the installers to
 npm run deploy    # build and deploy to Cloudflare; needs CLOUDFLARE_API_TOKEN
 ```
 
-The doc pages (`/docs/…` and `/zh/docs/…`) are rendered at build time from `docs/*.md`, `docs/zh-CN/*.md`, and the README's install section by `site/lib/docs.ts`; edit the Markdown, not the generated HTML. The Worker serves `/install.sh` and `/install.ps1` from the repository's scripts.
+The doc pages (`/docs/…` and `/zh/docs/…`) are rendered at build time from `docs/**/*.md` and `docs/zh-CN/**/*.md` by `site/lib/docs.ts`, which also lists the sidebar order; edit the Markdown, not the generated HTML. A new page needs an entry there and a Chinese version. The Worker serves `/install.sh` and `/install.ps1` from the repository's scripts.

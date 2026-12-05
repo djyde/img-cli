@@ -56,15 +56,13 @@ go install github.com/djyde/vibetoken-cli/cmd/imgplug@latest
 
 ## 文档
 
-| 页面 | 内容 |
-| - | - |
-| [快速上手](docs/zh-CN/quickstart.md) | 从安装到生成第一张图 |
-| [工作原理](docs/zh-CN/how-it-works.md) | 固定的 CLI、provider 插件和内置协议 |
-| [生成](docs/zh-CN/generating.md) | 图像、视频、语音、结果和 task |
-| [使用 provider](docs/zh-CN/providers.md) | 安装 provider、API key、默认 provider 和区域 host |
-| [编写 provider](docs/zh-CN/writing-providers.md) | 一步步接入一家新厂商 |
-| [Provider 文件参考](docs/zh-CN/provider-reference.md) | provider 文件中的每个键 |
-| [AI agent 与脚本](docs/zh-CN/ai-agents.md) | JSON 输出、退出码和安全重试 |
-| [命令参考](docs/zh-CN/reference.md) | 命令、参数和环境变量 |
+完整文档在 <https://vt-cli.lutaonan.com/zh/docs/>，源文件在 [`docs/zh-CN/`](docs/zh-CN/index.md)：
+
+- **开始：**[介绍](docs/zh-CN/introduction.md)、[安装](docs/zh-CN/installation.md)、[认证](docs/zh-CN/authentication.md)、[快速上手](docs/zh-CN/quickstart.md)
+- **概念：**[工作原理](docs/zh-CN/how-it-works.md)、[模型与参数](docs/zh-CN/models.md)、[task 与结果](docs/zh-CN/tasks.md)、[输出与退出码](docs/zh-CN/output.md)
+- **指南：**[图像](docs/zh-CN/images.md)、[视频](docs/zh-CN/video.md)、[语音](docs/zh-CN/speech.md)、[AI agent](docs/zh-CN/ai-agents.md)、[脚本与 CI](docs/zh-CN/ci.md)
+- **插件：**[使用 provider](docs/zh-CN/providers.md)、[编写 provider](docs/zh-CN/writing-providers.md)、[Provider 文件参考](docs/zh-CN/provider-reference.md)
+- **命令：**[总览](docs/zh-CN/commands/overview.md)、[image](docs/zh-CN/commands/image.md)、[video](docs/zh-CN/commands/video.md)、[speech](docs/zh-CN/commands/speech.md)、[provider](docs/zh-CN/commands/provider.md)、[models](docs/zh-CN/commands/models.md)、[task](docs/zh-CN/commands/task.md)、[balance](docs/zh-CN/commands/balance.md)
+- **资源：**[常见问题](docs/zh-CN/faq.md)、[排错](docs/zh-CN/troubleshooting.md)
 
 如果要参与开发 imgplug 本身，请看 [CONTRIBUTING.zh-CN.md](CONTRIBUTING.zh-CN.md)。

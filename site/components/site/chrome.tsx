@@ -20,7 +20,7 @@ export function Header({ lang, current, otherHref }: { lang: Lang; current?: "do
       variant="simple"
       brand={{ name: "imgplug", href: l.home, mark: <Mark /> }}
       items={[
-        { value: "docs", label: l.nav.docs, href: `${l.docsBase}installation/` },
+        { value: "docs", label: l.nav.docs, href: l.docsBase },
         { value: "plugins", label: l.nav.plugins, href: `${l.docsBase}providers/` },
         { value: "github", label: l.nav.github, href: github },
       ]}
@@ -39,7 +39,7 @@ export function Footer({ lang }: { lang: Lang }) {
       brand={{ name: "imgplug", href: l.home, mark: <Mark /> }}
       copyright={false}
       links={[
-        { label: l.nav.docs, href: `${l.docsBase}installation/` },
+        { label: l.nav.docs, href: l.docsBase },
         { label: l.nav.plugins, href: `${l.docsBase}providers/` },
         { label: l.nav.github, href: github, external: true },
         { label: l.otherLabel, href: langs[l.other].home },

@@ -32,19 +32,10 @@ imgplug provider add https://example.com/acme.toml      # a URL
 ## 保存 API key
 
 ```sh
-imgplug provider login grsai             # hidden prompt
-echo "$KEY" | imgplug provider login grsai
-imgplug provider login grsai --file      # config file instead of the keychain
+imgplug provider login grsai
 ```
 
-每个 provider 有自己的 API key。imgplug 按以下顺序查找：
-
-1. `$IMGPLUG_<NAME>_KEY`，例如 `IMGPLUG_GRSAI_KEY`，`my-vendor` 则是 `IMGPLUG_MY_VENDOR_KEY`；
-2. 插件在 `auth.env` 中指定的变量（如果有）；LaoZhang 读取 `LAOZHANG_API_KEY`；
-3. 系统钥匙串（macOS 钥匙串、Windows 凭据管理器、Linux 上的 Secret Service）；
-4. 配置文件，只有你自己可读。
-
-`imgplug provider logout <name>` 删除已保存的 key。
+每个 provider 有自己的 API key。key 存在哪里、imgplug 按什么顺序查找，见[认证](authentication.md)。
 
 ## 查看已安装的 provider
 
@@ -82,12 +73,7 @@ $ imgplug provider host grsai cn
 
 ## 模型列表
 
-有些插件在文件中列出模型；另一些从厂商的 API 读取。从 API 读取的模型列表和模型参数会缓存一天。想更早看到新模型：
-
-```sh
-imgplug models refresh            # every provider
-imgplug models refresh vibetoken
-```
+有些插件在文件中列出模型；另一些从厂商的 API 读取，并缓存一天。`imgplug models refresh` 可以更早看到新模型，见[模型与参数](models.md#模型列表从哪里来)。
 
 ## 不安装就试用 provider
 

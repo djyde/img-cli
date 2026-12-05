@@ -10,7 +10,7 @@ From install to your first image in four commands. This page uses the VibeToken 
 curl -fsSL https://vt-cli.lutaonan.com/install.sh | bash
 ```
 
-On Windows, and for other options, see [Installation](../README.md#install).
+On Windows, and for other options, see [Installation](installation.md).
 
 ## 2. Add a provider
 
@@ -28,7 +28,7 @@ Other official plugins are `routerbase`, `grsai`, and `laozhang`. You can also i
 imgplug provider login vibetoken
 ```
 
-Paste the key at the hidden prompt. It goes into the system keychain, one entry per provider. In CI, set `IMGPLUG_VIBETOKEN_KEY` instead.
+Paste the key at the hidden prompt. It goes into the system keychain, one entry per provider. In CI, set `IMGPLUG_VIBETOKEN_KEY` instead; see [Authentication](authentication.md).
 
 ## 4. Generate
 
@@ -52,6 +52,7 @@ out/272c496cf2cc.jpg
 
 ## Next
 
-- Find models and see which flags each one takes: `imgplug models list`, then `imgplug models show <provider>:<model>`. See [Generating](generating.md).
+- Find models and see which flags each one takes: `imgplug models list`, then `imgplug models show <provider>:<model>`. See [Models and parameters](models.md).
 - Switch providers without changing anything else: `-m grsai:nano-banana-2.1`.
+- Make video and speech: [Video](video.md), [Speech](speech.md).
 - Connect a vendor that has no plugin yet: [Writing a provider](writing-providers.md).

@@ -10,7 +10,7 @@
 curl -fsSL https://vt-cli.lutaonan.com/install.sh | bash
 ```
 
-Windows 以及其他安装方式，见[安装](../../README.zh-CN.md#安装)。
+Windows 以及其他安装方式，见[安装](installation.md)。
 
 ## 2. 添加 provider
 
@@ -28,7 +28,7 @@ imgplug provider add vibetoken
 imgplug provider login vibetoken
 ```
 
-在隐藏输入的提示符中粘贴 key。它会存进系统钥匙串，每个 provider 一条。在 CI 中，改为设置 `IMGPLUG_VIBETOKEN_KEY`。
+在隐藏输入的提示符中粘贴 key。它会存进系统钥匙串，每个 provider 一条。在 CI 中，改为设置 `IMGPLUG_VIBETOKEN_KEY`，见[认证](authentication.md)。
 
 ## 4. 生成
 
@@ -52,6 +52,7 @@ out/272c496cf2cc.jpg
 
 ## 下一步
 
-- 查找模型，并查看每个模型接受哪些参数：先运行 `imgplug models list`，再运行 `imgplug models show <provider>:<model>`。见[生成](generating.md)。
+- 查找模型，并查看每个模型接受哪些参数：先运行 `imgplug models list`，再运行 `imgplug models show <provider>:<model>`。见[模型与参数](models.md)。
 - 换一个 provider，其他什么都不用改：`-m grsai:nano-banana-2.1`。
+- 生成视频和语音：[视频](video.md)、[语音](speech.md)。
 - 接入一家还没有插件的厂商：[编写 provider](writing-providers.md)。

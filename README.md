@@ -56,15 +56,13 @@ Official providers: `vibetoken`, `routerbase`, `grsai`, `laozhang`. Built-in pro
 
 ## Documentation
 
-| Page | Covers |
-| - | - |
-| [Quickstart](docs/quickstart.md) | From install to your first image |
-| [How it works](docs/how-it-works.md) | The fixed CLI, provider plugins, and built-in protocols |
-| [Generating](docs/generating.md) | Images, video, speech, results, and tasks |
-| [Using providers](docs/providers.md) | Installing providers, keys, defaults, and hosts |
-| [Writing a provider](docs/writing-providers.md) | Connect a new vendor, step by step |
-| [Provider file reference](docs/provider-reference.md) | Every key in a provider file |
-| [AI agents and scripts](docs/ai-agents.md) | JSON output, exit codes, and safe retries |
-| [Command reference](docs/reference.md) | Commands, flags, and environment variables |
+The full documentation is at <https://vt-cli.lutaonan.com/docs/>, and in [`docs/`](docs/index.md):
+
+- **Getting started:** [Introduction](docs/introduction.md), [Installation](docs/installation.md), [Authentication](docs/authentication.md), [Quickstart](docs/quickstart.md)
+- **Concepts:** [How it works](docs/how-it-works.md), [Models and parameters](docs/models.md), [Tasks and results](docs/tasks.md), [Output and exit codes](docs/output.md)
+- **Guides:** [Images](docs/images.md), [Video](docs/video.md), [Speech](docs/speech.md), [AI agents](docs/ai-agents.md), [Scripts and CI](docs/ci.md)
+- **Plugins:** [Using providers](docs/providers.md), [Writing a provider](docs/writing-providers.md), [Provider file reference](docs/provider-reference.md)
+- **Commands:** [Overview](docs/commands/overview.md), [image](docs/commands/image.md), [video](docs/commands/video.md), [speech](docs/commands/speech.md), [provider](docs/commands/provider.md), [models](docs/commands/models.md), [task](docs/commands/task.md), [balance](docs/commands/balance.md)
+- **Resources:** [FAQ](docs/faq.md), [Troubleshooting](docs/troubleshooting.md)
 
 To work on imgplug itself, see [CONTRIBUTING.md](CONTRIBUTING.md).

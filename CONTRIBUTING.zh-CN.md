@@ -55,4 +55,4 @@ npm run preview   # build, then run the Worker locally (serves the installers to
 npm run deploy    # build and deploy to Cloudflare; needs CLOUDFLARE_API_TOKEN
 ```
 
-文档页面（`/docs/…` 和 `/zh/docs/…`）由 `site/lib/docs.ts` 在构建时从 `docs/*.md`、`docs/zh-CN/*.md` 以及 README 的安装章节渲染生成；请修改 Markdown，而不是生成的 HTML。Worker 直接从仓库中的脚本提供 `/install.sh` 和 `/install.ps1`。
+文档页面（`/docs/…` 和 `/zh/docs/…`）由 `site/lib/docs.ts` 在构建时从 `docs/**/*.md` 和 `docs/zh-CN/**/*.md` 渲染生成，侧边栏顺序也在这个文件里；请修改 Markdown，而不是生成的 HTML。新增页面要在那里加一项，并写好中文版。Worker 直接从仓库中的脚本提供 `/install.sh` 和 `/install.ps1`。
