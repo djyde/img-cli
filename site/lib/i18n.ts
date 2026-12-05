@@ -69,6 +69,7 @@ export const langs = {
       description: "Generate images, video, and audio through any AI provider. Use it via Claude Code, Codex, or Cursor, or directly in your terminal.",
       primary: "Get started",
       alts: ["A paper boat on a still lake at dawn", "A ceramic teapot in a sunlit studio", "A neon-lit Tokyo alley in the rain"],
+      diagram: { label: "Provider plugins feed one imgplug CLI, which makes images, video, and audio", providers: "Provider plugins", outputs: "Results", own: "your.toml", image: "Image", video: "Video", audio: "Audio" },
     },
     demo: {
       title: "Two ways to use it",
@@ -164,6 +165,7 @@ export const langs = {
       description: "支持任意 AI provider，每家服务通过一个插件接入。可通过 Claude Code、Codex、Cursor 对话调用，也可以在终端直接使用。",
       primary: "开始使用",
       alts: ["黎明时静谧湖面上的纸船", "阳光下工作室里的陶瓷茶壶", "雨中霓虹闪烁的东京小巷"],
+      diagram: { label: "多个 provider 插件接入同一个 imgplug CLI，生成图像、视频和音频", providers: "Provider 插件", outputs: "结果", own: "your.toml", image: "图像", video: "视频", audio: "音频" },
     },
     demo: {
       title: "两种使用方式",

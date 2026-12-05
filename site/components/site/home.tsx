@@ -9,6 +9,7 @@ import { agentPrompt } from "@/lib/agent-prompt";
 import { AgentInstall } from "./agent-install";
 import { Footer, Header } from "./chrome";
 import { Showcase } from "./demo";
+import { HeroDiagram } from "./hero-diagram";
 import styles from "./home.module.css";
 
 export function Home({ lang }: { lang: Lang }) {
@@ -34,6 +35,7 @@ export function Home({ lang }: { lang: Lang }) {
             primaryAction={{ label: l.hero.primary, href: "#install" }}
             secondaryAction={<AgentInstall copy={l.agentInstall} prompt={agentPrompt(lang)} />}
             install={[{ label: "sh", command: installCommands.unix }]}
+            media={<HeroDiagram copy={l.hero.diagram} alts={l.hero.alts} />}
           />
 
         <section className={styles.section} aria-labelledby="caps-title">
