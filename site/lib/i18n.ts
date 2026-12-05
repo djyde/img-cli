@@ -121,7 +121,6 @@ export const langs = {
       use: "Using plugins",
       file: "grsai.toml",
     },
-    faq: { title: "Frequently asked questions", description: "Everything you need to know before you start.", more: "More questions" },
     install: {
       title: "Install imgplug",
       description: "A single binary for macOS, Windows, and Linux. Or let your AI assistant install it for you.",
@@ -217,7 +216,6 @@ export const langs = {
       use: "插件文档",
       file: "grsai.toml",
     },
-    faq: { title: "常见问题", description: "开始之前你可能想知道的。", more: "更多问题" },
     install: {
       title: "安装 imgplug",
       description: "macOS、Windows 和 Linux 上都是一个独立的可执行文件。也可以让 AI 助手帮你装。",

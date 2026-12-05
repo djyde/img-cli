@@ -19,7 +19,7 @@ export function DocPage({ lang, slug }: { lang: Lang; slug: string }) {
   const cardGroups: Group[] = slug ? [] : ["guides", "commands"];
   return (
     <>
-      <Header lang={lang} current="docs" otherHref={docHref(l.other, slug)} />
+      <Header lang={lang} current={nav[i]?.group === "plugins" ? "plugins" : "docs"} otherHref={docHref(l.other, slug)} />
       <div className={styles.layout}>
         <aside className={styles.sidebar}>
           <nav aria-label={l.docs.title}>

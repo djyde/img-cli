@@ -3,7 +3,6 @@ import { CodeBlock } from "@/components/arc/code-block/code-block";
 import { ArrowUpRight } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/arc/tabs/tabs";
 import { highlightLines } from "@/lib/highlight";
-import { faqItems } from "@/lib/docs";
 import { type Lang, github, installCommands, langs, pluginCode } from "@/lib/i18n";
 import { agentPrompt } from "@/lib/agent-prompt";
 import { AgentInstall } from "./agent-install";
@@ -105,28 +104,6 @@ export function Home({ lang }: { lang: Lang }) {
               );
             })}
           </div>
-        </section>
-
-        <section className={styles.section} aria-labelledby="faq-title">
-          <div className={`${styles.sectionHead} ${styles.centerHead}`}>
-            <h2 id="faq-title" className={styles.h2}>
-              {l.faq.title}
-            </h2>
-            <p className={styles.lead}>{l.faq.description}</p>
-          </div>
-          <div className={styles.faq}>
-            {faqItems(lang, 8).map((f) => (
-              <details key={f.q} className={styles.faqItem}>
-                <summary>{f.q}</summary>
-                <div className={styles.faqBody} dangerouslySetInnerHTML={{ __html: f.html }} />
-              </details>
-            ))}
-          </div>
-          <p className={styles.faqMore}>
-            <a className={styles.textLink} href={`${l.docsBase}faq/`}>
-              {l.faq.more} <span aria-hidden="true">→</span>
-            </a>
-          </p>
         </section>
 
         <section className={styles.section} id="install" aria-labelledby="install-title">

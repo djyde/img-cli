@@ -13,7 +13,7 @@ function Mark() {
 }
 
 // `otherHref` is this page in the other language.
-export function Header({ lang, current, otherHref }: { lang: Lang; current?: "docs"; otherHref: string }) {
+export function Header({ lang, current, otherHref }: { lang: Lang; current?: "docs" | "plugins"; otherHref: string }) {
   const l = langs[lang];
   return (
     <SiteHeader
