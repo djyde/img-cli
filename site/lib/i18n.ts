@@ -171,7 +171,7 @@ export const langs = {
         steps: [
           { title: "Copy the request", body: "Paste the request from the vendor's API docs into a template and replace the values with img-cli's fields." },
           { title: "Point at the answer", body: "Say where the task id, status, and result files are in the response. Declare which flags each model accepts." },
-          { title: "Check and share", body: "Preview the request with --dry-run, run one real generation, then push it to a GitHub repository as img-cli.toml. Anyone can install it with provider add you/repo." },
+          { title: "Check and share", body: "Preview the request with --dry-run, run one real generation, then push it to a GitHub repository as img-cli.toml. Anyone can install it with provider add owner/repo." },
         ],
         guide: "Writing a provider",
         reference: "Provider file reference",
@@ -316,7 +316,7 @@ export const langs = {
         steps: [
           { title: "复制请求", body: "把厂商接口文档里的请求示例粘贴进模板，把取值换成 img-cli 的字段。" },
           { title: "指明结果位置", body: "写明 task id、状态和结果文件在响应的哪里，并声明每个模型接受哪些参数。" },
-          { title: "检查并分享", body: "用 --dry-run 预览请求，跑一次真实生成，然后以 img-cli.toml 推到 GitHub 仓库。任何人都能用 provider add 你/仓库 安装。" },
+          { title: "检查并分享", body: "用 --dry-run 预览请求，跑一次真实生成，然后把文件命名为 img-cli.toml 放进 GitHub 仓库，别人运行 provider add owner/repo 就能装上。" },
         ],
         guide: "编写 provider",
         reference: "Provider 文件参考",
