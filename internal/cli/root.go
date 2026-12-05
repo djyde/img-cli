@@ -242,6 +242,27 @@ func (a *App) stdinIsTerminal() bool {
 	return ok && term.IsTerminal(int(f.Fd()))
 }
 
+// readPrompt runs a blocking terminal read and returns early with ctx's error
+// when ctx ends. main turns Ctrl+C into a context cancel rather than exiting,
+// so a plain blocking read would ignore it.
+func readPrompt(ctx context.Context, read func() (string, error)) (string, error) {
+	type result struct {
+		s   string
+		err error
+	}
+	done := make(chan result, 1)
+	go func() {
+		s, err := read()
+		done <- result{s, err}
+	}()
+	select {
+	case r := <-done:
+		return r.s, r.err
+	case <-ctx.Done():
+		return "", ctx.Err()
+	}
+}
+
 func (a *App) stderrIsTerminal() bool {
 	f, ok := a.Err.(*os.File)
 	return ok && term.IsTerminal(int(f.Fd()))

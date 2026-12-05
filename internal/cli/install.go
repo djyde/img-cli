@@ -202,7 +202,7 @@ func (a *App) install(ctx context.Context, spec string, yes, update bool) (*prov
 	// Same content: still record the new commit, but report no change.
 	same := update && bytes.Equal(stripSource(old), data)
 	if !same && remoteSpec(spec) && (!update || !slices.Equal(oldHosts, p.KeyHosts())) {
-		if err := a.confirmInstall(p, spec, commit, oldHosts, yes); err != nil {
+		if err := a.confirmInstall(ctx, p, spec, commit, oldHosts, yes); err != nil {
 			return nil, false, err
 		}
 	}
@@ -223,7 +223,7 @@ func (a *App) install(ctx context.Context, spec string, yes, update bool) (*prov
 
 // confirmInstall shows what a third-party file is and where it sends the
 // API key, and asks before installing it.
-func (a *App) confirmInstall(p *provider.Provider, spec, commit string, oldHosts []string, yes bool) error {
+func (a *App) confirmInstall(ctx context.Context, p *provider.Provider, spec, commit string, oldHosts []string, yes bool) error {
 	w := a.Err
 	from := spec
 	if commit != "" {
@@ -252,7 +252,13 @@ func (a *App) confirmInstall(p *provider.Provider, spec, commit string, oldHosts
 		return usagef("pass --yes to install %s without being asked", p.Name)
 	}
 	fmt.Fprint(w, "Install it? [y/N] ")
-	line, _ := bufio.NewReader(a.In).ReadString('\n')
+	line, _ := readPrompt(ctx, func() (string, error) {
+		return bufio.NewReader(a.In).ReadString('\n')
+	})
+	if ctx.Err() != nil {
+		fmt.Fprintln(w)
+		return ctx.Err()
+	}
 	if ans := strings.ToLower(strings.TrimSpace(line)); ans != "y" && ans != "yes" {
 		return usagef("not installed")
 	}

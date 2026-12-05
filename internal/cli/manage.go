@@ -161,7 +161,7 @@ Keys are looked up in $IMG_CLI_<NAME>_KEY, then the provider's own variable
 		Example: `  ` + config.App + ` provider login vibetoken
   echo "$KEY" | ` + config.App + ` provider login grsai`,
 		Args: cobra.ExactArgs(1),
-		RunE: func(_ *cobra.Command, args []string) error {
+		RunE: func(cmd *cobra.Command, args []string) error {
 			name := args[0]
 			set, err := a.providers()
 			if err != nil {
@@ -174,7 +174,7 @@ Keys are looked up in $IMG_CLI_<NAME>_KEY, then the provider's own variable
 			if err != nil {
 				return err
 			}
-			key, err := a.readKey(p)
+			key, err := a.readKey(cmd.Context(), p)
 			if err != nil {
 				return err
 			}
@@ -332,7 +332,7 @@ func (a *App) updateProviders(ctx context.Context, names []string, yes bool) err
 	return failed
 }
 
-func (a *App) readKey(p *provider.Provider) (string, error) {
+func (a *App) readKey(ctx context.Context, p *provider.Provider) (string, error) {
 	var key string
 	if f, ok := a.In.(*os.File); ok && term.IsTerminal(int(f.Fd())) {
 		hint := ""
@@ -340,12 +340,22 @@ func (a *App) readKey(p *provider.Provider) (string, error) {
 			hint = " from " + p.Auth.KeyURL
 		}
 		fmt.Fprintf(a.Err, "Paste your %s API key%s (input is hidden): ", p.DisplayName(), hint)
-		b, err := term.ReadPassword(int(f.Fd()))
-		fmt.Fprintln(a.Err)
+		state, err := term.GetState(int(f.Fd()))
 		if err != nil {
 			return "", err
 		}
-		key = string(b)
+		key, err = readPrompt(ctx, func() (string, error) {
+			b, err := term.ReadPassword(int(f.Fd()))
+			return string(b), err
+		})
+		fmt.Fprintln(a.Err)
+		if ctx.Err() != nil {
+			// ReadPassword hid the input and was cut off before turning echo back on.
+			_ = term.Restore(int(f.Fd()), state)
+		}
+		if err != nil {
+			return "", err
+		}
 	} else {
 		b, err := io.ReadAll(io.LimitReader(a.In, 8192))
 		if err != nil {
