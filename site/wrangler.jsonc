@@ -11,5 +11,8 @@
   "routes": [{ "pattern": "vt-cli.lutaonan.com", "custom_domain": true }],
   // With routes set, workers.dev is off, and preview URLs follow it unless enabled here.
   // They give each pull request build its own *.workers.dev URL.
-  "preview_urls": true
+  "preview_urls": true,
+  // Pull request builds run `wrangler preview`, which requires this block. Previews need no
+  // settings of their own: the Worker only serves static assets.
+  "previews": {}
 }
