@@ -171,6 +171,7 @@ export const langs = {
         stability: { body: "Stable Image Ultra, Core, and SD 3.5 images, and Stable Audio music.", kinds: ["image", "music"] },
         ideogram: { body: "Images with crisp text, editing, style references, and transparency.", kinds: ["image"] },
         minimax: { body: "MiniMax H3 and Hailuo video, H3-Image, speech-2.8 voices, and Music 3.0.", kinds: ["image", "video", "speech", "music"] },
+        volcengine: { body: "Seedream images, Seedance video up to 4K, and Seed-Audio speech, straight from ByteDance's cloud.", kinds: ["image", "video", "speech"] },
       } as Record<string, { body: string; kinds: string[] }>,
       write: {
         title: "Write your own provider",
@@ -317,6 +318,7 @@ export const langs = {
         stability: { body: "Stable Image Ultra、Core、SD 3.5 图像和 Stable Audio 音乐。", kinds: ["image", "music"] },
         ideogram: { body: "擅长文字渲染的图像，支持编辑、风格参考和透明背景。", kinds: ["image"] },
         minimax: { body: "MiniMax H3 与海螺视频、H3-Image 图像、speech-2.8 语音和 Music 3.0 音乐。", kinds: ["image", "video", "speech", "music"] },
+        volcengine: { body: "字节跳动官方的 Seedream 图像、最高 4K 的 Seedance 视频和 Seed-Audio 语音。", kinds: ["image", "video", "speech"] },
       } as Record<string, { body: string; kinds: string[] }>,
       write: {
         title: "编写自己的 provider",
