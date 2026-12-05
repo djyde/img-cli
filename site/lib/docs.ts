@@ -128,3 +128,10 @@ export function getDoc(lang: Lang, slug: string): Doc {
   const toc = [...html.matchAll(/<h2 id="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => ({ id: m[1], title: m[2].replace(/<[^>]+>/g, "").replace(/&amp;/g, "&") }));
   return { slug, title, lead, html, toc };
 }
+
+// The first questions of docs/faq.md, for the home page: each "## " heading
+// and the paragraph under it, with links resolved like the docs pages.
+export function faqItems(lang: Lang, count: number): { q: string; html: string }[] {
+  const file = docFile(lang, pages.find((p) => p.slug === "faq")!);
+  return [...source(file).matchAll(/^## (.+)\n+([\s\S]*?)(?=\n## |\s*$)/gm)].slice(0, count).map((m) => ({ q: m[1], html: md.render(m[2].trim(), { file }) }));
+}
