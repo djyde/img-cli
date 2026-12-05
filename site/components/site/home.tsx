@@ -36,33 +36,6 @@ export function Home({ lang }: { lang: Lang }) {
             secondaryAction={<AgentInstall copy={l.agentInstall} prompt={agentPrompt(lang)} />}
           />
 
-        <section className={styles.section} aria-labelledby="demo-title">
-          <div className={styles.sectionHead}>
-            <h2 id="demo-title" className={styles.h2}>
-              {l.demo.title}
-            </h2>
-            <p className={styles.lead}>{l.demo.description}</p>
-          </div>
-          <Showcase copy={l.demo} alts={l.hero.alts} />
-        </section>
-
-        <section className={styles.section} id="services" aria-labelledby="services-title">
-          <div className={styles.sectionHead}>
-            <h2 id="services-title" className={styles.h2}>
-              {l.services.title}
-            </h2>
-            <p className={styles.lead}>{l.services.description}</p>
-          </div>
-          <div className={styles.cards}>
-            {[...l.services.cards, l.services.own].map((c) => (
-              <a key={c.slug} className={styles.card} data-own={c === l.services.own ? "" : undefined} href={c === l.services.own ? "#plugins" : `${l.docsBase}providers/`}>
-                <span className={styles.cardVendor}>{c.vendor}</span>
-                <span className={styles.cardBody}>{c.body}</span>
-              </a>
-            ))}
-          </div>
-        </section>
-
         <section className={styles.section} id="start" aria-labelledby="start-title">
           <div className={styles.sectionHead}>
             <h2 id="start-title" className={styles.h2}>
@@ -83,23 +56,6 @@ export function Home({ lang }: { lang: Lang }) {
             <a className={styles.textLink} href={`${l.docsBase}quickstart/`}>
               {l.start.link} <span aria-hidden="true">→</span>
             </a>
-          </div>
-        </section>
-
-        <section className={styles.section} aria-labelledby="features-title">
-          <div className={styles.sectionHead}>
-            <h2 id="features-title" className={styles.h2}>
-              {l.features.title}
-            </h2>
-            <p className={styles.lead}>{l.features.description}</p>
-          </div>
-          <div className={styles.steps}>
-            {l.features.items.map((item) => (
-              <div key={item.title} className={styles.step} data-plain="">
-                <h3 className={styles.h3}>{item.title}</h3>
-                <p className={styles.featureBody}>{item.description}</p>
-              </div>
-            ))}
           </div>
         </section>
 
@@ -127,6 +83,50 @@ export function Home({ lang }: { lang: Lang }) {
               <CodeBlock code={installCommands.go} html={highlightLines(installCommands.go, "sh")} filename="Terminal" language="sh" />
             </TabsContent>
           </Tabs>
+        </section>
+
+        <section className={styles.section} aria-labelledby="demo-title">
+          <div className={styles.sectionHead}>
+            <h2 id="demo-title" className={styles.h2}>
+              {l.demo.title}
+            </h2>
+            <p className={styles.lead}>{l.demo.description}</p>
+          </div>
+          <Showcase copy={l.demo} alts={l.hero.alts} />
+        </section>
+
+        <section className={styles.section} id="services" aria-labelledby="services-title">
+          <div className={styles.sectionHead}>
+            <h2 id="services-title" className={styles.h2}>
+              {l.services.title}
+            </h2>
+            <p className={styles.lead}>{l.services.description}</p>
+          </div>
+          <div className={styles.cards}>
+            {[...l.services.cards, l.services.own].map((c) => (
+              <a key={c.slug} className={styles.card} data-own={c === l.services.own ? "" : undefined} href={c === l.services.own ? "#plugins" : `${l.docsBase}providers/`}>
+                <span className={styles.cardVendor}>{c.name}</span>
+                <span className={styles.cardBody}>{c.body}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+
+        <section className={styles.section} aria-labelledby="features-title">
+          <div className={styles.sectionHead}>
+            <h2 id="features-title" className={styles.h2}>
+              {l.features.title}
+            </h2>
+            <p className={styles.lead}>{l.features.description}</p>
+          </div>
+          <div className={styles.steps}>
+            {l.features.items.map((item) => (
+              <div key={item.title} className={styles.step} data-plain="">
+                <h3 className={styles.h3}>{item.title}</h3>
+                <p className={styles.featureBody}>{item.description}</p>
+              </div>
+            ))}
+          </div>
         </section>
 
         <section className={`${styles.section} ${styles.split}`} id="plugins" aria-labelledby="plugins-title">
