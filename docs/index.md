@@ -2,7 +2,7 @@
 
 [中文](zh-CN/index.md)
 
-img-cli is one command line for every image, video, and speech API. Each vendor is a provider plugin, so the commands, flags, and output stay the same whichever one you use.
+img-cli is one command line for every image, video, speech, and music API. Each vendor is a provider plugin, so the commands, flags, and output stay the same whichever one you use.
 
 ## Quick start
 

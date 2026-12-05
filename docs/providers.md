@@ -13,6 +13,7 @@ A provider is a plugin that connects img-cli to one vendor. This page covers ins
 | `grsai` | [Grsai](https://grsai.ai) | Nano Banana image models. Has a mainland China host. |
 | `laozhang` | [LaoZhang API](https://docs.laozhang.ai) | Gemini, GPT Image, Muse video, and MiniMax H3. |
 | `aihubmix` | [AIHubMix](https://aihubmix.com) | Image and video models from many labs. Models and their parameters come from the API. Prices in USD. Turn on async tasks in the console first. |
+| `elevenlabs` | [ElevenLabs](https://elevenlabs.io) | Text to speech and music. `img-cli voices elevenlabs` lists the voices of your account; without `--voice` the voice is George. `--format` takes ElevenLabs formats such as `mp3_44100_128` or `wav_44100`. |
 
 They ship inside the binary but are not active until you add them.
 

@@ -2,11 +2,11 @@
 
 [English](../introduction.md)
 
-img-cli 是一个命令行工具，可以通过任意 AI 厂商生成图像、视频和语音。命令只设计一次；每家厂商以一个 provider 文件的形式接入，由它把命令适配到自己的 API。
+img-cli 是一个命令行工具，可以通过任意 AI 厂商生成图像、视频、语音和音乐。命令只设计一次；每家厂商以一个 provider 文件的形式接入，由它把命令适配到自己的 API。
 
 ## img-cli 是什么？
 
-img-cli 是一个独立的 Go 程序。它为每家厂商提供同样的三个命令 `image`、`video` 和 `speech`，同样的参数，同样的输出。一个 provider 插件就是一个 TOML 文件，告诉它如何调用某一家厂商。官方插件覆盖了 VibeToken、RouterBase、Grsai 和 LaoZhang API；其他任何 API，你都可以自己写一个插件，不需要编译。
+img-cli 是一个独立的 Go 程序。它为每家厂商提供同样的四个命令 `image`、`video`、`speech` 和 `music`，同样的参数，同样的输出。一个 provider 插件就是一个 TOML 文件，告诉它如何调用某一家厂商。官方插件覆盖了 VibeToken、RouterBase、Grsai 和 LaoZhang API；其他任何 API，你都可以自己写一个插件，不需要编译。
 
 它的设计目标是：
 

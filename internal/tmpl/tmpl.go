@@ -26,11 +26,12 @@ var funcs = template.FuncMap{
 	"lower":    strings.ToLower,
 	"default":  defaultValue,
 	"urlquery": url.QueryEscape,
+	"mul":      mul,
 }
 
 // Funcs lists the template functions, for documentation and tests.
 func Funcs() []string {
-	return []string{"json", "upper", "lower", "default", "urlquery"}
+	return []string{"json", "upper", "lower", "default", "urlquery", "mul"}
 }
 
 // toJSON encodes v as JSON. nil, nil pointers, and empty strings become null.
@@ -62,6 +63,45 @@ func defaultValue(def, v any) any {
 		return def
 	}
 	return v
+}
+
+// mul multiplies numbers, such as seconds into milliseconds:
+// {{mul .Duration 1000}}. An unset value stays nil, so it renders as null.
+func mul(a, b any) (any, error) {
+	x, xInt, xSet, err := number(a)
+	if err != nil {
+		return nil, err
+	}
+	y, yInt, ySet, err := number(b)
+	if err != nil || !xSet || !ySet {
+		return nil, err
+	}
+	if xInt && yInt {
+		return int64(x * y), nil
+	}
+	return x * y, nil
+}
+
+// number reads an int or float, following pointers. set is false for nil.
+func number(v any) (f float64, isInt, set bool, err error) {
+	rv := reflect.ValueOf(v)
+	for rv.IsValid() && rv.Kind() == reflect.Pointer {
+		if rv.IsNil() {
+			return 0, false, false, nil
+		}
+		rv = rv.Elem()
+	}
+	switch {
+	case !rv.IsValid():
+		return 0, false, false, nil
+	case rv.CanInt():
+		return float64(rv.Int()), true, true, nil
+	case rv.CanUint():
+		return float64(rv.Uint()), true, true, nil
+	case rv.CanFloat():
+		return rv.Float(), false, true, nil
+	}
+	return 0, false, false, fmt.Errorf("mul: %v is not a number", v)
 }
 
 func execute(name, src string, data any) ([]byte, error) {

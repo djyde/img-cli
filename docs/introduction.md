@@ -2,11 +2,11 @@
 
 [中文](zh-CN/introduction.md)
 
-img-cli is a command line for generating images, video, and speech through any AI vendor. The commands are designed once; each vendor plugs in as a provider file that adapts them to its API.
+img-cli is a command line for generating images, video, speech, and music through any AI vendor. The commands are designed once; each vendor plugs in as a provider file that adapts them to its API.
 
 ## What is img-cli?
 
-img-cli is a single Go binary. It gives every vendor the same three commands, `image`, `video`, and `speech`, the same flags, and the same output. A provider plugin, one TOML file, tells it how to call one vendor. Official plugins cover VibeToken, RouterBase, Grsai, and LaoZhang API, and you can write one for any other API without compiling anything.
+img-cli is a single Go binary. It gives every vendor the same four commands, `image`, `video`, `speech`, and `music`, the same flags, and the same output. A provider plugin, one TOML file, tells it how to call one vendor. Official plugins cover VibeToken, RouterBase, Grsai, and LaoZhang API, and you can write one for any other API without compiling anything.
 
 It is built to be:
 

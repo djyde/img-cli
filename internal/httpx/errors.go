@@ -86,7 +86,23 @@ func parseError(status int, h http.Header, body []byte) *APIError {
 			}
 		}
 		if e.Message == "" && len(raw.Detail) > 0 {
-			e.Message = string(raw.Detail)
+			// FastAPI style: {"detail": {"code": "...", "message": "..."}}, or a string.
+			var inner struct {
+				Type      string `json:"type"`
+				Code      string `json:"code"`
+				Message   string `json:"message"`
+				RequestID string `json:"request_id"`
+			}
+			var s string
+			switch {
+			case json.Unmarshal(raw.Detail, &inner) == nil && inner.Message != "":
+				e.Type, e.Code, e.Message = inner.Type, first(inner.Code, e.Code), inner.Message
+				e.RequestID = first(inner.RequestID, e.RequestID)
+			case json.Unmarshal(raw.Detail, &s) == nil:
+				e.Message = s
+			default:
+				e.Message = string(raw.Detail)
+			}
 		}
 	}
 	// A numeric code that only repeats the HTTP status adds nothing.

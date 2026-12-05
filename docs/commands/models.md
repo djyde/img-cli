@@ -20,13 +20,13 @@ img-cli models show vibetoken:bytedance/seedance-2-t2v
 ## models list
 
 ```sh
-img-cli models list [--provider <name>] [--kind image|video|speech]
+img-cli models list [--provider <name>] [--kind image|video|speech|music]
 ```
 
 | Flag | Meaning |
 | - | - |
 | `--provider` | Only this provider |
-| `--kind` | Only this kind: `image`, `video`, or `speech` |
+| `--kind` | Only this kind: `image`, `video`, `speech`, or `music` |
 
 ## models show
 

@@ -22,10 +22,11 @@ const (
 	KindImage  = "image"
 	KindVideo  = "video"
 	KindSpeech = "speech"
+	KindMusic  = "music"
 )
 
 // Kinds lists the kinds in order.
-var Kinds = []string{KindImage, KindVideo, KindSpeech}
+var Kinds = []string{KindImage, KindVideo, KindSpeech, KindMusic}
 
 // Input is what a template or protocol receives. Empty and nil fields were
 // not passed by the user.
@@ -46,6 +47,9 @@ type Input struct {
 	Voice  string
 	Speed  *float64
 	Format string
+
+	Lyrics       string
+	Instrumental *bool
 
 	Refs       []*Media
 	FirstFrame *Media
@@ -253,20 +257,22 @@ func BuiltinNames() []string {
 
 // Param names, shared by flags, supports declarations, and validation.
 const (
-	ParamAspect     = "aspect"
-	ParamSize       = "size"
-	ParamResolution = "resolution"
-	ParamDuration   = "duration"
-	ParamN          = "n"
-	ParamSeed       = "seed"
-	ParamNegative   = "negative"
-	ParamAudio      = "audio"
-	ParamVoice      = "voice"
-	ParamSpeed      = "speed"
-	ParamFormat     = "format"
-	ParamRef        = "ref"
-	ParamFirstFrame = "first_frame"
-	ParamLastFrame  = "last_frame"
+	ParamAspect       = "aspect"
+	ParamSize         = "size"
+	ParamResolution   = "resolution"
+	ParamDuration     = "duration"
+	ParamN            = "n"
+	ParamSeed         = "seed"
+	ParamNegative     = "negative"
+	ParamAudio        = "audio"
+	ParamVoice        = "voice"
+	ParamSpeed        = "speed"
+	ParamFormat       = "format"
+	ParamLyrics       = "lyrics"
+	ParamInstrumental = "instrumental"
+	ParamRef          = "ref"
+	ParamFirstFrame   = "first_frame"
+	ParamLastFrame    = "last_frame"
 )
 
 // Given lists the parameters set on in with their values, in a fixed order.
@@ -289,6 +295,8 @@ func (in *Input) Given() []ParamValue {
 	add(ParamVoice, in.Voice != "", in.Voice)
 	add(ParamSpeed, in.Speed != nil, derefF(in.Speed))
 	add(ParamFormat, in.Format != "", in.Format)
+	add(ParamLyrics, in.Lyrics != "", in.Lyrics)
+	add(ParamInstrumental, in.Instrumental != nil, in.Instrumental != nil && *in.Instrumental)
 	add(ParamRef, len(in.Refs) > 0, len(in.Refs))
 	add(ParamFirstFrame, in.FirstFrame != nil, 1)
 	add(ParamLastFrame, in.LastFrame != nil, 1)

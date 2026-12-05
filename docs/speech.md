@@ -14,10 +14,11 @@ Speech results are always saved: to `-o`, or the current directory.
 
 ## Pick a voice
 
-`models show` lists the voices when the plugin declares them:
+`voices` lists the voice ids. Some providers list every voice of your account, including cloned ones; others list the voices of one model:
 
 ```sh
-img-cli models show vibetoken:minimax/speech-2.8-hd
+img-cli voices elevenlabs
+img-cli voices vibetoken:minimax/speech-2.8-hd
 ```
 
 Pass the voice id with `--voice`. Ids with spaces need quotes:

@@ -54,5 +54,5 @@ out/272c496cf2cc.jpg
 
 - 查找模型，并查看每个模型接受哪些参数：先运行 `img-cli models list`，再运行 `img-cli models show <provider>:<model>`。见[模型与参数](models.md)。
 - 换一个 provider，其他什么都不用改：`-m grsai:nano-banana-2.1`。
-- 生成视频和语音：[视频](video.md)、[语音](speech.md)。
+- 生成视频、语音和音乐：[视频](video.md)、[语音](speech.md)、[音乐](music.md)。
 - 接入一家还没有插件的厂商：[编写 provider](writing-providers.md)。

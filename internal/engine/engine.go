@@ -237,7 +237,7 @@ func (e *Engine) PollInterval(t *gen.Task) time.Duration {
 			return d
 		}
 	}
-	if t.Kind == gen.KindVideo {
+	if t.Kind == gen.KindVideo || t.Kind == gen.KindMusic {
 		return 5 * time.Second
 	}
 	return 3 * time.Second
@@ -276,12 +276,28 @@ func (e *Engine) line(name, src string, in *gen.Input) (method, path string, err
 
 // read fills t from a submit or poll response.
 func (e *Engine) read(a *provider.API, resp *httpx.Response, t *gen.Task, submit bool) error {
+	r := a.Result
+	async := a.Poll != ""
+	if r.OutputsBody {
+		if async {
+			return fmt.Errorf("%s: result.outputs_body needs an API without poll", e.Provider.Path)
+		}
+		mime := strings.TrimSpace(strings.SplitN(resp.Header.Get("Content-Type"), ";", 2)[0])
+		if len(resp.Body) > 0 && mime != "application/json" && !strings.HasPrefix(mime, "text/") {
+			t.Status, t.Outputs = gen.StatusSucceeded, []gen.Output{{Data: resp.Body, MIME: mime}}
+			return nil
+		}
+		t.Status = gen.StatusFailed
+		if v, err := tmpl.Decode(resp.Body); err == nil {
+			t.Error = tmpl.Str(v, r.Error)
+		}
+		t.Error = firstNonEmpty(t.Error, "the response has no file: "+short(resp.Body))
+		return nil
+	}
 	v, err := tmpl.Decode(resp.Body)
 	if err != nil {
 		return fmt.Errorf("decode response: %w", err)
 	}
-	r := a.Result
-	async := a.Poll != ""
 	if async && submit {
 		if r.ID == "" {
 			return fmt.Errorf("%s: an API with poll needs result.id", e.Provider.Path)
@@ -381,6 +397,40 @@ func firstNonEmpty(vals ...string) string {
 		}
 	}
 	return ""
+}
+
+// Voice is one voice of the user's account.
+type Voice struct {
+	ID   string `json:"id"`
+	Name string `json:"name,omitempty"`
+}
+
+// Voices lists the voices of the user's account.
+func (e *Engine) Voices(ctx context.Context) ([]Voice, error) {
+	vs := e.Provider.Voices
+	if vs == nil {
+		return nil, errors.ErrUnsupported
+	}
+	resp, err := e.Client.Do(ctx, httpx.Request{Method: http.MethodGet, Path: vs.Get, Idempotent: true})
+	if err != nil {
+		return nil, err
+	}
+	v, err := tmpl.Decode(resp.Body)
+	if err != nil {
+		return nil, fmt.Errorf("decode voices: %w", err)
+	}
+	items := vs.Items + "[]"
+	if vs.Items == "" {
+		items = "[]"
+	}
+	idPath, namePath := firstNonEmpty(vs.ID, "id"), firstNonEmpty(vs.Name, "name")
+	var out []Voice
+	for _, it := range tmpl.Extract(v, items) {
+		if id := tmpl.Str(it, idPath); id != "" {
+			out = append(out, Voice{ID: id, Name: tmpl.Str(it, namePath)})
+		}
+	}
+	return out, nil
 }
 
 // Balance reads the account balance.

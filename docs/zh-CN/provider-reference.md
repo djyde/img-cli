@@ -46,7 +46,7 @@ cn = "https://grsai.dakka.com.cn"
 | `submit` | `"METHOD /path"`，是模板。发起生成。 |
 | `body` | JSON 请求体模板。没有请求体的请求可以省略。 |
 | `poll` | `"METHOD /path"`，是模板。查询 task。同步 API 省略。 |
-| `poll_every` | 两次轮询的间隔，例如 `"10s"`。图像和语音默认 3s，视频默认 5s。 |
+| `poll_every` | 两次轮询的间隔，例如 `"10s"`。图像和语音默认 3s，视频和音乐默认 5s。 |
 | `media` | API 对输入文件只接受公开 URL 时设为 `"url"`；此时本地文件会被拒绝。 |
 | `idempotency` | 请求头名称，用于 API 按其中的 key 对提交去重的情况。设置后 img-cli 每次提交都发送一个新的 UUID，并在网络错误和服务器错误后重试提交。不设置时，提交从不重试。 |
 
@@ -63,6 +63,7 @@ cn = "https://grsai.dakka.com.cn"
 | `outputs` | | 结果 URL 的路径。 |
 | `outputs_auth` | | 下载结果 URL 需要 API key 时设为 `true`。key 仍然只发往 `base_url` 的主机。 |
 | `outputs_base64` | | 结果数据的路径，格式为 base64 或 `data:` URI。 |
+| `outputs_body` | | 响应体本身就是结果文件（例如音频）时设为 `true`。只能用于没有 `poll` 的 API。如果响应是 JSON 或文本，视为失败，错误信息取 `error`。 |
 | `error` | | 错误信息的路径。 |
 | `cost` | | 费用的路径，是以 `currency` 为单位的数字。 |
 
@@ -86,6 +87,7 @@ cn = "https://grsai.dakka.com.cn"
 | `upper`, `lower` | 转换大小写。 |
 | `default` | `{{default "x" .V}}` 的结果是 `.V`；`.V` 为空时是 `"x"`。 |
 | `urlquery` | 按查询字符串转义。 |
+| `mul` | 数字相乘：`{{mul .Duration 1000}}` 把秒换成毫秒。未设置的值保持为空。 |
 
 Go 的内置函数同样可用：`if`、`with`、`range`、`or`、`and`、`eq`、`print`、`len`、`index`。
 
@@ -93,7 +95,7 @@ Go 的内置函数同样可用：`if`、`with`、`range`、`or`、`and`、`eq`�
 
 | 字段 | 类型 | 来源 |
 | - | - | - |
-| `.Kind` | string | `image`、`video` 或 `speech` |
+| `.Kind` | string | `image`、`video`、`speech` 或 `music` |
 | `.Model` | string | 模型 id，不含 provider |
 | `.Prompt` | string | prompt；对语音而言是要朗读的文字 |
 | `.Negative` | string | `--negative` |
@@ -104,6 +106,8 @@ Go 的内置函数同样可用：`if`、`with`、`range`、`or`、`and`、`eq`�
 | `.Audio` | 布尔值或 nil | `--audio` |
 | `.Voice`, `.Format` | string | `--voice`、`--format` |
 | `.Speed` | 数字或 nil | `--speed` |
+| `.Lyrics` | string | `--lyrics`，`@文件` 已读成文本 |
+| `.Instrumental` | 布尔值或 nil | `--instrumental` |
 | `.Refs` | 文件列表 | `--ref` |
 | `.FirstFrame`, `.LastFrame` | 文件或 nil | `--first-frame`、`--last-frame` |
 | `.Fields` | map | 模型的 `fields` |
@@ -128,14 +132,14 @@ Go 的内置函数同样可用：`if`、`with`、`range`、`or`、`and`、`eq`�
 | 键 | 含义 |
 | - | - |
 | `id` | 模型 id，按厂商的写法。 |
-| `kind` | `image`、`video` 或 `speech`。 |
+| `kind` | `image`、`video`、`speech` 或 `music`。 |
 | `api` | 一个 `[apis]` 名称或内置协议。 |
 | `supports` | 模型接受的参数；见下文。 |
 | `fields` | 每个模型自己的模板取值，通过 `.Fields.<key>` 读取。通常是不同模型之间不一样的厂商字段名。 |
 
 ### `supports`
 
-键是参数名，用下划线连接：`aspect`、`size`、`resolution`、`duration`、`n`、`seed`、`negative`、`audio`、`voice`、`speed`、`format`、`ref`、`first_frame`、`last_frame`。
+键是参数名，用下划线连接：`aspect`、`size`、`resolution`、`duration`、`n`、`seed`、`negative`、`audio`、`voice`、`speed`、`format`、`lyrics`、`instrumental`、`ref`、`first_frame`、`last_frame`。
 
 | 值 | 含义 |
 | - | - |
@@ -211,12 +215,23 @@ template = '''
 | `amount` | 金额的路径。 |
 | `currency` | 币种的路径；没有时使用顶层的 `currency`。 |
 
+## `[voices]`
+
+为 `img-cli voices <provider>` 列出用户账号里的音色。没有这个表时，`voices` 显示模型在 `supports.voice` 里列出的音色。
+
+| 键 | 含义 |
+| - | - |
+| `get` | 音色列表请求的路径。 |
+| `items` | 音色数组的路径；响应本身就是数组时留空。 |
+| `id` | 条目中音色 id 的路径。默认 `id`。 |
+| `name` | 条目中显示名称的路径。默认 `name`。 |
+
 ## `extends`
 
 带有 `extends = "<parent>"` 的 provider 以父 provider 为基础，并覆盖：
 
 - `title`、`base_url`、`currency`，以及它设置的每个 `[auth]` 键；
-- `[hosts]`、`[catalog]` 和 `[balance]`，按整个表覆盖；
+- `[hosts]`、`[catalog]`、`[balance]` 和 `[voices]`，按整个表覆盖；
 - 名称或 id 相同的 `[apis.<name>]` 和 `[[models]]` 条目；其他条目则追加。
 
 父 provider 必须已安装。

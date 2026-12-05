@@ -11,10 +11,10 @@ Paste this into your agent's instructions, such as `AGENTS.md` or `CLAUDE.md`:
 ```markdown
 ## Generating media with img-cli
 
-Use the `img-cli` CLI to generate images, video, and speech.
+Use the `img-cli` CLI to generate images, video, speech, and music.
 
 - Always pass `--json -q`. Results are JSON on stdout; errors are JSON on stderr.
-- Models are `provider:model`. List them with `img-cli models list --kind <image|video|speech> --json`,
+- Models are `provider:model`. List them with `img-cli models list --kind <image|video|speech|music> --json`,
   and read the flags a model accepts with `img-cli models show <provider:model> --json`.
 - Use only the flags in the model's `supports`. Common ones: `--aspect 16:9`, `--size 2K`,
   `--resolution 720p`, `--duration 5`, `--ref <url-or-file>` (repeatable), `--first-frame`.

@@ -42,17 +42,17 @@ func (w *waitOpts) register(f *pflag.FlagSet, withNoWait bool) {
 }
 
 type genOpts struct {
-	model, prompt, negative, aspect, size, resolution, voice, format string
-	firstFrame, lastFrame                                            string
-	refs                                                             []string
-	duration, n, seed                                                int
-	speed                                                            float64
-	audio                                                            bool
-	wait                                                             waitOpts
+	model, prompt, negative, aspect, size, resolution, voice, format, lyrics string
+	firstFrame, lastFrame                                                    string
+	refs                                                                     []string
+	duration, n, seed                                                        int
+	speed                                                                    float64
+	audio, instrumental                                                      bool
+	wait                                                                     waitOpts
 }
 
 func (a *App) newGenCmds() []*cobra.Command {
-	return []*cobra.Command{a.newGenCmd(gen.KindImage), a.newGenCmd(gen.KindVideo), a.newGenCmd(gen.KindSpeech)}
+	return []*cobra.Command{a.newGenCmd(gen.KindImage), a.newGenCmd(gen.KindVideo), a.newGenCmd(gen.KindSpeech), a.newGenCmd(gen.KindMusic)}
 }
 
 func (a *App) newGenCmd(kind string) *cobra.Command {
@@ -61,6 +61,7 @@ func (a *App) newGenCmd(kind string) *cobra.Command {
 		gen.KindImage:  "Generate images",
 		gen.KindVideo:  "Generate a video",
 		gen.KindSpeech: "Turn text into speech",
+		gen.KindMusic:  "Compose music",
 	}[kind]
 	examples := map[string]string{
 		gen.KindImage: `  ` + config.App + ` image -m vibetoken:bytedance/seedream-5.0-flash "a red apple" --aspect 16:9 -o out/
@@ -68,6 +69,8 @@ func (a *App) newGenCmd(kind string) *cobra.Command {
 		gen.KindVideo: `  ` + config.App + ` video -m vibetoken:bytedance/seedance-2-t2v "a cat playing piano" --duration 5 --aspect 16:9
   ` + config.App + ` video -m laozhang:MiniMax-H3 "camera zooms out" --first-frame https://example.com/a.png --resolution 768p --duration 6`,
 		gen.KindSpeech: `  ` + config.App + ` speech -m vibetoken:minimax/speech-2.8-hd "你好" --voice English_Graceful_Lady -o hello.mp3`,
+		gen.KindMusic: `  ` + config.App + ` music -m elevenlabs:music_v2_5 "lofi piano, rainy night" --duration 30 --instrumental -o lofi.mp3
+  ` + config.App + ` music -m elevenlabs:music_v2_5 "upbeat synth pop" --lyrics @lyrics.txt -o song.mp3`,
 	}[kind]
 	cmd := &cobra.Command{
 		Use:   kind + " [prompt...]",
@@ -108,6 +111,12 @@ files (--ref, --first-frame, --last-frame) are URLs or local files.`,
 	case gen.KindSpeech:
 		f.StringVar(&o.voice, "voice", "", "voice id")
 		f.Float64Var(&o.speed, "speed", 0, "speaking speed, such as 1.2")
+		f.StringVar(&o.format, "format", "", "audio format, such as mp3 or wav")
+	case gen.KindMusic:
+		f.IntVar(&o.duration, "duration", 0, "length in whole seconds")
+		f.StringVar(&o.lyrics, "lyrics", "", "lyrics to sing, or @file to read them from a file")
+		f.BoolVar(&o.instrumental, "instrumental", false, "no vocals")
+		f.IntVar(&o.seed, "seed", 0, "random seed")
 		f.StringVar(&o.format, "format", "", "audio format, such as mp3 or wav")
 	}
 	o.wait.register(f, kind != gen.KindSpeech)
@@ -182,6 +191,17 @@ func (a *App) buildInput(cmd *cobra.Command, kind string, args []string, o *genO
 	}
 	if f.Changed("speed") {
 		in.Speed = &o.speed
+	}
+	if f.Changed("instrumental") {
+		in.Instrumental = &o.instrumental
+	}
+	in.Lyrics = o.lyrics
+	if name, ok := strings.CutPrefix(o.lyrics, "@"); ok {
+		b, err := os.ReadFile(name)
+		if err != nil {
+			return nil, usagef("--lyrics: %v", err)
+		}
+		in.Lyrics = strings.TrimSpace(string(b))
 	}
 	if in.Resolution != "" {
 		in.Resolution = strings.ToLower(in.Resolution)
@@ -404,6 +424,10 @@ func ext(mimeType, rawURL string) string {
 		return ".jpg"
 	case "audio/mpeg":
 		return ".mp3"
+	case "audio/wave", "audio/wav", "audio/x-wav": // audio/wave is what Go sniffs
+		return ".wav"
+	case "application/ogg", "audio/ogg", "audio/opus":
+		return ".ogg"
 	}
 	if exts, _ := mime.ExtensionsByType(mimeType); len(exts) > 0 {
 		return exts[0]

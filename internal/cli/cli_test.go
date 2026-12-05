@@ -65,6 +65,20 @@ func (f *fakeVendor) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		default:
 			io.WriteString(w, `{"task":{"state":"ok","cost":0.5,"files":[{"url":"http://`+r.Host+`/media/a.png"}]}}`)
 		}
+	case r.Method == http.MethodPost && r.URL.Path == "/music":
+		var body map[string]any
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		f.bodies = append(f.bodies, body)
+		if body["prompt"] == "fail" {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusOK)
+			io.WriteString(w, `{"detail":{"message":"no songs about that"}}`)
+			return
+		}
+		w.Header().Set("Content-Type", "audio/mpeg")
+		io.WriteString(w, "ID3song")
+	case r.Method == http.MethodGet && r.URL.Path == "/voices":
+		io.WriteString(w, `{"voices":[{"voice_id":"v1","name":"Ann"},{"voice_id":"v2","name":"Bo"}]}`)
 	case r.Method == http.MethodPost && r.URL.Path == "/v1beta/models/gem:generateContent":
 		io.WriteString(w, `{"candidates":[{"content":{"parts":[
 			{"thought":true,"inlineData":{"mimeType":"image/png","data":"eA=="}},
@@ -112,6 +126,25 @@ supports = { aspect = ["1:1", "16:9"], ref = 1 }
 id = "gem"
 kind = "image"
 api = "gemini"
+
+[apis.music]
+submit = "POST /music"
+body = '''{"prompt": {{json .Prompt}}, "ms": {{json (mul .Duration 1000)}}, "lyrics": {{json .Lyrics}}, "inst": {{json .Instrumental}}}'''
+
+[apis.music.result]
+outputs_body = true
+error = "detail.message"
+
+[[models]]
+id = "song"
+kind = "music"
+api = "music"
+supports = { duration = "3..60", lyrics = true, instrumental = true }
+
+[voices]
+get = "/voices"
+items = "voices"
+id = "voice_id"
 `
 
 func setup(t *testing.T) (*fakeVendor, string) {
@@ -234,6 +267,42 @@ func TestBuiltinGeminiSavesInlineImage(t *testing.T) {
 	}
 }
 
+// A music model whose API answers with the audio itself: the duration is sent
+// in milliseconds, lyrics come from a file, and unset flags are left out.
+func TestMusicSavesResponseBody(t *testing.T) {
+	f, dir := setup(t)
+	lyrics := filepath.Join(dir, "lyrics.txt")
+	os.WriteFile(lyrics, []byte("la la\nla\n"), 0o600)
+	outFile := filepath.Join(dir, "song.mp3")
+	code, _, stderr := run(t, "music", "-m", "fake:song", "pop", "--duration", "12", "--lyrics", "@"+lyrics, "-o", outFile)
+	if code != 0 {
+		t.Fatalf("exit %d\n%s", code, stderr)
+	}
+	got, _ := json.Marshal(f.bodies[0])
+	if want := `{"lyrics":"la la\nla","ms":12000,"prompt":"pop"}`; string(got) != want {
+		t.Errorf("body = %s, want %s", got, want)
+	}
+	if b, _ := os.ReadFile(outFile); string(b) != "ID3song" {
+		t.Errorf("saved %q", b)
+	}
+	// A JSON answer is a failure with the vendor's message, not a saved file.
+	code, _, stderr = run(t, "music", "-m", "fake:song", "fail", "-o", dir)
+	if code != ExitGenerationFailed || !strings.Contains(stderr, "no songs about that") {
+		t.Fatalf("exit %d\n%s", code, stderr)
+	}
+}
+
+func TestVoicesListsAccountVoices(t *testing.T) {
+	setup(t)
+	code, stdout, stderr := run(t, "voices", "fake", "--json")
+	if code != 0 {
+		t.Fatalf("exit %d\n%s", code, stderr)
+	}
+	if want := `[{"id":"v1","name":"Ann"},{"id":"v2","name":"Bo"}]`; strings.Join(strings.Fields(stdout), "") != want {
+		t.Errorf("voices = %s, want %s", stdout, want)
+	}
+}
+
 // Every official provider file must install, resolve, and render a request.
 func TestOfficialProvidersRender(t *testing.T) {
 	t.Setenv("IMG_CLI_CONFIG_DIR", t.TempDir())
@@ -246,6 +315,8 @@ func TestOfficialProvidersRender(t *testing.T) {
 		{"image", "-m", "grsai:nano-banana-2.1", "p", "--aspect", "16:9", "--ref", "https://x/a.png"},
 		{"video", "-m", "laozhang:MiniMax-H3", "p", "--resolution", "768p", "--duration", "5", "--first-frame", "https://x/f.png"},
 		{"image", "-m", "laozhang:gemini-nano-banana-2.1", "p", "--size", "2K"},
+		{"speech", "-m", "elevenlabs:eleven_v4", "p", "--voice", "v1", "--format", "WAV_44100", "--speed", "1.1"},
+		{"music", "-m", "elevenlabs:music_v2_5", "p", "--duration", "30", "--instrumental", "--format", "mp3_44100_128"},
 	} {
 		code, stdout, stderr := run(t, append(c, "--dry-run")...)
 		if code != 0 || !strings.Contains(stdout, `"dry_run": true`) {

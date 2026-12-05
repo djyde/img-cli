@@ -1,6 +1,6 @@
 # img-cli
 
-One command line for every image, video, and speech API. The commands and flags are the same for every vendor; each vendor is a provider plugin, a single TOML file that adapts them to its API.
+One command line for every image, video, speech, and music API. The commands and flags are the same for every vendor; each vendor is a provider plugin, a single TOML file that adapts them to its API.
 
 ```sh
 img-cli provider add vibetoken           # install a provider plugin
@@ -47,12 +47,12 @@ go install github.com/djyde/img-cli/cmd/img-cli@latest
 
 ## Why img-cli
 
-- **One CLI for every vendor.** `image`, `video`, and `speech` take the same flags everywhere. Switching vendors means changing `-m`.
+- **One CLI for every vendor.** `image`, `video`, `speech`, and `music` take the same flags everywhere. Switching vendors means changing `-m`.
 - **Providers are plugins.** A provider is one TOML file: a request template and where the answer is. No code, no build. Install one from a name, a file, or a URL.
 - **Checked before it's sent.** Each model declares the flags and values it accepts, so a wrong value fails at once, not after a paid request.
 - **Built for scripts and agents.** JSON output, stable exit codes, dry runs, local task records, and no double charges from retries.
 
-Official providers: `vibetoken`, `routerbase`, `grsai`, `laozhang`, `aihubmix`. Built-in protocols: OpenAI Images, OpenAI Videos, OpenAI Speech, and Gemini.
+Official providers: `vibetoken`, `routerbase`, `grsai`, `laozhang`, `aihubmix`, `elevenlabs`. Built-in protocols: OpenAI Images, OpenAI Videos, OpenAI Speech, and Gemini.
 
 ## Documentation
 
@@ -60,9 +60,9 @@ The full documentation is at <https://img-cli.dev/docs/>, and in [`docs/`](docs/
 
 - **Getting started:** [Introduction](docs/introduction.md), [Installation](docs/installation.md), [Authentication](docs/authentication.md), [Quickstart](docs/quickstart.md)
 - **Concepts:** [How it works](docs/how-it-works.md), [Models and parameters](docs/models.md), [Tasks and results](docs/tasks.md), [Output and exit codes](docs/output.md)
-- **Guides:** [Images](docs/images.md), [Video](docs/video.md), [Speech](docs/speech.md), [AI agents](docs/ai-agents.md), [Scripts and CI](docs/ci.md)
+- **Guides:** [Images](docs/images.md), [Video](docs/video.md), [Speech](docs/speech.md), [Music](docs/music.md), [AI agents](docs/ai-agents.md), [Scripts and CI](docs/ci.md)
 - **Plugins:** [Using providers](docs/providers.md), [Writing a provider](docs/writing-providers.md), [Provider file reference](docs/provider-reference.md)
-- **Commands:** [Overview](docs/commands/overview.md), [image](docs/commands/image.md), [video](docs/commands/video.md), [speech](docs/commands/speech.md), [provider](docs/commands/provider.md), [models](docs/commands/models.md), [task](docs/commands/task.md), [balance](docs/commands/balance.md)
+- **Commands:** [Overview](docs/commands/overview.md), [image](docs/commands/image.md), [video](docs/commands/video.md), [speech](docs/commands/speech.md), [music](docs/commands/music.md), [provider](docs/commands/provider.md), [models](docs/commands/models.md), [voices](docs/commands/voices.md), [task](docs/commands/task.md), [balance](docs/commands/balance.md)
 - **Resources:** [FAQ](docs/faq.md), [Troubleshooting](docs/troubleshooting.md)
 
 To work on img-cli itself, see [CONTRIBUTING.md](CONTRIBUTING.md).

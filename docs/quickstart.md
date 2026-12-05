@@ -54,5 +54,5 @@ out/272c496cf2cc.jpg
 
 - Find models and see which flags each one takes: `img-cli models list`, then `img-cli models show <provider>:<model>`. See [Models and parameters](models.md).
 - Switch providers without changing anything else: `-m grsai:nano-banana-2.1`.
-- Make video and speech: [Video](video.md), [Speech](speech.md).
+- Make video, speech, and music: [Video](video.md), [Speech](speech.md), [Music](music.md).
 - Connect a vendor that has no plugin yet: [Writing a provider](writing-providers.md).

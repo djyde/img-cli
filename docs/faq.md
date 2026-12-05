@@ -40,6 +40,6 @@ A command rejected by img-cli's checks (exit code 2) sends nothing. A task the v
 
 Yes. Each provider has its own key, so you can install both and pick one per command with `-m vibetoken:…` or `-m routerbase:…`.
 
-## Does it support 3D or music?
+## Does it support 3D?
 
-Not yet. img-cli generates images, video, and speech.
+Not yet. img-cli generates images, video, speech, and music.

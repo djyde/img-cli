@@ -27,7 +27,7 @@ img-cli models list                                   # every installed provider
 img-cli models list --provider grsai --kind image     # one provider, one kind
 ```
 
-Kinds are `image`, `video`, and `speech`.
+Kinds are `image`, `video`, `speech`, and `music`.
 
 ## What a model accepts
 

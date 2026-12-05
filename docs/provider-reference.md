@@ -46,7 +46,7 @@ One request shape. Models refer to it by name with `api = "<name>"`.
 | `submit` | `"METHOD /path"`, a template. Starts the generation. |
 | `body` | JSON body template. Omit for a request without a body. |
 | `poll` | `"METHOD /path"`, a template. Checks a task. Omit for a synchronous API. |
-| `poll_every` | Time between polls, such as `"10s"`. Default 3s for images and speech, 5s for video. |
+| `poll_every` | Time between polls, such as `"10s"`. Default 3s for images and speech, 5s for video and music. |
 | `media` | `"url"` when the API accepts only public URLs for input files; local files are then refused. |
 | `idempotency` | Header name, when the API deduplicates submits by a key in it. img-cli then sends a new UUID with each submit and retries the submit after network and server errors. Without it, submits are never retried. |
 
@@ -63,6 +63,7 @@ Where values are in the responses. Paths are dot-separated keys; `[]` steps into
 | `outputs` | | Path to result URLs. |
 | `outputs_auth` | | `true` when downloading result URLs needs the API key. The key is still sent only to `base_url`'s host. |
 | `outputs_base64` | | Path to result data, as base64 or `data:` URIs. |
+| `outputs_body` | | `true` when the response body is the file itself, such as audio. Only for an API without `poll`. A JSON or text response is a failure, with `error` as the message. |
 | `error` | | Path to the error message. |
 | `cost` | | Path to the cost, a number in `currency`. |
 
@@ -86,6 +87,7 @@ Templates are Go [`text/template`](https://pkg.go.dev/text/template).
 | `upper`, `lower` | Change case. |
 | `default` | `{{default "x" .V}}` is `.V`, or `"x"` when `.V` is empty. |
 | `urlquery` | Escape for a query string. |
+| `mul` | Multiply numbers: `{{mul .Duration 1000}}` turns seconds into milliseconds. An unset value stays empty. |
 
 Go's built-ins also work: `if`, `with`, `range`, `or`, `and`, `eq`, `print`, `len`, `index`.
 
@@ -93,7 +95,7 @@ Go's built-ins also work: `if`, `with`, `range`, `or`, `and`, `eq`, `print`, `le
 
 | Field | Type | From |
 | - | - | - |
-| `.Kind` | string | `image`, `video`, or `speech` |
+| `.Kind` | string | `image`, `video`, `speech`, or `music` |
 | `.Model` | string | model id, without the provider |
 | `.Prompt` | string | prompt; the text to speak, for speech |
 | `.Negative` | string | `--negative` |
@@ -104,6 +106,8 @@ Go's built-ins also work: `if`, `with`, `range`, `or`, `and`, `eq`, `print`, `le
 | `.Audio` | boolean or nil | `--audio` |
 | `.Voice`, `.Format` | string | `--voice`, `--format` |
 | `.Speed` | number or nil | `--speed` |
+| `.Lyrics` | string | `--lyrics`, with a `@file` already read |
+| `.Instrumental` | boolean or nil | `--instrumental` |
 | `.Refs` | list of files | `--ref` |
 | `.FirstFrame`, `.LastFrame` | file or nil | `--first-frame`, `--last-frame` |
 | `.Fields` | map | the model's `fields` |
@@ -128,14 +132,14 @@ Local files are read only when a template uses `.Base64` or `.DataURI`. Using th
 | Key | Meaning |
 | - | - |
 | `id` | Model id, as the vendor spells it. |
-| `kind` | `image`, `video`, or `speech`. |
+| `kind` | `image`, `video`, `speech`, or `music`. |
 | `api` | An `[apis]` name or a built-in protocol. |
 | `supports` | The flags the model accepts; see below. |
 | `fields` | Per-model values for templates, read as `.Fields.<key>`. Typically vendor field names that differ between models. |
 
 ### `supports`
 
-Keys are flag names with underscores: `aspect`, `size`, `resolution`, `duration`, `n`, `seed`, `negative`, `audio`, `voice`, `speed`, `format`, `ref`, `first_frame`, `last_frame`.
+Keys are flag names with underscores: `aspect`, `size`, `resolution`, `duration`, `n`, `seed`, `negative`, `audio`, `voice`, `speed`, `format`, `lyrics`, `instrumental`, `ref`, `first_frame`, `last_frame`.
 
 | Value | Means |
 | - | - |
@@ -211,12 +215,23 @@ If the detail request fails, img-cli warns and sends flags unchecked.
 | `amount` | Path to the amount. |
 | `currency` | Path to the currency; falls back to the top-level `currency`. |
 
+## `[voices]`
+
+Lists the voices of the user's account for `img-cli voices <provider>`. Without it, `voices` shows the voices a model lists in `supports.voice`.
+
+| Key | Meaning |
+| - | - |
+| `get` | Path of the voice list request. |
+| `items` | Path to the array of voices; empty when the response is the array. |
+| `id` | Path to the voice id within an item. Default `id`. |
+| `name` | Path to the display name within an item. Default `name`. |
+
 ## `extends`
 
 A provider with `extends = "<parent>"` starts from the parent and overrides:
 
 - `title`, `base_url`, `currency`, and each `[auth]` key that it sets;
-- `[hosts]`, `[catalog]`, and `[balance]` as whole tables;
+- `[hosts]`, `[catalog]`, `[balance]`, and `[voices]` as whole tables;
 - `[apis.<name>]` and `[[models]]` entries with the same name or id; others are added.
 
 The parent must be installed.

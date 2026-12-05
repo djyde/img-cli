@@ -13,6 +13,7 @@ provider 是把 img-cli 连接到某一家厂商的插件。本页介绍如何�
 | `grsai` | [Grsai](https://grsai.ai) | Nano Banana 图像模型。有中国大陆 host。 |
 | `laozhang` | [LaoZhang API](https://docs.laozhang.ai) | Gemini、GPT Image、Muse 视频和 MiniMax H3。 |
 | `aihubmix` | [AIHubMix](https://aihubmix.com) | 聚合多家图像和视频模型，模型及其参数来自 API，美元计费。需先在控制台开启异步任务。 |
+| `elevenlabs` | [ElevenLabs](https://elevenlabs.io) | 语音合成和音乐。`img-cli voices elevenlabs` 列出账号里的音色，不传 `--voice` 时为 George。`--format` 用 ElevenLabs 的格式，如 `mp3_44100_128` 或 `wav_44100`。 |
 
 它们随程序一起分发，但在你添加之前不会启用。
 

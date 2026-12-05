@@ -66,10 +66,10 @@ func (a *App) Run(ctx context.Context, args []string) int {
 func (a *App) newRoot() *cobra.Command {
 	root := &cobra.Command{
 		Use:   config.App,
-		Short: "Generate images, video, and speech with any provider",
-		Long: config.App + ` generates images, video, and speech through providers. The commands
-and flags are the same for every provider; each provider is a TOML file
-that adapts them to one vendor's API.
+		Short: "Generate images, video, speech, and music with any provider",
+		Long: config.App + ` generates images, video, speech, and music through providers.
+The commands and flags are the same for every provider; each provider is a
+TOML file that adapts them to one vendor's API.
 
   ` + config.App + ` provider add vibetoken                 # install a provider
   ` + config.App + ` provider login vibetoken               # save its API key
@@ -98,7 +98,7 @@ Exit codes: 0 ok, 1 error, 2 usage, 3 auth, 4 not found, 5 rate limited,
 		c.GroupID = "gen"
 		root.AddCommand(c)
 	}
-	for _, c := range []*cobra.Command{a.newProviderCmd(), a.newModelsCmd(), a.newTaskCmd(), a.newBalanceCmd()} {
+	for _, c := range []*cobra.Command{a.newProviderCmd(), a.newModelsCmd(), a.newVoicesCmd(), a.newTaskCmd(), a.newBalanceCmd()} {
 		c.GroupID = "manage"
 		root.AddCommand(c)
 	}

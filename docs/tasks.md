@@ -6,7 +6,7 @@ Every generation is a task. img-cli submits it, waits for it, saves its results,
 
 ## Waiting
 
-By default `image`, `video`, and `speech` wait until the task finishes, printing progress to stderr:
+By default `image`, `video`, `speech`, and `music` wait until the task finishes, printing progress to stderr:
 
 ```text
 submitted image task 272c496cf2cc (remote id 5d3d823c-…)

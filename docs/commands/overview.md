@@ -24,11 +24,13 @@ img-cli image -m grsai:nano-banana-2.1 "a fox" --json
 - [image](image.md): generate images
 - [video](video.md): generate a video
 - [speech](speech.md): turn text into speech
+- [music](music.md): compose music
 
 ### Manage
 
 - [provider](provider.md): install providers and save their API keys
 - [models](models.md): list models and what they support
+- [voices](voices.md): list the voices to pass to `--voice`
 - [task](task.md): check, wait for, and list tasks
 - [balance](balance.md): show account balances
 

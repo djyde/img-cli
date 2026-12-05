@@ -14,10 +14,11 @@ img-cli speech -m vibetoken:minimax/speech-2.8-hd "Welcome back." --voice Englis
 
 ## 选择音色
 
-如果插件声明了音色，`models show` 会列出它们：
+`voices` 会列出音色 id。有的 provider 能列出你账号里的全部音色，包括克隆的音色；其他的则列出某个模型的音色：
 
 ```sh
-img-cli models show vibetoken:minimax/speech-2.8-hd
+img-cli voices elevenlabs
+img-cli voices vibetoken:minimax/speech-2.8-hd
 ```
 
 用 `--voice` 传入音色 id。带空格的 id 需要加引号：

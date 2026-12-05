@@ -6,7 +6,7 @@ img-cli 把媒体生成拆成两部分：一个对所有厂商都相同的命令
 
 ## 命令行是固定的
 
-生成命令有三个：`image`、`video` 和 `speech`，共用一套参数：`--aspect`、`--size`、`--resolution`、`--duration`、`--ref`、`--first-frame`、`--voice` 等。每个参数只有一种格式：宽高比总是 `16:9` 这样，分辨率总是 `720p` 这样，时长总是整数秒。
+生成命令有四个：`image`、`video`、`speech` 和 `music`，共用一套参数：`--aspect`、`--size`、`--resolution`、`--duration`、`--ref`、`--first-frame`、`--voice` 等。每个参数只有一种格式：宽高比总是 `16:9` 这样，分辨率总是 `720p` 这样，时长总是整数秒。
 
 返回的内容也是固定的：一个 task，带有状态、结果文件、费用和错误信息。退出码对所有厂商都一样。
 

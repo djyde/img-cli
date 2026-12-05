@@ -5,9 +5,9 @@ import path from "node:path";
 import { github } from "./i18n";
 
 const dir = path.resolve(process.cwd(), "..", "providers");
-const order = ["vibetoken", "routerbase", "grsai", "laozhang", "aihubmix"];
+const order = ["vibetoken", "routerbase", "grsai", "laozhang", "aihubmix", "elevenlabs"];
 // Logos that are a black mark on transparent; the dark site shows them inverted.
-const blackLogos = ["vibetoken", "grsai"];
+const blackLogos = ["vibetoken", "grsai", "elevenlabs"];
 
 export type ProviderInfo = {
   slug: string;

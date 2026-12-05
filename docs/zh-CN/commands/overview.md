@@ -24,11 +24,13 @@ img-cli image -m grsai:nano-banana-2.1 "a fox" --json
 - [image](image.md)：生成图像
 - [video](video.md)：生成视频
 - [speech](speech.md)：把文字转成语音
+- [music](music.md)：生成音乐
 
 ### 管理
 
 - [provider](provider.md)：安装 provider 并保存它们的 API key
 - [models](models.md)：列出模型及其支持的参数
+- [voices](voices.md)：列出可传给 `--voice` 的音色
 - [task](task.md)：查看、等待和列出 task
 - [balance](balance.md)：显示账户余额
 

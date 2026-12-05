@@ -420,7 +420,7 @@ func (a *App) newModelsCmd() *cobra.Command {
 		},
 	}
 	list.Flags().StringVar(&provName, "provider", "", "only this provider")
-	list.Flags().StringVar(&kind, "kind", "", "only this kind: image, video, or speech")
+	list.Flags().StringVar(&kind, "kind", "", "only this kind: image, video, speech, or music")
 
 	show := &cobra.Command{
 		Use:     "show <provider:model>",
@@ -599,6 +599,59 @@ func (a *App) loadTask(id string) (*gen.Task, *engine.Engine, error) {
 		}
 	}
 	return t, e, nil
+}
+
+func (a *App) newVoicesCmd() *cobra.Command {
+	return &cobra.Command{
+		Use:   "voices <provider|provider:model>",
+		Short: "List the voices to pass to --voice",
+		Long: `List the voices to pass to --voice. A provider that can list the voices
+of your account, including the ones you cloned or designed, shows them all;
+otherwise give a model to see the voices it lists.`,
+		Example: `  ` + config.App + ` voices elevenlabs
+  ` + config.App + ` voices vibetoken:minimax/speech-2.8-hd`,
+		Args: cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			prov, modelID, _ := strings.Cut(args[0], ":")
+			e, err := a.engine(prov, false)
+			if err != nil {
+				return err
+			}
+			var voices []engine.Voice
+			if e.Provider.Voices != nil {
+				if err := a.requireKey(e); err != nil {
+					return err
+				}
+				if voices, err = e.Voices(cmd.Context()); err != nil {
+					return err
+				}
+			} else {
+				if modelID == "" {
+					return usagef("%s cannot list voices; give a model to see the voices it lists: %s voices %s:<model>", prov, config.App, prov)
+				}
+				m, err := e.Model(cmd.Context(), modelID)
+				if err != nil {
+					return err
+				}
+				list, ok := m.Supports[gen.ParamVoice].([]any)
+				if !ok {
+					return usagef("%s:%s does not list its voices; see the vendor's documentation for voice ids", prov, m.ID)
+				}
+				for _, v := range list {
+					voices = append(voices, engine.Voice{ID: tmpl.Text(v)})
+				}
+			}
+			if a.printer.IsJSON() {
+				return a.printer.JSON(voices)
+			}
+			var table [][]string
+			for _, v := range voices {
+				table = append(table, []string{v.ID, v.Name})
+			}
+			a.printer.Table([]string{"VOICE", "NAME"}, table)
+			return nil
+		},
+	}
 }
 
 func (a *App) newBalanceCmd() *cobra.Command {

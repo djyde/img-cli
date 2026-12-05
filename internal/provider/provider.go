@@ -35,6 +35,7 @@ type Provider struct {
 	Models      []Model           `toml:"models"`
 	Catalog     *Catalog          `toml:"catalog"`
 	Balance     *Balance          `toml:"balance"`
+	Voices      *Voices           `toml:"voices"`
 
 	// Path is the file the provider was read from.
 	Path string `toml:"-"`
@@ -70,6 +71,7 @@ type Result struct {
 	Outputs       string   `toml:"outputs"`        // path to result URLs
 	OutputsAuth   bool     `toml:"outputs_auth"`   // download result URLs with the key
 	OutputsBase64 string   `toml:"outputs_base64"` // path to base64 file data
+	OutputsBody   bool     `toml:"outputs_body"`   // the response body is the file itself
 	Error         string   `toml:"error"`
 	Cost          string   `toml:"cost"`
 }
@@ -108,6 +110,14 @@ type Balance struct {
 	Get      string `toml:"get"`
 	Amount   string `toml:"amount"`
 	Currency string `toml:"currency"`
+}
+
+// Voices lists the voices of the user's account.
+type Voices struct {
+	Get   string `toml:"get"`
+	Items string `toml:"items"` // path to the array of voices; empty when the response is the array
+	ID    string `toml:"id"`    // path to the id in an item (default "id")
+	Name  string `toml:"name"`  // path to the display name in an item (default "name")
 }
 
 var nameRE = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`)
@@ -261,6 +271,9 @@ func merge(parent, child *Provider) *Provider {
 	}
 	if child.Balance != nil {
 		p.Balance = child.Balance
+	}
+	if child.Voices != nil {
+		p.Voices = child.Voices
 	}
 	return &p
 }

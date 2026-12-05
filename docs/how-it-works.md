@@ -6,7 +6,7 @@ img-cli splits media generation into two parts: a command line that is the same 
 
 ## The command line is fixed
 
-There are three generation commands, `image`, `video`, and `speech`, with one set of flags: `--aspect`, `--size`, `--resolution`, `--duration`, `--ref`, `--first-frame`, `--voice`, and so on. Every flag has one format. An aspect ratio is always `16:9`, a resolution is always `720p`, a duration is always whole seconds.
+There are four generation commands, `image`, `video`, `speech`, and `music`, with one set of flags: `--aspect`, `--size`, `--resolution`, `--duration`, `--ref`, `--first-frame`, `--voice`, and so on. Every flag has one format. An aspect ratio is always `16:9`, a resolution is always `720p`, a duration is always whole seconds.
 
 What you get back is fixed too: a task with a status, result files, a cost, and an error message. Exit codes are the same for every vendor.
 

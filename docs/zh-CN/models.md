@@ -27,7 +27,7 @@ img-cli models list                                   # every installed provider
 img-cli models list --provider grsai --kind image     # one provider, one kind
 ```
 
-类型有 `image`、`video` 和 `speech`。
+类型有 `image`、`video`、`speech` 和 `music`。
 
 ## 模型接受哪些参数
 

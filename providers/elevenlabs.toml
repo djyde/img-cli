@@ -1,0 +1,101 @@
+schema = 1
+name = "elevenlabs"
+title = "ElevenLabs"
+description = "ElevenLabs text to speech, with your own and premade voices, and music."
+homepage = "https://elevenlabs.io"
+author = "img-cli"
+base_url = "https://api.elevenlabs.io"
+
+[auth]
+type = "header"
+header = "xi-api-key"
+env = "ELEVENLABS_API_KEY"
+key_url = "https://elevenlabs.io/app/developers/api-keys"
+
+# The with-timestamps variant answers JSON with the audio in base64, which
+# templates can read; the plain endpoint answers raw audio. The voice is part
+# of the path; without --voice it is George, a premade voice every account has.
+[apis.tts]
+submit = "POST /v1/text-to-speech/{{urlquery (default \"JBFqnCBsd6RMkjVDRZzb\" .Voice)}}/with-timestamps{{with .Format}}?output_format={{urlquery .}}{{end}}"
+body = '''
+{
+  "text": {{json .Prompt}},
+  "model_id": {{json .Model}},
+  {{with .Speed}}"voice_settings": {"speed": {{json .}}},{{end}}
+}
+'''
+
+[apis.tts.result]
+outputs_base64 = "audio_base64"
+
+# Compose a song. The response body is the audio itself.
+[apis.music]
+submit = "POST /v1/music{{with .Format}}?output_format={{urlquery .}}{{end}}"
+body = '''
+{
+  "prompt": {{json .Prompt}},
+  "model_id": {{json .Model}},
+  "music_length_ms": {{json (mul .Duration 1000)}},
+  "lyrics_text": {{json .Lyrics}},
+  "force_instrumental": {{json .Instrumental}},
+}
+'''
+
+[apis.music.result]
+outputs_body = true
+error = "detail.message"
+
+# The voices of the account: premade, cloned, designed, and from the library.
+[voices]
+get = "/v1/voices"
+items = "voices"
+id = "voice_id"
+name = "name"
+
+[[models]]
+id = "eleven_v4"
+kind = "speech"
+api = "tts"
+supports = { voice = true, speed = "0.7..1.2", format = ["mp3_22050_32", "mp3_24000_48", "mp3_44100_32", "mp3_44100_64", "mp3_44100_96", "mp3_44100_128", "mp3_44100_192", "opus_48000_32", "opus_48000_64", "opus_48000_96", "opus_48000_128", "opus_48000_192", "wav_8000", "wav_16000", "wav_22050", "wav_24000", "wav_32000", "wav_44100", "wav_48000", "pcm_8000", "pcm_16000", "pcm_22050", "pcm_24000", "pcm_32000", "pcm_44100", "pcm_48000", "ulaw_8000", "alaw_8000"] }
+
+[[models]]
+id = "eleven_v4_turbo"
+kind = "speech"
+api = "tts"
+supports = { voice = true, speed = "0.7..1.2", format = ["mp3_22050_32", "mp3_24000_48", "mp3_44100_32", "mp3_44100_64", "mp3_44100_96", "mp3_44100_128", "mp3_44100_192", "opus_48000_32", "opus_48000_64", "opus_48000_96", "opus_48000_128", "opus_48000_192", "wav_8000", "wav_16000", "wav_22050", "wav_24000", "wav_32000", "wav_44100", "wav_48000", "pcm_8000", "pcm_16000", "pcm_22050", "pcm_24000", "pcm_32000", "pcm_44100", "pcm_48000", "ulaw_8000", "alaw_8000"] }
+
+[[models]]
+id = "eleven_v3"
+kind = "speech"
+api = "tts"
+supports = { voice = true, speed = "0.7..1.2", format = ["mp3_22050_32", "mp3_24000_48", "mp3_44100_32", "mp3_44100_64", "mp3_44100_96", "mp3_44100_128", "mp3_44100_192", "opus_48000_32", "opus_48000_64", "opus_48000_96", "opus_48000_128", "opus_48000_192", "wav_8000", "wav_16000", "wav_22050", "wav_24000", "wav_32000", "wav_44100", "wav_48000", "pcm_8000", "pcm_16000", "pcm_22050", "pcm_24000", "pcm_32000", "pcm_44100", "pcm_48000", "ulaw_8000", "alaw_8000"] }
+
+[[models]]
+id = "eleven_multilingual_v2"
+kind = "speech"
+api = "tts"
+supports = { voice = true, speed = "0.7..1.2", format = ["mp3_22050_32", "mp3_24000_48", "mp3_44100_32", "mp3_44100_64", "mp3_44100_96", "mp3_44100_128", "mp3_44100_192", "opus_48000_32", "opus_48000_64", "opus_48000_96", "opus_48000_128", "opus_48000_192", "wav_8000", "wav_16000", "wav_22050", "wav_24000", "wav_32000", "wav_44100", "wav_48000", "pcm_8000", "pcm_16000", "pcm_22050", "pcm_24000", "pcm_32000", "pcm_44100", "pcm_48000", "ulaw_8000", "alaw_8000"] }
+
+[[models]]
+id = "eleven_flash_v2_5"
+kind = "speech"
+api = "tts"
+supports = { voice = true, speed = "0.7..1.2", format = ["mp3_22050_32", "mp3_24000_48", "mp3_44100_32", "mp3_44100_64", "mp3_44100_96", "mp3_44100_128", "mp3_44100_192", "opus_48000_32", "opus_48000_64", "opus_48000_96", "opus_48000_128", "opus_48000_192", "wav_8000", "wav_16000", "wav_22050", "wav_24000", "wav_32000", "wav_44100", "wav_48000", "pcm_8000", "pcm_16000", "pcm_22050", "pcm_24000", "pcm_32000", "pcm_44100", "pcm_48000", "ulaw_8000", "alaw_8000"] }
+
+[[models]]
+id = "eleven_flash_v2"
+kind = "speech"
+api = "tts"
+supports = { voice = true, speed = "0.7..1.2", format = ["mp3_22050_32", "mp3_24000_48", "mp3_44100_32", "mp3_44100_64", "mp3_44100_96", "mp3_44100_128", "mp3_44100_192", "opus_48000_32", "opus_48000_64", "opus_48000_96", "opus_48000_128", "opus_48000_192", "wav_8000", "wav_16000", "wav_22050", "wav_24000", "wav_32000", "wav_44100", "wav_48000", "pcm_8000", "pcm_16000", "pcm_22050", "pcm_24000", "pcm_32000", "pcm_44100", "pcm_48000", "ulaw_8000", "alaw_8000"] }
+
+[[models]]
+id = "music_v2_5"
+kind = "music"
+api = "music"
+supports = { duration = "3..600", lyrics = true, instrumental = true, format = ["mp3_22050_32", "mp3_24000_48", "mp3_44100_32", "mp3_44100_64", "mp3_44100_96", "mp3_44100_128", "mp3_44100_192", "mp3_48000_128", "mp3_48000_192", "mp3_48000_240", "mp3_48000_320", "opus_48000_32", "opus_48000_64", "opus_48000_96", "opus_48000_128", "opus_48000_192", "pcm_8000", "pcm_16000", "pcm_22050", "pcm_24000", "pcm_32000", "pcm_44100", "pcm_48000", "ulaw_8000", "alaw_8000"] }
+
+[[models]]
+id = "music_v2"
+kind = "music"
+api = "music"
+supports = { duration = "3..600", lyrics = true, instrumental = true, format = ["mp3_22050_32", "mp3_24000_48", "mp3_44100_32", "mp3_44100_64", "mp3_44100_96", "mp3_44100_128", "mp3_44100_192", "mp3_48000_128", "mp3_48000_192", "mp3_48000_240", "mp3_48000_320", "opus_48000_32", "opus_48000_64", "opus_48000_96", "opus_48000_128", "opus_48000_192", "pcm_8000", "pcm_16000", "pcm_22050", "pcm_24000", "pcm_32000", "pcm_44100", "pcm_48000", "ulaw_8000", "alaw_8000"] }

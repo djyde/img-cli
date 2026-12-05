@@ -6,7 +6,7 @@
 
 ## 等待
 
-默认情况下，`image`、`video` 和 `speech` 会等到 task 完成，并把进度输出到 stderr：
+默认情况下，`image`、`video`、`speech` 和 `music` 会等到 task 完成，并把进度输出到 stderr：
 
 ```text
 submitted image task 272c496cf2cc (remote id 5d3d823c-…)
