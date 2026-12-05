@@ -143,7 +143,9 @@ func (c *Client) send(ctx context.Context, req Request) (*http.Response, error) 
 		if c.UserAgent != "" {
 			hreq.Header.Set("User-Agent", c.UserAgent)
 		}
-		if c.Authorize != nil {
+		// The key goes only to the provider's own host, never to an absolute
+		// URL elsewhere that a template or a response produced.
+		if c.Authorize != nil && c.sameHost(hreq.URL) {
 			if err := c.Authorize(hreq); err != nil {
 				return nil, err
 			}
@@ -184,6 +186,11 @@ func (c *Client) send(ctx context.Context, req Request) (*http.Response, error) 
 		}
 		return nil, apiErr
 	}
+}
+
+func (c *Client) sameHost(u *url.URL) bool {
+	base, err := url.Parse(c.BaseURL)
+	return err == nil && strings.EqualFold(base.Scheme, u.Scheme) && strings.EqualFold(base.Host, u.Host)
 }
 
 func (c *Client) writeDryRun(req Request, u string) error {

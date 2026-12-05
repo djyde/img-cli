@@ -2,6 +2,9 @@ schema = 1
 extends = "vibetoken"   # the same backend, deployed outside China
 name = "routerbase"
 title = "RouterBase"
+description = "VibeToken's international service, billed in USD."
+homepage = "https://routerbase.com"
+author = "imgplug"
 base_url = "https://routerbase.com"
 currency = "USD"
 

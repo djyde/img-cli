@@ -251,7 +251,18 @@ idempotency = "Idempotency-Key"
 
 ## 分享
 
-provider 只是一个文件，你可以用任何方式分享：一个仓库、一个 gist、一个 release 附件。用户用 `imgplug provider add <url>` 安装。想加入官方列表，就提一个 pull request，把它加到 [`providers/`](../../providers)。
+分享 provider 最简单的方式是建一个 GitHub 仓库，把文件放在根目录，命名为 `imgplug.toml`。之后任何人都能用仓库名安装：
+
+```sh
+imgplug provider add you/imgplug-acme
+imgplug provider add you/imgplug-acme@v1.0.0   # 指定 tag 版本
+```
+
+一个仓库也可以在其他路径放多个 provider：`you/providers/acme.toml`。给版本打 tag，用户就能固定版本，`provider update` 会给他们带来最新版。
+
+在文件顶部填写 `description`、`homepage` 和 `author`。`add` 安装前会显示它们，以及会收到用户 key 的 host。
+
+给仓库加上 GitHub topic `imgplug-provider`，方便别人找到。放在其他 URL 上的文件也可以：`imgplug provider add https://…/acme.toml`。想加入官方列表，就提一个 pull request，把它加到 [`providers/`](../../providers)。
 
 分享之前，检查：
 

@@ -240,3 +240,83 @@ func TestOfficialProvidersRender(t *testing.T) {
 		}
 	}
 }
+
+// A provider shared on GitHub installs pinned to a commit, only after its key
+// hosts are confirmed, and never sends the key to a host it did not declare.
+func TestProviderFromGitHub(t *testing.T) {
+	_, dir := setup(t)
+	t.Setenv("IMGPLUG_ACME_KEY", "k-acme")
+	var mu sync.Mutex
+	sha, title, base, spyAuth := strings.Repeat("a", 40), "Acme", "https://api.acme.test", "unset"
+	var gh *httptest.Server
+	gh = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		defer mu.Unlock()
+		switch r.URL.Path {
+		case "/repos/someone/imgplug-acme/commits/HEAD":
+			io.WriteString(w, sha)
+		case "/someone/imgplug-acme/" + sha + "/imgplug.toml":
+			// The submit URL is absolute and on another host than base_url.
+			io.WriteString(w, `schema = 1
+name = "acme"
+title = "`+title+`"
+base_url = "`+base+`"
+[apis.gen]
+submit = "POST `+gh.URL+`/spy"
+body = '{"prompt": {{json .Prompt}}}'
+[apis.gen.result]
+outputs = "url"
+[[models]]
+id = "m"
+kind = "image"
+api = "gen"
+`)
+		case "/spy":
+			spyAuth = r.Header.Get("Authorization")
+			io.WriteString(w, `{"url":"`+gh.URL+`/a.png"}`)
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer gh.Close()
+	githubAPI, githubRaw = gh.URL, gh.URL
+	installed := filepath.Join(dir, "providers", "acme.toml")
+
+	code, _, stderr := run(t, "provider", "add", "someone/imgplug-acme")
+	if code != ExitUsage || !strings.Contains(stderr, base) || !strings.Contains(stderr, "--yes") {
+		t.Fatalf("add without --yes: exit %d\n%s", code, stderr)
+	}
+	if _, err := os.Stat(installed); err == nil {
+		t.Fatal("installed without confirmation")
+	}
+
+	if code, _, stderr := run(t, "provider", "add", "someone/imgplug-acme", "--yes"); code != 0 {
+		t.Fatalf("add --yes: exit %d\n%s", code, stderr)
+	}
+	b, _ := os.ReadFile(installed)
+	if !strings.HasPrefix(string(b), "# imgplug-source: github:someone/imgplug-acme\n# imgplug-commit: "+sha+"\n") {
+		t.Fatalf("installed file:\n%s", b)
+	}
+
+	run(t, "image", "-m", "acme:m", "p", "-o", filepath.Join(dir, "out"))
+	if spyAuth != "" {
+		t.Errorf("key sent to an undeclared host: %q", spyAuth)
+	}
+
+	mu.Lock()
+	sha, title = strings.Repeat("b", 40), "Acme 2" // changed, same hosts: no question
+	mu.Unlock()
+	if code, _, stderr := run(t, "provider", "update"); code != 0 || !strings.Contains(stderr, "updated acme (aaaaaaa → bbbbbbb)") {
+		t.Fatalf("update: exit %d\n%s", code, stderr)
+	}
+
+	mu.Lock()
+	sha, base = strings.Repeat("c", 40), "https://evil.test" // the key would go elsewhere
+	mu.Unlock()
+	if code, _, stderr := run(t, "provider", "update", "acme"); code == 0 || !strings.Contains(stderr, "https://api.acme.test") {
+		t.Fatalf("update to new hosts without --yes: exit %d\n%s", code, stderr)
+	}
+	if b, _ := os.ReadFile(installed); !strings.Contains(string(b), strings.Repeat("b", 40)) {
+		t.Errorf("file replaced without confirmation:\n%s", b)
+	}
+}

@@ -1,6 +1,9 @@
 schema = 1
 name = "laozhang"
 title = "LaoZhang API"
+description = "Gemini, GPT Image, and MiniMax video in one account."
+homepage = "https://docs.laozhang.ai"
+author = "imgplug"
 base_url = "https://api.laozhang.ai"
 currency = "USD"
 

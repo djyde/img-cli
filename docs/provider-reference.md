@@ -11,6 +11,9 @@ Every key a provider file can have. For a walkthrough, see [Writing a provider](
 | `schema` | yes | File format version. Always `1`. |
 | `name` | yes | Lowercase letters, digits, and dashes. Used in `-m name:model`, `provider login name`, and `$IMGPLUG_<NAME>_KEY`. |
 | `title` | | Display name. |
+| `description` | | One sentence on what the provider offers. Shown when installing from GitHub or a URL. |
+| `homepage` | | The vendor's or the file's web page. |
+| `author` | | Who maintains the file: a name or a GitHub user. |
 | `base_url` | yes, unless inherited | API origin. Paths in the file are relative to it. |
 | `currency` | | Unit of reported costs, such as `USD`, `CNY`, or `credits`. |
 | `extends` | | Name of another installed provider to inherit from. |

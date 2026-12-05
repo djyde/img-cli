@@ -11,6 +11,9 @@ provider 文件可以包含的所有键。分步讲解见[编写 provider](writi
 | `schema` | 是 | 文件格式版本。总是 `1`。 |
 | `name` | 是 | 小写字母、数字和短横线。用于 `-m name:model`、`provider login name` 和 `$IMGPLUG_<NAME>_KEY`。 |
 | `title` | | 显示名称。 |
+| `description` | | 用一句话说明这个 provider 提供什么。从 GitHub 或 URL 安装时会显示。 |
+| `homepage` | | 厂商或这个文件的网页。 |
+| `author` | | 文件的维护者：名字或 GitHub 用户名。 |
 | `base_url` | 是，除非继承而来 | API 的 origin。文件中的路径都相对于它。 |
 | `currency` | | 费用的单位，例如 `USD`、`CNY` 或 `credits`。 |
 | `extends` | | 要继承的另一个已安装 provider 的名称。 |

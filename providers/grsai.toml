@@ -1,6 +1,9 @@
 schema = 1
 name = "grsai"
 title = "Grsai"
+description = "Nano Banana image models, with a mainland China host."
+homepage = "https://grsai.ai"
+author = "imgplug"
 base_url = "https://grsaiapi.com"
 currency = "credits"
 

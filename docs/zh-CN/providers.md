@@ -18,12 +18,13 @@ provider 是把 imgplug 连接到某一家厂商的插件。本页介绍如何�
 ## 安装
 
 ```sh
-imgplug provider add vibetoken                          # an official provider
-imgplug provider add ./acme.toml                        # a file on disk
-imgplug provider add https://example.com/acme.toml      # a URL
+imgplug provider add vibetoken                          # 官方 provider
+imgplug provider add someone/imgplug-acme               # GitHub 仓库里的 imgplug.toml
+imgplug provider add ./acme.toml                        # 本地文件
+imgplug provider add https://example.com/acme.toml      # URL
 ```
 
-`add` 会检查文件，并把它复制到 providers 目录。添加一个 `name` 相同的文件会替换旧文件，更新 provider 也是这样做的。
+`add` 会检查文件，并把它复制到 providers 目录。从 GitHub 或 URL 安装时，它会先显示你的 API key 会被发送到哪里，并询问是否继续。`imgplug provider update` 会从来源重新拉取已安装的 provider。
 
 一个 provider 可以继承另一个，比如 `routerbase` 继承 `vibetoken`。父 provider 也需要安装；`add` 会提醒你。
 

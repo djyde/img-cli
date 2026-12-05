@@ -1,6 +1,9 @@
 schema = 1
 name = "vibetoken"
 title = "VibeToken"
+description = "Image, video, and speech models from many labs, billed in CNY."
+homepage = "https://vibetoken.cn"
+author = "imgplug"
 base_url = "https://vibetoken.cn"
 currency = "CNY"
 

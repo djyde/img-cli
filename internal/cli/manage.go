@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"net/http"
 	"os"
 	"path/filepath"
 	"sort"
@@ -25,19 +24,44 @@ import (
 func (a *App) newProviderCmd() *cobra.Command {
 	cmd := &cobra.Command{Use: "provider", Short: "Install providers and save their API keys"}
 
+	var yes bool
 	add := &cobra.Command{
-		Use:   "add <name|file|url>",
+		Use:   "add <name|owner/repo|file|url>",
 		Short: "Install a provider file",
 		Long: `Install a provider file into the providers directory. A bare name installs
-an official provider (` + strings.Join(officialNames(), ", ") + `); otherwise pass a
-local .toml file or an https:// URL. Installing a provider that extends
+an official provider (` + strings.Join(officialNames(), ", ") + `). owner/repo installs
+` + repoFile + ` from that GitHub repository; add a path to pick another file
+and @tag, @branch, or @commit to pick a version. A local .toml file or an
+https:// URL works too.
+
+Before installing a file from GitHub or a URL, add shows where it sends your
+API key and asks to continue; --yes skips the question. The key is only ever
+sent to the hosts the file declares. Installing a provider that extends
 another does not install the parent; add it too.`,
 		Example: `  ` + config.App + ` provider add vibetoken
+  ` + config.App + ` provider add someone/imgplug-acme
+  ` + config.App + ` provider add someone/providers/acme.toml@v1.2.0
   ` + config.App + ` provider add ./my-provider.toml
   ` + config.App + ` provider add https://example.com/grsai.toml`,
 		Args: cobra.ExactArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error { return a.addProvider(cmd.Context(), args[0]) },
+		RunE: func(cmd *cobra.Command, args []string) error { return a.addProvider(cmd.Context(), args[0], yes) },
 	}
+	add.Flags().BoolVarP(&yes, "yes", "y", false, "install a file from GitHub or a URL without asking")
+
+	var updateYes bool
+	update := &cobra.Command{
+		Use:   "update [name...]",
+		Short: "Fetch installed providers again from where they came from",
+		Long: `Fetch installed providers again from the source they were added from: the
+official file in this build, the GitHub repository at its tag or default
+branch, the URL, or the local file. Without names, every installed provider
+is updated. A file whose API key hosts changed asks again before it is
+replaced; --yes skips the question.`,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			return a.updateProviders(cmd.Context(), args, updateYes)
+		},
+	}
+	update.Flags().BoolVarP(&updateYes, "yes", "y", false, "accept changed API key hosts without asking")
 
 	list := &cobra.Command{
 		Use:   "list",
@@ -54,11 +78,16 @@ another does not install the parent; add it too.`,
 				BaseURL  string `json:"base_url"`
 				Key      string `json:"key"`
 				Default  bool   `json:"default"`
+				Source   string `json:"source,omitempty"`
+				Commit   string `json:"commit,omitempty"`
 				Problems string `json:"error,omitempty"`
 			}
 			var rows []row
 			for _, n := range set.Names() {
 				r := row{Name: n, Default: n == a.cfg.DefaultProvider}
+				if data, err := os.ReadFile(set[n].Path); err == nil {
+					r.Source, r.Commit = readSource(data)
+				}
 				p, err := set.Resolve(n)
 				if err != nil {
 					r.Problems = err.Error()
@@ -222,7 +251,7 @@ Keys are looked up in $IMGPLUG_<NAME>_KEY, then the provider's own variable
 		},
 	}
 
-	cmd.AddCommand(add, list, remove, login, logout, def, host)
+	cmd.AddCommand(add, update, list, remove, login, logout, def, host)
 	return cmd
 }
 
@@ -235,55 +264,14 @@ func officialNames() []string {
 	return names
 }
 
-func (a *App) addProvider(ctx context.Context, src string) error {
-	var data []byte
-	var err error
-	switch {
-	case strings.HasPrefix(src, "https://") || strings.HasPrefix(src, "http://"):
-		req, rerr := http.NewRequestWithContext(ctx, http.MethodGet, src, nil)
-		if rerr != nil {
-			return usageErr(rerr)
-		}
-		hc := a.HTTP
-		if hc == nil {
-			hc = http.DefaultClient
-		}
-		resp, rerr := hc.Do(req)
-		if rerr != nil {
-			return rerr
-		}
-		defer resp.Body.Close()
-		if resp.StatusCode != http.StatusOK {
-			return fmt.Errorf("download %s: HTTP %d", src, resp.StatusCode)
-		}
-		data, err = io.ReadAll(io.LimitReader(resp.Body, 1<<20))
-	case strings.HasSuffix(src, ".toml") || strings.ContainsRune(src, os.PathSeparator):
-		data, err = os.ReadFile(src)
-	default:
-		data, err = providers.Files.ReadFile(src + ".toml")
-		if err != nil {
-			return usagef("no official provider %q (official: %s); pass a .toml file or URL instead", src, strings.Join(officialNames(), ", "))
-		}
-	}
+func (a *App) addProvider(ctx context.Context, arg string, yes bool) error {
+	spec, err := sourceSpec(arg)
 	if err != nil {
 		return err
 	}
-	p, err := provider.Parse(data, src)
-	if err != nil {
-		return usageErr(err)
-	}
-	dir, err := config.ProvidersDir()
+	p, _, err := a.install(ctx, spec, yes, false)
 	if err != nil {
 		return err
-	}
-	if err := os.MkdirAll(dir, 0o700); err != nil {
-		return err
-	}
-	if err := os.WriteFile(filepath.Join(dir, p.Name+".toml"), data, 0o600); err != nil {
-		return err
-	}
-	if cache, err := config.CacheDir(p.Name); err == nil {
-		_ = os.RemoveAll(cache)
 	}
 	a.printer.Infof("installed %s", p.Name)
 	if p.Extends != "" {
@@ -299,6 +287,49 @@ func (a *App) addProvider(ctx context.Context, src string) error {
 	}
 	a.printer.Infof("next: %s provider login %s", config.App, p.Name)
 	return nil
+}
+
+func (a *App) updateProviders(ctx context.Context, names []string, yes bool) error {
+	set, err := a.providers()
+	if err != nil {
+		return err
+	}
+	if len(names) == 0 {
+		names = set.Names()
+	}
+	var failed error
+	for _, n := range names {
+		p := set[n]
+		if p == nil {
+			return usagef("provider %q is not installed", n)
+		}
+		data, err := os.ReadFile(p.Path)
+		if err != nil {
+			return err
+		}
+		spec, before := readSource(data)
+		if spec == "" {
+			a.printer.Infof("%s: no source recorded; add it again to update it later", n)
+			continue
+		}
+		_, changed, err := a.install(ctx, spec, yes, true)
+		switch {
+		case err != nil:
+			a.printer.Infof("%s: %v", n, err)
+			failed = err
+		case !changed:
+			a.printer.Infof("%s is up to date", n)
+		default:
+			after, _ := os.ReadFile(p.Path)
+			_, commit := readSource(after)
+			if before != "" && commit != "" && before != commit {
+				a.printer.Infof("updated %s (%s → %s)", n, shortSHA(before), shortSHA(commit))
+			} else {
+				a.printer.Infof("updated %s", n)
+			}
+		}
+	}
+	return failed
 }
 
 func (a *App) readKey(p *provider.Provider) (string, error) {

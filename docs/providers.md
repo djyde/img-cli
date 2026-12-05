@@ -19,11 +19,12 @@ They ship inside the binary but are not active until you add them.
 
 ```sh
 imgplug provider add vibetoken                          # an official provider
+imgplug provider add someone/imgplug-acme               # imgplug.toml in a GitHub repository
 imgplug provider add ./acme.toml                        # a file on disk
 imgplug provider add https://example.com/acme.toml      # a URL
 ```
 
-`add` checks the file and copies it into the providers directory. Adding a file with the same `name` replaces the old one, which is also how you update a provider.
+`add` checks the file and copies it into the providers directory. For a file from GitHub or a URL, it first shows where your API key will be sent and asks to continue. `imgplug provider update` fetches installed providers again from where they came from.
 
 A provider can extend another, as `routerbase` extends `vibetoken`. Install the parent too; `add` reminds you.
 

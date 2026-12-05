@@ -251,7 +251,18 @@ Without it, imgplug never retries a submit, because the vendor may already have 
 
 ## Share it
 
-A provider is a single file, so share it any way you like: a repository, a gist, a release asset. Users install it with `imgplug provider add <url>`. To add it to the official list, open a pull request that adds it to [`providers/`](../providers).
+The easiest way to share a provider is a GitHub repository with the file at its root, named `imgplug.toml`. Anyone can then install it by the repository's name:
+
+```sh
+imgplug provider add you/imgplug-acme
+imgplug provider add you/imgplug-acme@v1.0.0   # a tagged version
+```
+
+A repository can hold several providers in other paths: `you/providers/acme.toml`. Tag releases so users can pin a version, and `provider update` brings them the newest one.
+
+Fill in `description`, `homepage`, and `author` at the top of the file. `add` shows them, with the hosts that will receive the user's key, before it installs.
+
+Add the GitHub topic `imgplug-provider` to the repository so others can find it. A file at any other URL works too: `imgplug provider add https://…/acme.toml`. To add it to the official list, open a pull request that adds it to [`providers/`](../providers).
 
 Before sharing, check:
 

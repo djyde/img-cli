@@ -10,6 +10,8 @@ const order = ["vibetoken", "routerbase", "grsai", "laozhang"];
 export type ProviderInfo = {
   slug: string;
   title: string;
+  description?: string;
+  homepage?: string;
   baseUrl: string;
   keyUrl?: string;
   extends?: string;
@@ -31,6 +33,8 @@ function parse(slug: string, text: string): ProviderInfo {
   return {
     slug,
     title: value(sections, "", "title") ?? slug,
+    description: value(sections, "", "description"),
+    homepage: value(sections, "", "homepage"),
     baseUrl: value(sections, "", "base_url") ?? "",
     keyUrl: value(sections, "auth", "key_url"),
     extends: value(sections, "", "extends"),

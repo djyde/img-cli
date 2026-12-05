@@ -19,18 +19,22 @@ const SchemaVersion = 1
 
 // Provider is one vendor.
 type Provider struct {
-	Schema   int               `toml:"schema"`
-	Extends  string            `toml:"extends"`
-	Name     string            `toml:"name"`
-	Title    string            `toml:"title"`
-	BaseURL  string            `toml:"base_url"`
-	Currency string            `toml:"currency"`
-	Hosts    map[string]string `toml:"hosts"`
-	Auth     Auth              `toml:"auth"`
-	APIs     map[string]*API   `toml:"apis"`
-	Models   []Model           `toml:"models"`
-	Catalog  *Catalog          `toml:"catalog"`
-	Balance  *Balance          `toml:"balance"`
+	Schema  int    `toml:"schema"`
+	Extends string `toml:"extends"`
+	Name    string `toml:"name"`
+	Title   string `toml:"title"`
+	// Description, Homepage, and Author describe the provider in listings.
+	Description string            `toml:"description"`
+	Homepage    string            `toml:"homepage"`
+	Author      string            `toml:"author"`
+	BaseURL     string            `toml:"base_url"`
+	Currency    string            `toml:"currency"`
+	Hosts       map[string]string `toml:"hosts"`
+	Auth        Auth              `toml:"auth"`
+	APIs        map[string]*API   `toml:"apis"`
+	Models      []Model           `toml:"models"`
+	Catalog     *Catalog          `toml:"catalog"`
+	Balance     *Balance          `toml:"balance"`
 
 	// Path is the file the provider was read from.
 	Path string `toml:"-"`
@@ -213,6 +217,9 @@ func merge(parent, child *Provider) *Provider {
 	p.Extends = ""
 	p.Name, p.Path = child.Name, child.Path
 	p.Title = pick(child.Title, parent.Title)
+	p.Description = pick(child.Description, parent.Description)
+	p.Homepage = pick(child.Homepage, parent.Homepage)
+	p.Author = pick(child.Author, parent.Author)
 	p.BaseURL = pick(child.BaseURL, parent.BaseURL)
 	p.Currency = pick(child.Currency, parent.Currency)
 	p.Auth = Auth{
@@ -296,6 +303,20 @@ func (p *Provider) HostNames() []string {
 	}
 	sort.Strings(names)
 	return names
+}
+
+// KeyHosts returns the base URLs the API key may be sent to: base_url and
+// every alternative host. The HTTP client attaches the key only to requests
+// for the host in use.
+func (p *Provider) KeyHosts() []string {
+	var urls []string
+	if p.BaseURL != "" {
+		urls = append(urls, p.BaseURL)
+	}
+	for _, n := range p.HostNames() {
+		urls = append(urls, p.Hosts[n])
+	}
+	return urls
 }
 
 // DisplayName is the title, or the name when there is no title.

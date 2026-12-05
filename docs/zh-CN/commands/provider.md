@@ -14,7 +14,8 @@ imgplug provider list
 
 ## 子命令
 
-- [add](#provider-add)：安装或更新 provider
+- [add](#provider-add)：安装 provider
+- [update](#provider-update)：重新拉取已安装的 provider
 - [list](#provider-list)：列出已安装的 provider
 - [login](#provider-login)：保存 provider 的 API key
 - [logout](#provider-logout)：删除 provider 已保存的 key
@@ -25,14 +26,39 @@ imgplug provider list
 ## provider add
 
 ```sh
-imgplug provider add <name|file|url>
+imgplug provider add <name|owner/repo|file|url> [--yes]
 ```
 
-只写名字时安装官方 provider：`vibetoken`、`routerbase`、`grsai` 或 `laozhang`。否则传入本地 `.toml` 文件或 `https://` URL。添加一个 `name` 已经安装过的文件会替换旧文件，更新 provider 也是这样做的。继承另一个 provider 的 provider，还需要安装它的父 provider。
+| 参数 | 安装的内容 |
+| - | - |
+| `vibetoken` | 官方 provider：`vibetoken`、`routerbase`、`grsai` 或 `laozhang`。 |
+| `owner/repo` | 该 GitHub 仓库默认分支上的 `imgplug.toml`。 |
+| `owner/repo/path/acme.toml@v1.2.0` | 仓库里的其他文件，可指定 tag、分支或 commit。 |
+| `./acme.toml` | 本地文件。 |
+| `https://example.com/acme.toml` | URL 上的文件。 |
+
+从 GitHub 或 URL 安装前，`add` 会显示文件的标题、描述、作者，以及你的 API key 会被发送到的所有 host，然后询问是否继续。在脚本里传 `--yes` 跳过询问；没有终端时，不传 `--yes` 会直接拒绝。imgplug 只会把 key 发给这些 host，即使模板拼出了指向别处的 URL 也一样。
+
+从 GitHub 下载的文件会固定在下载时的 commit。`add` 会记录每个文件的来源，所以 [`provider update`](#provider-update) 可以重新拉取。
+
+添加一个 `name` 已经安装过的文件会替换旧文件。继承另一个 provider 的 provider，还需要安装它的父 provider。
 
 ```sh
-imgplug provider add ./my-provider.toml
-imgplug provider add https://example.com/grsai.toml
+imgplug provider add someone/imgplug-acme
+imgplug provider add ./my-provider.toml --yes
+```
+
+## provider update
+
+```sh
+imgplug provider update [name...] [--yes]
+```
+
+从每个已安装 provider 的来源重新拉取：本版本内置的官方文件、GitHub 仓库的 tag 或默认分支、URL，或本地文件。不写名字时更新全部。如果新文件会把 key 发往不同的 host，`update` 会列出它们并再次询问；`--yes` 表示接受。
+
+```sh
+imgplug provider update
+imgplug provider update acme
 ```
 
 ## provider list

@@ -37,7 +37,7 @@ export function ProvidersPage({ lang }: { lang: Lang }) {
                         </span>
                       ))}
                     </div>
-                    {d && <p className={styles.body}>{d.body}</p>}
+                    {(d?.body ?? p.description) && <p className={styles.body}>{d?.body ?? p.description}</p>}
                     <dl className={styles.meta}>
                       <dt>API</dt>
                       <dd>
@@ -59,8 +59,8 @@ export function ProvidersPage({ lang }: { lang: Lang }) {
                       )}
                     </dl>
                     <div className={styles.links}>
-                      {d?.website && (
-                        <a href={d.website} target="_blank" rel="noopener">
+                      {p.homepage && (
+                        <a href={p.homepage} target="_blank" rel="noopener">
                           {c.website} <ArrowUpRight size={13} strokeWidth={1.75} aria-hidden="true" />
                         </a>
                       )}
