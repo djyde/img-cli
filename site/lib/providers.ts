@@ -6,8 +6,10 @@ import { github } from "./i18n";
 
 const dir = path.resolve(process.cwd(), "..", "providers");
 const order = ["vibetoken", "routerbase", "grsai", "laozhang", "aihubmix", "elevenlabs"];
+// Referral links used instead of a provider's homepage.
+const referral: Record<string, string> = { vibetoken: "https://vibetoken.cn/ref/1a64d03b-c1cd-40e4-ac6d-267f48426b76" };
 // Logos that are a black mark on transparent; the dark site shows them inverted.
-const blackLogos = ["vibetoken", "grsai", "elevenlabs"];
+const blackLogos = ["vibetoken", "grsai", "elevenlabs", "google", "luma", "openrouter", "replicate"];
 
 export type ProviderInfo = {
   slug: string;
@@ -40,7 +42,7 @@ function parse(slug: string, text: string): ProviderInfo {
     slug,
     title: value(sections, "", "title") ?? slug,
     description: value(sections, "", "description"),
-    homepage: value(sections, "", "homepage"),
+    homepage: referral[slug] ?? value(sections, "", "homepage"),
     baseUrl: value(sections, "", "base_url") ?? "",
     keyUrl: value(sections, "auth", "key_url"),
     extends: value(sections, "", "extends"),

@@ -8,9 +8,9 @@ import styles from "./hero-diagram.module.css";
 export type DiagramProvider = { name: string; icon?: string; invertIcon?: boolean };
 
 const commands = [
-  ["image", "-m grsai:nano-banana-2.1"],
-  ["video", "-m laozhang:MiniMax-H3"],
-  ["speech", "-m vibetoken:minimax/speech-2.8-hd"],
+  ["image", "-m openai:gpt-image-2.6-flare"],
+  ["video", "-m fal:fal-ai/veo3.1"],
+  ["speech", "-m elevenlabs:eleven_v4"],
 ];
 
 // Curves from evenly spaced rows on one side to the middle of the other.

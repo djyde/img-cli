@@ -1,7 +1,6 @@
 // Copy for the home and docs pages in each language.
 export type Lang = "en" | "zh";
 
-const ref = "https://vibetoken.cn/ref/1a64d03b-c1cd-40e4-ac6d-267f48426b76";
 export const github = "https://github.com/djyde/img-cli";
 export const x = "https://x.com/djyde";
 export const site = "https://img-cli.dev";
@@ -57,7 +56,6 @@ export const langs = {
     docsBase: "/docs/",
     other: "zh" as Lang,
     otherLabel: "中文",
-    ref,
     meta: {
       title: "img-cli — A universal CLI for image, video, and audio",
       description: "One CLI for images, video, and audio from any AI provider. Use it in your terminal or through Claude Code, Codex, and Cursor.",
@@ -90,6 +88,7 @@ export const langs = {
       alts: ["A paper boat on a still lake at dawn", "A ceramic teapot in a sunlit studio", "A neon-lit Tokyo alley in the rain"],
       diagram: { label: "Your agent calls img-cli, which unifies every provider and makes images, video, and audio", providers: "Every provider", all: "All providers", agent: "Your agent", agents: "Claude Code · Codex · Cursor", outputs: "Results", own: "Add your own provider", image: "Image", video: "Video", audio: "Audio" },
     },
+    providerGrid: { label: "Official providers" },
     demo: {
       title: "Two ways to use it",
       description: "Ask your AI assistant, or type the command yourself.",
@@ -155,6 +154,22 @@ export const langs = {
         laozhang: { body: "Gemini, GPT Image, and MiniMax video in one account.", kinds: ["image", "video"] },
         aihubmix: { body: "Image and video models from many labs. Billed in USD.", kinds: ["image", "video"] },
         elevenlabs: { body: "Text to speech with your own voices, and music.", kinds: ["speech", "music"] },
+        openai: { body: "GPT Image generation and editing, and text to speech.", kinds: ["image", "speech"] },
+        google: { body: "Nano Banana images, Gemini Omni Flash video, and Gemini TTS.", kinds: ["image", "video", "speech"] },
+        xai: { body: "Grok Imagine images and video, straight from xAI.", kinds: ["image", "video"] },
+        recraft: { body: "Design-focused images, including editable SVG vectors.", kinds: ["image"] },
+        together: { body: "Open and frontier image, video, and speech models. Billed in USD.", kinds: ["image", "video", "speech"] },
+        deepinfra: { body: "Low-cost FLUX and other open image models, and open text to speech.", kinds: ["image", "speech"] },
+        replicate: { body: "Official FLUX, Nano Banana, Veo, Kling, Seedance, MiniMax, and Lyria models.", kinds: ["image", "video", "speech", "music"] },
+        luma: { body: "Ray 2 video with first and last frames, and Photon images.", kinds: ["video", "image"] },
+        openrouter: { body: "One key for Gemini, GPT Image, Seedream, and FLUX images, Veo and Seedance video, and speech.", kinds: ["image", "video", "speech"] },
+        fal: { body: "The biggest catalog behind one key: image, video, speech, and music.", kinds: ["image", "video", "speech", "music"] },
+        bfl: { body: "FLUX images from FLUX 3.1 to FLUX.2, and FLUX 3 video with audio.", kinds: ["image", "video"] },
+        runway: { body: "Gen-4.5 video, Gen-4 images, and dozens of partner models, plus voices and music.", kinds: ["image", "video", "speech", "music"] },
+        cartesia: { body: "Fast, natural Sonic voices in 44 languages.", kinds: ["speech"] },
+        azure: { body: "GPT Image, OpenAI voices, and Sora 2 on your own Azure resource.", kinds: ["image", "speech", "video"] },
+        stability: { body: "Stable Image Ultra, Core, and SD 3.5 images, and Stable Audio music.", kinds: ["image", "music"] },
+        ideogram: { body: "Images with crisp text, editing, style references, and transparency.", kinds: ["image"] },
       } as Record<string, { body: string; kinds: string[] }>,
       write: {
         title: "Write your own provider",
@@ -187,7 +202,6 @@ export const langs = {
     docsBase: "/zh/docs/",
     other: "en" as Lang,
     otherLabel: "English",
-    ref,
     meta: {
       title: "img-cli — 图像、视频、音频的通用 CLI",
       description: "一个 CLI 生成图像、视频和音频，支持任意 AI provider。终端里直接用，也能让 Claude Code、Codex、Cursor 帮你调用。",
@@ -219,6 +233,7 @@ export const langs = {
       alts: ["黎明时静谧湖面上的纸船", "阳光下工作室里的陶瓷茶壶", "雨中霓虹闪烁的东京小巷"],
       diagram: { label: "你的 Agent 调用 img-cli，img-cli 统一所有 Provider，生成图像、视频和音频", providers: "所有 Provider", all: "全部 Provider", agent: "你的 Agent", agents: "Claude Code · Codex · Cursor", outputs: "结果", own: "接入你自己的 Provider", image: "图像", video: "视频", audio: "音频" },
     },
+    providerGrid: { label: "官方 provider" },
     demo: {
       title: "两种使用方式",
       description: "跟 AI 助手说一声，或者自己敲命令。",
@@ -284,6 +299,22 @@ export const langs = {
         laozhang: { body: "一个账号用 Gemini、GPT Image 和 MiniMax 视频。", kinds: ["image", "video"] },
         aihubmix: { body: "聚合多家图像和视频模型，美元计费。", kinds: ["image", "video"] },
         elevenlabs: { body: "语音合成，可用自己的音色，还能生成音乐。", kinds: ["speech", "music"] },
+        openai: { body: "GPT Image 图像生成与编辑，以及语音合成。", kinds: ["image", "speech"] },
+        google: { body: "Nano Banana 图像、Gemini Omni Flash 视频和 Gemini TTS 语音。", kinds: ["image", "video", "speech"] },
+        xai: { body: "直连 xAI 的 Grok Imagine 图片与视频。", kinds: ["image", "video"] },
+        recraft: { body: "面向设计的图片模型，可生成可编辑的 SVG 矢量图。", kinds: ["image"] },
+        together: { body: "开源与前沿的图片、视频和语音模型。按美元计费。", kinds: ["image", "video", "speech"] },
+        deepinfra: { body: "低价的 FLUX 等开源图片模型和开源语音合成。", kinds: ["image", "speech"] },
+        replicate: { body: "FLUX、Nano Banana、Veo、Kling、Seedance、MiniMax、Lyria 等官方模型。", kinds: ["image", "video", "speech", "music"] },
+        luma: { body: "Ray 2 视频（支持首尾帧）与 Photon 图片。", kinds: ["video", "image"] },
+        openrouter: { body: "一个密钥用 Gemini、GPT Image、Seedream、FLUX 图片，Veo、Seedance 视频和语音。", kinds: ["image", "video", "speech"] },
+        fal: { body: "一个密钥用遍海量模型：图片、视频、语音和音乐。", kinds: ["image", "video", "speech", "music"] },
+        bfl: { body: "FLUX 3.1、FLUX.2 等 FLUX 图像，以及带音频的 FLUX 3 视频。", kinds: ["image", "video"] },
+        runway: { body: "Gen-4.5 视频、Gen-4 图像和数十个合作模型，还有语音和音乐。", kinds: ["image", "video", "speech", "music"] },
+        cartesia: { body: "Sonic 语音合成，快速自然，支持 44 种语言。", kinds: ["speech"] },
+        azure: { body: "在你自己的 Azure 资源上使用 GPT Image、OpenAI 语音和 Sora 2。", kinds: ["image", "speech", "video"] },
+        stability: { body: "Stable Image Ultra、Core、SD 3.5 图像和 Stable Audio 音乐。", kinds: ["image", "music"] },
+        ideogram: { body: "擅长文字渲染的图像，支持编辑、风格参考和透明背景。", kinds: ["image"] },
       } as Record<string, { body: string; kinds: string[] }>,
       write: {
         title: "编写自己的 provider",

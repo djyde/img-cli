@@ -12,6 +12,9 @@ import styles from "./home.module.css";
 
 export function Home({ lang }: { lang: Lang }) {
   const l = langs[lang];
+  const providers = officialProviders();
+  // The hero diagram shows the best-known vendors; the grid below lists all.
+  const featured = ["openai", "google", "fal", "replicate", "openrouter", "elevenlabs"].flatMap((slug) => providers.filter((p) => p.slug === slug));
   return (
     <>
       <Header lang={lang} otherHref={langs[l.other].home} />
@@ -36,8 +39,21 @@ export function Home({ lang }: { lang: Lang }) {
             description={l.hero.description}
             primaryAction={{ label: l.hero.primary, href: "#install" }}
             install={[{ label: "sh", command: installCommands.unix }]}
-            media={<HeroDiagram copy={l.hero.diagram} alts={l.hero.alts} providers={officialProviders().map((p) => ({ name: p.title, icon: p.icon, invertIcon: p.invertIcon }))} ownHref={`${l.docsBase}writing-providers/`} allHref={`${l.home}providers/`} />}
+            media={<HeroDiagram copy={l.hero.diagram} alts={l.hero.alts} providers={featured.map((p) => ({ name: p.title, icon: p.icon, invertIcon: p.invertIcon }))} ownHref={`${l.docsBase}writing-providers/`} allHref={`${l.home}providers/`} />}
           />
+
+        <section className={styles.providerSection} aria-label={l.providerGrid.label}>
+          <ul className={styles.providerGrid}>
+            {providers.map((p) => (
+              <li key={p.slug}>
+                <a className={styles.providerCell} href={`${l.home}providers/#${p.slug}`}>
+                  <span className={styles.providerLogo}>{p.icon ? <img src={p.icon} alt="" width={24} height={24} data-invert={p.invertIcon || undefined} /> : p.title[0]}</span>
+                  <span className={styles.providerName}>{p.title}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         <section className={styles.section} aria-labelledby="caps-title">
           <div className={`${styles.sectionHead} ${styles.centerHead}`}>
