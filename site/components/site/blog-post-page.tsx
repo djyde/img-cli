@@ -1,6 +1,6 @@
-import { ArrowLeft, ArrowUp } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUp } from "lucide-react";
 import { Breadcrumb } from "@/components/arc/breadcrumb/breadcrumb";
-import { blogHref, formatPostDate, getPost } from "@/lib/blog";
+import { blogHref, formatPostDate, getAllPosts, getPost } from "@/lib/blog";
 import { type Lang, langs, site } from "@/lib/i18n";
 import { Footer, Header } from "./chrome";
 import docsStyles from "./docs.module.css";
@@ -10,6 +10,7 @@ export function BlogPostPage({ lang, slug }: { lang: Lang; slug: string }) {
   const l = langs[lang];
   const b = l.blog;
   const post = getPost(lang, slug);
+  const related = getAllPosts(lang).filter((p) => p.slug !== slug);
   const canonicalUrl = site + blogHref(lang, slug);
 
   const jsonLd = {
@@ -55,6 +56,23 @@ export function BlogPostPage({ lang, slug }: { lang: Lang; slug: string }) {
           </header>
 
           <article className={docsStyles.prose} dangerouslySetInnerHTML={{ __html: post.html }} />
+
+          {related.length > 0 && (
+            <section className={styles.related} aria-label={b.relatedPosts}>
+              <h2 className={styles.relatedTitle}>{b.relatedPosts}</h2>
+              <div className={styles.relatedGrid}>
+                {related.map((item) => (
+                  <a key={item.slug} href={blogHref(lang, item.slug)} className={styles.relatedCard}>
+                    <span className={styles.relatedName}>{item.title}</span>
+                    <span className={styles.relatedDesc}>{item.description}</span>
+                    <span className={styles.readMore}>
+                      {b.readMore} <ArrowRight size={13} strokeWidth={1.75} aria-hidden="true" />
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
 
           <section className={styles.cta} aria-label={b.ctaTitle}>
             <h2 className={styles.ctaTitle}>{b.ctaTitle}</h2>

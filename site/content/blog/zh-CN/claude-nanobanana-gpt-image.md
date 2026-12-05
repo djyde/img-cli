@@ -35,7 +35,7 @@ img-cli provider login openrouter
 >
 > **Claude：** 自动运行 `img-cli --help` / `models show` → 执行 `img-cli image` 保存到 `public/hero.png` → 读取 JSON 中的 `outputs[0].file` → 更新组件。
 
-下面展开每一步的完整细节，以及为什么用 OpenRouter 演示同时适用于你手头任何一家的 API Key。
+下面展开每一步的完整细节，以及为什么用 OpenRouter 演示同时适用于你手头任何一家的 API Key（如果你还想了解如何在 **Cursor、Codex、Grok Bot / Telegram Bot** 中接入同一套能力，可以先看总览：[一个 CLI 让所有 AI Agent 和 Bot 拥有生图与视频能力](/zh/blog/ai-agent-bot-image-video-cli/)）。
 
 ## 为什么让 Claude 用统一的 CLI，而不是手写请求或堆 MCP？
 

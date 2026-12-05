@@ -34,7 +34,7 @@ Use `img-cli` for image, video, and audio generation. Run `img-cli --help` first
 >
 > **Claude:** Reads `img-cli --help` / `models show` → runs `img-cli image` into `public/hero.png` → reads `outputs[0].file` from JSON → updates your component.
 
-Below is the full setup, why one CLI beats custom scripts or MCP servers, and how to swap providers without changing your workflow.
+Below is the full setup, why one CLI beats custom scripts or MCP servers, and how to swap providers without changing your workflow (if you also use **Cursor, Codex, or chat bots like Grok Bot / Telegram**, start with our overview: [One CLI to Give Every AI Agent and Bot Image and Video Generation](/blog/ai-agent-bot-image-video-cli/)).
 
 ## Why give Claude one CLI instead of raw curl or MCP servers?
 

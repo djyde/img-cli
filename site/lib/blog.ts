@@ -29,6 +29,7 @@ export interface BlogPostMeta {
   updated?: string;
   author: string;
   readingTime: number;
+  pinned?: boolean;
   tags: string[];
   keywords: string[];
 }
@@ -124,12 +125,13 @@ export function getAllPosts(lang: Lang): BlogPostMeta[] {
           updated: asString(meta.updated) || undefined,
           author: asString(meta.author, "img-cli"),
           readingTime: Number(asString(meta.readingTime)) || estimateReadingTime(body, lang),
+          pinned: asString(meta.pinned) === "true",
           tags: asArray(meta.tags),
           keywords: asArray(meta.keywords),
         },
       ];
     })
-    .sort((a, b) => b.date.localeCompare(a.date));
+    .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) || b.date.localeCompare(a.date));
 }
 
 export function getPost(lang: Lang, slug: string): BlogPost {
