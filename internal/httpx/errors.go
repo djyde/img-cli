@@ -1,4 +1,4 @@
-package api
+package httpx
 
 import (
 	"encoding/json"
@@ -15,8 +15,6 @@ type APIError struct {
 	Code      string `json:"code,omitempty"`
 	Message   string `json:"message"`
 	RequestID string `json:"request_id,omitempty"`
-	// GenerationID is set by 409 replies to a repeated Idempotency-Key.
-	GenerationID string `json:"generation_id,omitempty"`
 }
 
 func (e *APIError) Error() string {
@@ -34,43 +32,33 @@ func (e *APIError) Error() string {
 	return b.String()
 }
 
-// AuthError reports a missing credential before any request is sent.
-type AuthError struct{ Message string }
-
-func (e *AuthError) Error() string { return e.Message }
-
 // NetworkError reports a request that got no HTTP response. The server may
-// still have accepted it, so callers should look it up by IdempotencyKey.
+// still have accepted it.
 type NetworkError struct {
-	Err            error
-	IdempotencyKey string
+	Err error
+	// Retried is true when the request was safe to repeat and was retried.
+	Retried bool
 }
 
-func (e *NetworkError) Error() string {
-	if e.IdempotencyKey != "" {
-		return fmt.Sprintf("%v (the request may have been accepted; look it up with --client-request-id %s)", e.Err, e.IdempotencyKey)
-	}
-	return e.Err.Error()
-}
+func (e *NetworkError) Error() string { return e.Err.Error() }
 
 func (e *NetworkError) Unwrap() error { return e.Err }
 
-// parseError decodes both documented error shapes:
+// parseError decodes the common error shapes:
 //
-//	/v1/*:   {"error": {"type": "...", "message": "...", "code": 400}}
-//	/api/*:  {"code": 401, "message": "...", "request_id": "..."}
+//	{"error": {"type": "...", "message": "...", "code": 400}}
+//	{"error": "..."}
+//	{"code": 401, "message": "...", "request_id": "..."}
 func parseError(status int, h http.Header, body []byte) *APIError {
 	e := &APIError{Status: status, RequestID: h.Get("X-Request-Id")}
 	var raw struct {
-		Error        json.RawMessage `json:"error"`
-		Code         json.RawMessage `json:"code"`
-		ErrorCode    string          `json:"error_code"`
-		Message      string          `json:"message"`
-		Msg          string          `json:"msg"`
-		Detail       json.RawMessage `json:"detail"`
-		RequestID    string          `json:"request_id"`
-		GenerationID string          `json:"generation_id"`
-		ID           string          `json:"id"`
+		Error     json.RawMessage `json:"error"`
+		Code      json.RawMessage `json:"code"`
+		ErrorCode string          `json:"error_code"`
+		Message   string          `json:"message"`
+		Msg       string          `json:"msg"`
+		Detail    json.RawMessage `json:"detail"`
+		RequestID string          `json:"request_id"`
 	}
 	if json.Unmarshal(body, &raw) == nil {
 		if raw.RequestID != "" {
@@ -78,7 +66,6 @@ func parseError(status int, h http.Header, body []byte) *APIError {
 		}
 		e.Message = first(raw.Message, raw.Msg)
 		e.Code = first(raw.ErrorCode, codeString(raw.Code))
-		e.GenerationID = first(raw.GenerationID, raw.ID)
 		if len(raw.Error) > 0 {
 			var inner struct {
 				Type      string          `json:"type"`

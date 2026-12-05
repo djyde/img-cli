@@ -1,4 +1,4 @@
-// Command vibetoken is the command-line client for VibeToken.
+// Command imgplug generates images, video, and speech through provider files.
 package main
 
 import (
