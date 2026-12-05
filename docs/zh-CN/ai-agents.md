@@ -4,10 +4,6 @@
 
 Claude Code、Codex、Cursor 以及其他能运行命令的助手都能很好地使用 img-cli，因为它的命令、输出和退出码对每个 provider 都一样。agent 只要学一次，就能使用你安装的任何 provider。
 
-## 让 agent 帮你安装
-
-[首页](https://img-cli.dev/zh/)上的**让 AI 助手安装**按钮会复制一段给 agent 的提示词。agent 会安装 img-cli，请你自己添加 provider 并登录，再把下面的说明加进它自己的笔记里。
-
 ## 把 CLI 交给你的 agent
 
 把下面的内容粘贴到 agent 的说明文件中，例如 `AGENTS.md` 或 `CLAUDE.md`：

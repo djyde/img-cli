@@ -28,8 +28,13 @@ export function ProvidersPage({ lang }: { lang: Lang }) {
               return (
                 <article key={p.slug} id={p.slug} className={styles.provider}>
                   <header className={styles.head}>
-                    <h2 className={styles.h2}>{p.title}</h2>
-                    <p className={styles.kinds}>{d?.kinds.map((k) => c.kindLabels[k as keyof typeof c.kindLabels] ?? k).join(" · ")}</p>
+                    <span className={styles.logo} aria-hidden="true">
+                      {p.icon ? <img src={p.icon} alt="" width={24} height={24} /> : p.title[0]}
+                    </span>
+                    <div>
+                      <h2 className={styles.h2}>{p.title}</h2>
+                      <p className={styles.kinds}>{d?.kinds.map((k) => c.kindLabels[k as keyof typeof c.kindLabels] ?? k).join(" · ")}</p>
+                    </div>
                   </header>
                   {(d?.body ?? p.description) && <p className={styles.body}>{d?.body ?? p.description}</p>}
                   <div className={styles.foot}>

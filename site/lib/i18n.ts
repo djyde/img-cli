@@ -3,6 +3,7 @@ export type Lang = "en" | "zh";
 
 const ref = "https://vibetoken.cn/ref/1a64d03b-c1cd-40e4-ac6d-267f48426b76";
 export const github = "https://github.com/djyde/img-cli";
+export const x = "https://x.com/djyde";
 export const site = "https://img-cli.dev";
 
 export const installCommands = {
@@ -49,8 +50,6 @@ kind = "image"
 api = "generate"
 supports = { aspect = ["1:1", "16:9", "9:16"], size = ["1K", "2K", "4K"] }`;
 
-const providerSlugs = ["vibetoken", "routerbase", "grsai", "laozhang"] as const;
-
 export const langs = {
   en: {
     html: "en",
@@ -63,7 +62,7 @@ export const langs = {
       title: "img-cli — A universal CLI for image, video, and audio",
       description: "One CLI for images, video, and audio from any AI provider. Use it in your terminal or through Claude Code, Codex, and Cursor.",
     },
-    nav: { docs: "Docs", plugins: "Providers", github: "GitHub", install: "Install" },
+    nav: { label: "Main", docs: "Docs", plugins: "Providers", github: "GitHub", install: "Install" },
     footer: {
       tagline: "One CLI for image, video, and audio.",
       product: "Product",
@@ -85,7 +84,7 @@ export const langs = {
     },
     hero: {
       title: "A universal CLI for image, video, and audio",
-      description: "Works with any AI provider. Run it yourself, or let Claude Code, Codex, or Cursor run it for you.",
+      description: "Give your agent the power to generate images, video, and audio.",
       primary: "Get started",
       alts: ["A paper boat on a still lake at dawn", "A ceramic teapot in a sunlit studio", "A neon-lit Tokyo alley in the rain"],
       diagram: { label: "Provider plugins feed one img-cli CLI, which makes images, video, and audio", providers: "Provider plugins", outputs: "Results", own: "your.toml", image: "Image", video: "Video", audio: "Audio" },
@@ -127,13 +126,6 @@ export const langs = {
     plugins: {
       title: "Providers are plugins",
       description: "Each provider is one TOML file. No code, no build. Install an official one, or write your own.",
-      cards: [
-        { slug: providerSlugs[0], name: "VibeToken", body: "Image, video, and speech models from many labs. Billed in CNY." },
-        { slug: providerSlugs[1], name: "RouterBase", body: "VibeToken's international service. Billed in USD." },
-        { slug: providerSlugs[2], name: "Grsai", body: "Nano Banana image models. Has a mainland China host." },
-        { slug: providerSlugs[3], name: "LaoZhang API", body: "Gemini, GPT Image, and MiniMax video in one account." },
-      ],
-      own: { slug: "your-provider", name: "Your provider", body: "Write one for any API. OpenAI- and Gemini-compatible ones take a few lines." },
       write: "Write a plugin",
       use: "Using plugins",
       file: "grsai.toml",
@@ -175,13 +167,6 @@ export const langs = {
         shareAnchor: "share-it",
       },
     },
-    agentInstall: {
-      button: "Install with your assistant",
-      title: "Install with your assistant",
-      description: "Paste this into Claude Code, Codex, or Cursor. It installs img-cli and sets up a provider.",
-      works: "Works with any assistant that can run commands.",
-      copy: "Copy prompt",
-    },
     sponsor: { label: "Sponsored by", description: "Your AI quotas on iPhone and Android" },
     docs: {
       title: "Docs",
@@ -204,7 +189,7 @@ export const langs = {
       title: "img-cli — 图像、视频、音频的通用 CLI",
       description: "一个 CLI 生成图像、视频和音频，支持任意 AI provider。终端里直接用，也能让 Claude Code、Codex、Cursor 帮你调用。",
     },
-    nav: { docs: "文档", plugins: "Provider", github: "GitHub", install: "安装" },
+    nav: { label: "主导航", docs: "文档", plugins: "Provider", github: "GitHub", install: "安装" },
     footer: {
       tagline: "图像、视频、音频的通用 CLI。",
       product: "产品",
@@ -226,7 +211,7 @@ export const langs = {
     },
     hero: {
       title: "图像、视频、音频的通用 CLI",
-      description: "接入任意 AI provider。自己在终端里跑，或者交给 Claude Code、Codex、Cursor。",
+      description: "让你的 Agent 拥有图像/视频/音频生成能力",
       primary: "开始使用",
       alts: ["黎明时静谧湖面上的纸船", "阳光下工作室里的陶瓷茶壶", "雨中霓虹闪烁的东京小巷"],
       diagram: { label: "多个 provider 插件接入同一个 img-cli CLI，生成图像、视频和音频", providers: "Provider 插件", outputs: "结果", own: "your.toml", image: "图像", video: "视频", audio: "音频" },
@@ -268,13 +253,6 @@ export const langs = {
     plugins: {
       title: "provider 就是插件",
       description: "每个 provider 就是一个 TOML 文件，不写代码，不用编译。装官方的，或者自己写一个。",
-      cards: [
-        { slug: providerSlugs[0], name: "VibeToken", body: "聚合多家图像、视频和语音模型，人民币计费。" },
-        { slug: providerSlugs[1], name: "RouterBase", body: "VibeToken 国际版，美元计费。" },
-        { slug: providerSlugs[2], name: "Grsai", body: "Nano Banana 图像模型，有国内节点。" },
-        { slug: providerSlugs[3], name: "老张 API", body: "一个账号用 Gemini、GPT Image 和 MiniMax 视频。" },
-      ],
-      own: { slug: "your-provider", name: "你的 provider", body: "任何接口都能写。兼容 OpenAI 或 Gemini 的，几行就够。" },
       write: "编写插件",
       use: "插件文档",
       file: "grsai.toml",
@@ -315,13 +293,6 @@ export const langs = {
         share: "加入官方列表",
         shareAnchor: "分享",
       },
-    },
-    agentInstall: {
-      button: "让 AI 助手安装",
-      title: "让 AI 助手安装",
-      description: "把这段贴给 Claude Code、Codex 或 Cursor，它会装好 img-cli 并配好 provider。",
-      works: "能执行命令的 AI 助手都行。",
-      copy: "复制提示词",
     },
     sponsor: { label: "赞助商", description: "在 iPhone 和 Android 上显示你的 AI 额度" },
     docs: {

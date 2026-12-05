@@ -4,10 +4,6 @@
 
 Claude Code, Codex, Cursor, and other assistants that can run commands use img-cli well, because its commands, output, and exit codes are the same for every provider. An agent that learns them once can use any provider you install.
 
-## Let the agent set it up
-
-The **Install with your assistant** button on the [home page](https://img-cli.dev/) copies a prompt for your agent. The agent installs img-cli, asks you to add a provider and log in yourself, and adds the instructions below to its own notes.
-
 ## Give your agent the CLI
 
 Paste this into your agent's instructions, such as `AGENTS.md` or `CLAUDE.md`:

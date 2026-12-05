@@ -16,6 +16,8 @@ export interface SiteFooterLink {
   href?: string;
   /** Opens in a new tab and shows an outward arrow. */
   external?: boolean;
+  /** Shown instead of the label, which becomes the accessible name. */
+  icon?: ReactNode;
 }
 
 export interface SiteFooterColumn {
@@ -69,9 +71,9 @@ const exampleSocials: SiteFooterLink[] = [{ label: "X", external: true }, { labe
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function FooterLink({ link, onNavigate, className }: { link: SiteFooterLink; onNavigate?: (link: SiteFooterLink) => void; className?: string }) {
-  const content = <>{link.label}{link.external && <ArrowUpRight className={styles.external} size={13} strokeWidth={2} aria-hidden="true" />}</>;
+  const content = link.icon ?? <>{link.label}{link.external && <ArrowUpRight className={styles.external} size={13} strokeWidth={2} aria-hidden="true" />}</>;
   const onClick = () => onNavigate?.(link);
-  if (link.href) return <a className={className ?? styles.link} href={link.href} onClick={onClick} {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{content}</a>;
+  if (link.href) return <a className={className ?? styles.link} href={link.href} onClick={onClick} aria-label={link.icon ? link.label : undefined} {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{content}</a>;
   return <button type="button" className={className ?? styles.link} onClick={onClick}>{content}</button>;
 }
 

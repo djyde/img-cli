@@ -17,6 +17,8 @@ export type ProviderInfo = {
   extends?: string;
   hosts: string[];
   file: string;
+  /** The logo in public/providers, when there is one. */
+  icon?: string;
 };
 
 // The value of `key = "..."` in one TOML section ("" is the top level).
@@ -40,6 +42,7 @@ function parse(slug: string, text: string): ProviderInfo {
     extends: value(sections, "", "extends"),
     hosts,
     file: `${github}/blob/main/providers/${slug}.toml`,
+    icon: [".svg", ".png"].map((ext) => `/providers/${slug}${ext}`).find((f) => fs.existsSync(path.join(process.cwd(), "public", f))),
   };
 }
 

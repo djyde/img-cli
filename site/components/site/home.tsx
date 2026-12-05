@@ -4,8 +4,6 @@ import { ArrowUpRight } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/arc/tabs/tabs";
 import { highlightLines } from "@/lib/highlight";
 import { type Lang, installCommands, langs, pluginCode } from "@/lib/i18n";
-import { agentPrompt } from "@/lib/agent-prompt";
-import { AgentInstall } from "./agent-install";
 import { Footer, Header } from "./chrome";
 import { Showcase } from "./demo";
 import { HeroDiagram } from "./hero-diagram";
@@ -32,7 +30,6 @@ export function Home({ lang }: { lang: Lang }) {
             title={l.hero.title}
             description={l.hero.description}
             primaryAction={{ label: l.hero.primary, href: "#install" }}
-            secondaryAction={<AgentInstall copy={l.agentInstall} prompt={agentPrompt(lang)} />}
             install={[{ label: "sh", command: installCommands.unix }]}
             media={<HeroDiagram copy={l.hero.diagram} alts={l.hero.alts} />}
           />
@@ -95,18 +92,6 @@ export function Home({ lang }: { lang: Lang }) {
             </div>
             <CodeBlock code={pluginCode} html={highlightLines(pluginCode, "toml")} filename={l.plugins.file} language="toml" maxLines={16} />
           </div>
-          <div className={`${styles.cards} ${styles.pluginCards}`}>
-            {[...l.plugins.cards, l.plugins.own].map((c) => {
-              const own = c === l.plugins.own;
-              return (
-                <a key={c.slug} className={styles.card} data-own={own ? "" : undefined} href={own ? `${l.docsBase}writing-providers/` : `${l.home}providers/#${c.slug}`}>
-                  <code className={styles.cardCmd}>{own ? "provider add ./your.toml" : `provider add ${c.slug}`}</code>
-                  <span className={styles.cardVendor}>{c.name}</span>
-                  <span className={styles.cardBody}>{c.body}</span>
-                </a>
-              );
-            })}
-          </div>
         </section>
 
         <section className={styles.section} id="install" aria-labelledby="install-title">
@@ -134,7 +119,6 @@ export function Home({ lang }: { lang: Lang }) {
             </TabsContent>
           </Tabs>
           <div className={`${styles.links} ${styles.installLinks}`}>
-            <AgentInstall copy={l.agentInstall} prompt={agentPrompt(lang)} />
             <a className={styles.textLink} href={l.docsBase}>
               {l.install.docs} <span aria-hidden="true">→</span>
             </a>

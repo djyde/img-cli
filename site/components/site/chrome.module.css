@@ -1,3 +1,27 @@
+/* The site header: brand and two sections on the left; language, GitHub, and
+   Install on the right. Sticky and solid, with a hairline once the page scrolls. */
+.header { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid transparent; background: var(--background); }
+@supports (animation-timeline: scroll()) {
+  .header { animation: header-edge linear both; animation-timeline: scroll(); animation-range: 0 24px; }
+}
+@keyframes header-edge { to { border-bottom-color: var(--border); } }
+.bar { display: flex; max-width: 1200px; height: 64px; align-items: center; gap: var(--space-6); margin: 0 auto; padding: 0 var(--space-6); font-family: var(--font-body); letter-spacing: var(--tracking-body); }
+.brand { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--foreground); font-size: var(--text-base); font-weight: 500; text-decoration: none; }
+.nav { display: flex; align-items: center; gap: var(--space-5); }
+.navLink, .lang { position: relative; color: var(--text-secondary); font-size: var(--text-sm); font-weight: 500; text-decoration: none; white-space: nowrap; transition: color var(--duration-fast) var(--ease-standard); }
+.navLink:hover, .lang:hover, .navLink[aria-current] { color: var(--foreground); }
+.navLink[aria-current]::after { position: absolute; right: 0; bottom: -6px; left: 0; height: 2px; border-radius: 2px; background: var(--foreground); content: ""; }
+.actions { display: flex; align-items: center; gap: var(--space-4); margin-left: auto; }
+.icon { display: inline-flex; color: var(--text-secondary); transition: color var(--duration-fast) var(--ease-standard); }
+.icon:hover { color: var(--foreground); }
+.install { display: inline-flex; height: 34px; align-items: center; border-radius: var(--radius-control); padding: 0 14px; background: var(--foreground); color: var(--background); font-size: var(--text-sm); font-weight: 500; text-decoration: none; transition: opacity var(--duration-fast) var(--ease-standard); }
+.install:hover { opacity: .86; }
+@media (max-width: 560px) {
+  .bar { gap: var(--space-4); padding: 0 var(--space-4); }
+  .nav { gap: var(--space-4); }
+  .install { display: none; }
+}
+
 /* Space above the footer on every page, and its content aligned with the
    header's 1200px column while the top border stays full width. */
 footer.footer { margin-top: clamp(64px, 9vw, 112px); --footer-pad: max(var(--space-6), calc((100% - 1200px) / 2 + var(--space-6))); }
