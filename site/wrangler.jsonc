@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "vibetoken-cli-site",
+  "name": "img-cli-site",
   "main": "worker/index.js",
   "compatibility_date": "2026-11-01",
   // The Next.js static export. Static files are served first; the script only runs for
