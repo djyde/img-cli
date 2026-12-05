@@ -1,6 +1,6 @@
 "use client";
 
-import { isValidElement, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { MotionConfig, motion } from "motion/react";
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
@@ -25,6 +25,10 @@ export interface HeroInstallCommand {
   label: string;
   command: string;
 }
+
+// An element passed from a server component can reach the client as a lazy
+// reference, which isValidElement rejects, so tell the two apart by shape.
+const isAction = (v: HeroAction | ReactElement): v is HeroAction => typeof (v as HeroAction).label === "string";
 
 export interface HeroContentProps {
   layout: "centered" | "split" | "minimal";
@@ -71,7 +75,7 @@ export function HeroContent({ layout, announcement, title, description, primaryA
     <div className={styles.inner}>
       <motion.div className={styles.copy} variants={heroGroup} initial={animateIn ? "hidden" : false} animate="shown">
         {announcement && <motion.div variants={item} className={styles.announcementSlot}>
-          {isValidElement(announcement) ? announcement : announcement.href
+          {!isAction(announcement) ? announcement : announcement.href
             ? <a className={styles.announcement} href={announcement.href} onClick={announcement.onClick}>{announcement.label}<ArrowRight className={styles.arrow} size={14} strokeWidth={1.75} aria-hidden="true" /></a>
             : <button type="button" className={styles.announcement} onClick={announcement.onClick}>{announcement.label}<ArrowRight className={styles.arrow} size={14} strokeWidth={1.75} aria-hidden="true" /></button>}
         </motion.div>}
@@ -79,7 +83,7 @@ export function HeroContent({ layout, announcement, title, description, primaryA
         {description && <motion.p variants={item} className={[shell.description, styles.description].join(" ")}>{description}</motion.p>}
         {(primaryAction || secondaryAction) && <motion.div variants={item} className={styles.actions}>
           {primaryAction && <ActionLink action={primaryAction} kind="primary" />}
-          {secondaryAction && (isValidElement(secondaryAction) ? secondaryAction : <ActionLink action={secondaryAction} kind="secondary" />)}
+          {secondaryAction && (!isAction(secondaryAction) ? secondaryAction : <ActionLink action={secondaryAction} kind="secondary" />)}
         </motion.div>}
         {command && <motion.div variants={item} className={styles.install}>
           <span className={styles.prompt} aria-hidden="true">$</span>

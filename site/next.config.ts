@@ -6,6 +6,8 @@ const config: NextConfig = {
   output: "export",
   trailingSlash: true,
   images: { unoptimized: true },
+  // Lets `next dev` serve its scripts to an Amp portal preview.
+  allowedDevOrigins: ["*.onamp.dev"],
 };
 
 export default config;
