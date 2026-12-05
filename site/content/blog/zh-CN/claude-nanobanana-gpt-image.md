@@ -15,11 +15,28 @@ keywords:
   - CLAUDE.md 生图
 ---
 
-Claude Code 很擅长写代码、改页面和执行终端命令，但 Claude 本身不能直接生成 PNG 或 JPG 图片。当你在写前端页面需要一张 Hero 配图、做产品示意图、或者把几张参考图合成一张效果图时，往往只能切到外部网页工具生图，再手动拖回项目目录。
+Claude Code 很擅长写代码、改页面和执行终端命令，但 Claude 本身不能直接生成 PNG 或 JPG 图片。用开源命令行工具 [img-cli](https://img-cli.dev/zh/)，你只需三步就能让 Claude 直接调用 Nano Banana、GPT Image、Seedream、FLUX 等生图模型，把图片写进项目目录（支持 Google、OpenAI、OpenRouter、fal、Replicate、VibeToken、Grsai 等 24+ 家 Provider）：
 
-真正需要解决的问题是：**如何用你手头已有的任意 API Key，让 Claude 在本地工作流里稳定调用 Nano Banana、GPT Image、Seedream、FLUX 等生图模型，而不用为每家厂商写胶水脚本或折腾一堆 MCP Server？**
+```sh
+# 1. 安装并登录任意 Provider（以 OpenRouter 为例，google / openai / grsai 同理）
+curl -fsSL https://img-cli.dev/install.sh | bash
+img-cli provider add openrouter
+img-cli provider login openrouter
+```
 
-开源命令行工具 [img-cli](https://img-cli.dev/zh/) 正是为此设计的：它用一份纯声明式的 TOML 插件适配每一家模型服务商，把所有生图模型统一成同一套命令和参数。你可以直连 Google / OpenAI 官方接口，也可以走聚合平台或国内节点。下文为了方便演示一个账号同时调用多种模型，会**以 OpenRouter 为例**跑通全流程——但无论你用的是哪家 Provider，配置方式和 `CLAUDE.md` 规则完全一致。
+```markdown
+# 2. 在 CLAUDE.md 里告诉 Claude 调用 img-cli（仅需一次）
+用 `img-cli image -m <provider:model> "<prompt>" --json -q -o <dir>` 生图；
+先用 `img-cli models list --kind image --json` 和 `models show` 确认参数。
+```
+
+> **3. 在 Claude Code 中直接用自然语言出图并写进代码：**
+>
+> **你：** “帮我用 Nano Banana 生成一张 16:9 暗黑极客风 Hero 配图保存到 `public/hero.png`，并写进首页。”
+>
+> **Claude：** 查 `models show` 确认参数 → 执行 `img-cli image` 保存到 `public/hero.png` → 读取 JSON 中的 `outputs[0].file` → 更新组件。
+
+下面展开每一步的完整细节，以及为什么用 OpenRouter 演示同时适用于你手头任何一家的 API Key。
 
 ## 为什么让 Claude 用统一的 CLI，而不是手写请求或堆 MCP？
 

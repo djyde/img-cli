@@ -14,11 +14,28 @@ keywords:
   - CLAUDE.md image generation
 ---
 
-Claude Code is great at writing code, refactoring components, and running terminal tools—but Claude does not generate PNG or JPEG files natively. When a landing page needs a hero visual, a doc needs a product diagram, or you want to composite two reference photos inside a repository, you usually have to leave your terminal, open a separate web UI, and drag files back in.
+Claude Code is great at writing code and running terminal tools, but Claude cannot emit PNG or JPEG files natively. With [img-cli](https://img-cli.dev/), three steps let Claude call Nano Banana, GPT Image, Seedream, or FLUX with your own API keys (across Google, OpenAI, OpenRouter, fal, Replicate, and 24+ providers) and save images straight into your repo:
 
-The real question is: **how do you let Claude invoke Nano Banana, GPT Image, Seedream, or FLUX using the API keys you already have—without writing vendor-specific scripts or maintaining a stack of MCP servers?**
+```sh
+# 1. Install and authenticate any provider (e.g. openrouter, google, openai, fal)
+curl -fsSL https://img-cli.dev/install.sh | bash
+img-cli provider add openrouter
+img-cli provider login openrouter
+```
 
-[img-cli](https://img-cli.dev/) solves this by wrapping each vendor in a declarative TOML plugin while exposing one fixed CLI to Claude. You can connect directly to Google or OpenAI, use an aggregator, or use regional providers. Below we use **OpenRouter** as a convenient single-key example because one account covers both Nano Banana and GPT Image, while every command and `CLAUDE.md` rule works identically across all 24+ official providers.
+```markdown
+# 2. Add a short rule to CLAUDE.md (once per repo or in ~/.claude/CLAUDE.md)
+Use `img-cli image -m <provider:model> "<prompt>" --json -q -o <dir>` for images.
+Check models and flags with `img-cli models list --kind image --json` and `models show`.
+```
+
+> **3. Ask Claude in plain English to generate and wire the asset:**
+>
+> **You:** "Generate a 16:9 dark-mode hero illustration with Nano Banana, save it to `public/hero.png`, and embed it on the home page."
+>
+> **Claude:** Checks `models show` → runs `img-cli image` into `public/hero.png` → reads `outputs[0].file` from JSON → updates your component.
+
+Below is the full setup, why one CLI beats custom scripts or MCP servers, and how to swap providers without changing your workflow.
 
 ## Why give Claude one CLI instead of raw curl or MCP servers?
 
