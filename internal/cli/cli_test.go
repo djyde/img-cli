@@ -77,8 +77,13 @@ func (f *fakeVendor) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		w.Header().Set("Content-Type", "audio/mpeg")
 		io.WriteString(w, "ID3song")
-	case r.Method == http.MethodGet && r.URL.Path == "/voices":
-		io.WriteString(w, `{"voices":[{"voice_id":"v1","name":"Ann"},{"voice_id":"v2","name":"Bo"}]}`)
+	case r.Method == http.MethodPost && r.URL.Path == "/voices":
+		var body map[string]any
+		if json.NewDecoder(r.Body).Decode(&body); body["type"] != "all" {
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
+		io.WriteString(w, `{"voices":[{"voice_id":"v1","name":"Ann"},{"voice_id":"v2","name":"Bo"}],"cloned":[{"voice_id":"c1"}]}`)
 	case r.Method == http.MethodPost && r.URL.Path == "/v1beta/models/gem:generateContent":
 		io.WriteString(w, `{"candidates":[{"content":{"parts":[
 			{"thought":true,"inlineData":{"mimeType":"image/png","data":"eA=="}},
@@ -142,8 +147,9 @@ api = "music"
 supports = { duration = "3..60", lyrics = true, instrumental = true }
 
 [voices]
-get = "/voices"
-items = "voices"
+post = "/voices"
+body = '{"type": "all"}'
+items = ["voices", "cloned"]
 id = "voice_id"
 `
 
@@ -384,7 +390,7 @@ func TestVoicesListsAccountVoices(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("exit %d\n%s", code, stderr)
 	}
-	if want := `[{"id":"v1","name":"Ann"},{"id":"v2","name":"Bo"}]`; strings.Join(strings.Fields(stdout), "") != want {
+	if want := `[{"id":"v1","name":"Ann"},{"id":"v2","name":"Bo"},{"id":"c1"}]`; strings.Join(strings.Fields(stdout), "") != want {
 		t.Errorf("voices = %s, want %s", stdout, want)
 	}
 }

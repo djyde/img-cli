@@ -539,7 +539,18 @@ func (e *Engine) Voices(ctx context.Context) ([]Voice, error) {
 	if vs == nil {
 		return nil, errors.ErrUnsupported
 	}
-	resp, err := e.Client.Do(ctx, httpx.Request{Method: http.MethodGet, Path: vs.Get, Idempotent: true})
+	req := httpx.Request{Method: http.MethodGet, Path: vs.Get, Idempotent: true}
+	if vs.Post != "" {
+		req.Method, req.Path = http.MethodPost, vs.Post
+		if vs.Body != "" {
+			body, err := tmpl.JSON("voices.body", vs.Body, nil)
+			if err != nil {
+				return nil, err
+			}
+			req.Body = body
+		}
+	}
+	resp, err := e.Client.Do(ctx, req)
 	if err != nil {
 		return nil, err
 	}
@@ -547,15 +558,21 @@ func (e *Engine) Voices(ctx context.Context) ([]Voice, error) {
 	if err != nil {
 		return nil, fmt.Errorf("decode voices: %w", err)
 	}
-	items := vs.Items + "[]"
-	if vs.Items == "" {
-		items = "[]"
+	paths := vs.Items
+	if len(paths) == 0 {
+		paths = []string{""}
 	}
 	idPath, namePath := firstNonEmpty(vs.ID, "id"), firstNonEmpty(vs.Name, "name")
 	var out []Voice
-	for _, it := range tmpl.Extract(v, items) {
-		if id := tmpl.Str(it, idPath); id != "" {
-			out = append(out, Voice{ID: id, Name: tmpl.Str(it, namePath)})
+	for _, p := range paths {
+		items := "[]"
+		if p != "" {
+			items = p + "[]"
+		}
+		for _, it := range tmpl.Extract(v, items) {
+			if id := tmpl.Str(it, idPath); id != "" {
+				out = append(out, Voice{ID: id, Name: tmpl.Str(it, namePath)})
+			}
 		}
 	}
 	return out, nil

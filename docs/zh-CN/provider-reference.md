@@ -230,7 +230,9 @@ template = '''
 | 键 | 含义 |
 | - | - |
 | `get` | 音色列表请求的路径。 |
-| `items` | 音色数组的路径；响应本身就是数组时留空。 |
+| `post` | 用 POST 列出音色的 API 的请求路径，代替 `get`。 |
+| `body` | 随 `post` 发送的 JSON body，如 `'{"voice_type": "all"}'`。 |
+| `items` | 音色数组的路径；响应本身就是数组时留空。写成路径列表（如 `["system_voice", "voice_cloning"]`）时，依次列出每个数组里的音色。 |
 | `id` | 条目中音色 id 的路径。默认 `id`。 |
 | `name` | 条目中显示名称的路径。默认 `name`。 |
 

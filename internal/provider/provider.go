@@ -125,9 +125,32 @@ type Balance struct {
 // Voices lists the voices of the user's account.
 type Voices struct {
 	Get   string `toml:"get"`
-	Items string `toml:"items"` // path to the array of voices; empty when the response is the array
+	Post  string `toml:"post"`  // path of a POST request, for APIs that list voices that way
+	Body  string `toml:"body"`  // JSON body sent with post
+	Items Paths  `toml:"items"` // paths to arrays of voices; empty when the response is the array
 	ID    string `toml:"id"`    // path to the id in an item (default "id")
 	Name  string `toml:"name"`  // path to the display name in an item (default "name")
+}
+
+// Paths is one path, or a list of paths, in a response.
+type Paths []string
+
+func (p *Paths) UnmarshalTOML(v any) error {
+	switch x := v.(type) {
+	case string:
+		*p = Paths{x}
+		return nil
+	case []any:
+		for _, e := range x {
+			s, ok := e.(string)
+			if !ok {
+				return fmt.Errorf("expected a path, got %v", e)
+			}
+			*p = append(*p, s)
+		}
+		return nil
+	}
+	return fmt.Errorf("expected a path or a list of paths, got %v", v)
 }
 
 var nameRE = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`)

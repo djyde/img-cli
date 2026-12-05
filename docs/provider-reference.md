@@ -230,7 +230,9 @@ Lists the voices of the user's account for `img-cli voices <provider>`. Without 
 | Key | Meaning |
 | - | - |
 | `get` | Path of the voice list request. |
-| `items` | Path to the array of voices; empty when the response is the array. |
+| `post` | Path of the voice list request, for APIs that list voices with a POST. Use instead of `get`. |
+| `body` | JSON body sent with `post`, such as `'{"voice_type": "all"}'`. |
+| `items` | Path to the array of voices; empty when the response is the array. A list of paths, such as `["system_voice", "voice_cloning"]`, lists the voices of each array in turn. |
 | `id` | Path to the voice id within an item. Default `id`. |
 | `name` | Path to the display name within an item. Default `name`. |
 
