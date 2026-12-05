@@ -1,6 +1,7 @@
 import { SiteFooter } from "@/components/arc/blocks/site-footer/site-footer";
 import { SiteHeader } from "@/components/arc/blocks/site-header/site-header";
 import { type Lang, github, langs } from "@/lib/i18n";
+import styles from "./chrome.module.css";
 
 // The site mark: a terminal prompt, same as the favicon.
 function Mark() {
@@ -38,6 +39,7 @@ export function Footer({ lang }: { lang: Lang }) {
   return (
     <SiteFooter
       variant="columns"
+      className={styles.footer}
       brand={{ name: "img-cli", href: l.home, mark: <Mark /> }}
       tagline={f.tagline}
       columns={[
