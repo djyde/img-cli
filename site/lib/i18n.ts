@@ -114,6 +114,7 @@ export const langs = {
       title: "Everything you can make with img-cli",
       description: "Same commands and flags for every provider.",
       docs: "View docs",
+      all: "Full CLI reference",
       items: [
         { title: "Text to image", tags: ["Aspect ratio", "Size", "Batch"], code: `img-cli image -m vibetoken:bytedance/seedream-5.0-flash "a red apple" --aspect 16:9 -o out/`, doc: "images" },
         { title: "Edit with reference images", tags: ["References", "Local files", "URLs"], code: `img-cli image -m grsai:nano-banana-2.1 "make it watercolor" --ref photo.jpg -o out/`, doc: "images" },
@@ -121,9 +122,6 @@ export const langs = {
         { title: "Frames to video", tags: ["First frame", "Last frame"], code: `img-cli video -m vibetoken:kuaishou/kling-v4-i2v "the flower blooms" --first-frame bud.png --last-frame flower.png`, doc: "video" },
         { title: "Speech", tags: ["Voices", "Speed", "Format"], code: `img-cli speech -m vibetoken:minimax/speech-2.8-hd "Welcome back." --voice English_Graceful_Lady -o hi.mp3`, doc: "speech" },
         { title: "Model discovery", tags: ["List", "Show", "Refresh"], code: `img-cli models show laozhang:MiniMax-H3`, doc: "models" },
-        { title: "Check before you pay", tags: ["Validation", "Dry run"], code: `img-cli video -m laozhang:MiniMax-H3 "a cat" --resolution 1080p --dry-run`, doc: "models" },
-        { title: "Resume long tasks", tags: ["No wait", "Resume", "History"], code: `img-cli task wait 8a1c2e44b0f1 -o out/`, doc: "tasks" },
-        { title: "Scripts, CI, and agents", tags: ["JSON", "Exit codes", "CI"], code: `img-cli image -m grsai:nano-banana-2.1 "a fox" -o out/ --json -q`, doc: "ci" },
       ],
     },
     plugins: {
@@ -259,6 +257,7 @@ export const langs = {
       title: "用 img-cli 能做什么",
       description: "每家 provider 都用同一套命令和参数。",
       docs: "查看文档",
+      all: "查看完整 CLI 文档",
       items: [
         { title: "文生图", tags: ["比例", "尺寸", "批量"], code: `img-cli image -m vibetoken:bytedance/seedream-5.0-flash "a red apple" --aspect 16:9 -o out/`, doc: "images" },
         { title: "参考图编辑", tags: ["参考图", "本地文件", "URL"], code: `img-cli image -m grsai:nano-banana-2.1 "make it watercolor" --ref photo.jpg -o out/`, doc: "images" },
@@ -266,9 +265,6 @@ export const langs = {
         { title: "首尾帧生视频", tags: ["首帧", "尾帧"], code: `img-cli video -m vibetoken:kuaishou/kling-v4-i2v "the flower blooms" --first-frame bud.png --last-frame flower.png`, doc: "video" },
         { title: "语音合成", tags: ["音色", "语速", "格式"], code: `img-cli speech -m vibetoken:minimax/speech-2.8-hd "欢迎回来。" --voice "Chinese (Mandarin)_News_Anchor" -o hi.mp3`, doc: "speech" },
         { title: "查找模型", tags: ["列表", "详情", "刷新"], code: `img-cli models show laozhang:MiniMax-H3`, doc: "models" },
-        { title: "付费前先检查", tags: ["校验", "试运行"], code: `img-cli video -m laozhang:MiniMax-H3 "a cat" --resolution 1080p --dry-run`, doc: "models" },
-        { title: "长任务不会丢", tags: ["不等待", "续接", "历史"], code: `img-cli task wait 8a1c2e44b0f1 -o out/`, doc: "tasks" },
-        { title: "脚本、CI 与 agent", tags: ["JSON", "退出码", "CI"], code: `img-cli image -m grsai:nano-banana-2.1 "a fox" -o out/ --json -q`, doc: "ci" },
       ],
     },
     plugins: {

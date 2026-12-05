@@ -66,6 +66,7 @@
 .cap + .cap { border-top: 1px solid var(--border-subtle); }
 .capHead { display: grid; gap: var(--space-2); }
 .capLink { color: var(--foreground); font-size: var(--text-sm); font-weight: 500; text-decoration: none; white-space: nowrap; }
+.capAll { display: table; margin: var(--space-6) auto 0; }
 .capLink:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 860px) { .cap { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); } }
 .tags { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }

@@ -62,6 +62,9 @@ export function Home({ lang }: { lang: Lang }) {
               </div>
             ))}
           </div>
+          <a className={`${styles.capLink} ${styles.capAll}`} href={`${l.docsBase}commands/`}>
+            {l.caps.all} <span aria-hidden="true">→</span>
+          </a>
         </section>
 
         <section className={styles.section} aria-labelledby="demo-title">
