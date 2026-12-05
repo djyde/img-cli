@@ -37,12 +37,12 @@ In PowerShell:
 irm https://img-cli.dev/install.ps1 | iex
 ```
 
-It picks the build for your CPU (x64 or ARM), checks its SHA-256, installs it to `%LOCALAPPDATA%\Programs\img-cli`, and adds that folder to your `PATH`. The same `IMG_CLI_*` variables as above choose the version, folder, or mirror. You can also download the zip from [Releases](https://github.com/djyde/vibetoken-cli/releases) and put `img-cli.exe` anywhere on your `PATH`.
+It picks the build for your CPU (x64 or ARM), checks its SHA-256, installs it to `%LOCALAPPDATA%\Programs\img-cli`, and adds that folder to your `PATH`. The same `IMG_CLI_*` variables as above choose the version, folder, or mirror. You can also download the zip from [Releases](https://github.com/djyde/img-cli/releases) and put `img-cli.exe` anywhere on your `PATH`.
 
 ### From source
 
 ```sh
-go install github.com/djyde/vibetoken-cli/cmd/img-cli@latest
+go install github.com/djyde/img-cli/cmd/img-cli@latest
 ```
 
 ## Why img-cli

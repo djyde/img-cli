@@ -19,10 +19,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/djyde/vibetoken-cli/internal/engine"
-	"github.com/djyde/vibetoken-cli/internal/gen"
-	"github.com/djyde/vibetoken-cli/internal/httpx"
-	"github.com/djyde/vibetoken-cli/internal/tmpl"
+	"github.com/djyde/img-cli/internal/engine"
+	"github.com/djyde/img-cli/internal/gen"
+	"github.com/djyde/img-cli/internal/httpx"
+	"github.com/djyde/img-cli/internal/tmpl"
 )
 
 func init() {

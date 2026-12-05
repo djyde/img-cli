@@ -37,12 +37,12 @@ curl -fsSL https://img-cli.dev/install.sh | bash
 irm https://img-cli.dev/install.ps1 | iex
 ```
 
-它会按你的 CPU（x64 或 ARM）选择对应的构建，校验 SHA-256，安装到 `%LOCALAPPDATA%\Programs\img-cli`，并把该目录加入 `PATH`。上面那些 `IMG_CLI_*` 变量同样可以用来指定版本、目录或镜像。你也可以从 [Releases](https://github.com/djyde/vibetoken-cli/releases) 下载 zip，把 `img-cli.exe` 放到 `PATH` 中的任意位置。
+它会按你的 CPU（x64 或 ARM）选择对应的构建，校验 SHA-256，安装到 `%LOCALAPPDATA%\Programs\img-cli`，并把该目录加入 `PATH`。上面那些 `IMG_CLI_*` 变量同样可以用来指定版本、目录或镜像。你也可以从 [Releases](https://github.com/djyde/img-cli/releases) 下载 zip，把 `img-cli.exe` 放到 `PATH` 中的任意位置。
 
 ### 从源码安装
 
 ```sh
-go install github.com/djyde/vibetoken-cli/cmd/img-cli@latest
+go install github.com/djyde/img-cli/cmd/img-cli@latest
 ```
 
 ## 为什么用 img-cli

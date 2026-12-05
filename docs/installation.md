@@ -34,14 +34,14 @@ It picks the build for your CPU, checks its SHA-256, installs it to `%LOCALAPPDA
 
 ## Manual download
 
-Download the archive for your system from [Releases](https://github.com/djyde/vibetoken-cli/releases) and put `img-cli` (or `img-cli.exe`) anywhere on your `PATH`.
+Download the archive for your system from [Releases](https://github.com/djyde/img-cli/releases) and put `img-cli` (or `img-cli.exe`) anywhere on your `PATH`.
 
 ## From source
 
 With Go installed:
 
 ```sh
-go install github.com/djyde/vibetoken-cli/cmd/img-cli@latest
+go install github.com/djyde/img-cli/cmd/img-cli@latest
 ```
 
 ## Verify the installation

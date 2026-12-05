@@ -16,7 +16,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/zalando/go-keyring"
 
-	"github.com/djyde/vibetoken-cli/internal/gen"
+	"github.com/djyde/img-cli/internal/gen"
 )
 
 // EnvConfigDir overrides the configuration directory.

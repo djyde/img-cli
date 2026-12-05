@@ -18,7 +18,7 @@
 
 ## img-cli 免费吗？
 
-免费，源码在 [GitHub](https://github.com/djyde/vibetoken-cli) 上。你生成的内容按各家厂商的价格，从你自己的账户付费。
+免费，源码在 [GitHub](https://github.com/djyde/img-cli) 上。你生成的内容按各家厂商的价格，从你自己的账户付费。
 
 ## 我的 API key 存在哪里？
 

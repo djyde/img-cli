@@ -13,7 +13,7 @@
 
 set -eu
 
-REPO="djyde/vibetoken-cli"
+REPO="djyde/img-cli"
 BIN="img-cli"
 VERSION="${IMG_CLI_VERSION:-latest}"
 INSTALL_DIR="${IMG_CLI_INSTALL_DIR:-$HOME/.local/bin}"

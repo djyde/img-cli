@@ -14,10 +14,10 @@ import (
 	"slices"
 	"time"
 
-	"github.com/djyde/vibetoken-cli/internal/gen"
-	"github.com/djyde/vibetoken-cli/internal/httpx"
-	"github.com/djyde/vibetoken-cli/internal/provider"
-	"github.com/djyde/vibetoken-cli/internal/tmpl"
+	"github.com/djyde/img-cli/internal/gen"
+	"github.com/djyde/img-cli/internal/httpx"
+	"github.com/djyde/img-cli/internal/provider"
+	"github.com/djyde/img-cli/internal/tmpl"
 )
 
 const defaultCacheTTL = 24 * time.Hour

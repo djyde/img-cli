@@ -8,9 +8,9 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/djyde/vibetoken-cli/internal/config"
-	"github.com/djyde/vibetoken-cli/internal/gen"
-	"github.com/djyde/vibetoken-cli/internal/httpx"
+	"github.com/djyde/img-cli/internal/config"
+	"github.com/djyde/img-cli/internal/gen"
+	"github.com/djyde/img-cli/internal/httpx"
 )
 
 // Exit codes. They are part of the CLI's contract for scripts and agents.

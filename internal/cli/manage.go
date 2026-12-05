@@ -13,12 +13,12 @@ import (
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
 
-	"github.com/djyde/vibetoken-cli/internal/config"
-	"github.com/djyde/vibetoken-cli/internal/engine"
-	"github.com/djyde/vibetoken-cli/internal/gen"
-	"github.com/djyde/vibetoken-cli/internal/provider"
-	"github.com/djyde/vibetoken-cli/internal/tmpl"
-	"github.com/djyde/vibetoken-cli/providers"
+	"github.com/djyde/img-cli/internal/config"
+	"github.com/djyde/img-cli/internal/engine"
+	"github.com/djyde/img-cli/internal/gen"
+	"github.com/djyde/img-cli/internal/provider"
+	"github.com/djyde/img-cli/internal/tmpl"
+	"github.com/djyde/img-cli/providers"
 )
 
 func (a *App) newProviderCmd() *cobra.Command {

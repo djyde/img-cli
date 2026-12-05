@@ -64,4 +64,4 @@ task 可能已经在 provider 那边启动了。再次运行命令之前，先�
 
 ## 仍然无法解决
 
-在 [GitHub](https://github.com/djyde/vibetoken-cli/issues) 上提一个 issue，附上命令、同一条命令加 `-v` 的输出，以及 `img-cli version`。粘贴任何内容前，请先删掉其中的 API key。
+在 [GitHub](https://github.com/djyde/img-cli/issues) 上提一个 issue，附上命令、同一条命令加 `-v` 的输出，以及 `img-cli version`。粘贴任何内容前，请先删掉其中的 API key。

@@ -22,10 +22,10 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/djyde/vibetoken-cli/internal/gen"
-	"github.com/djyde/vibetoken-cli/internal/httpx"
-	"github.com/djyde/vibetoken-cli/internal/provider"
-	"github.com/djyde/vibetoken-cli/internal/tmpl"
+	"github.com/djyde/img-cli/internal/gen"
+	"github.com/djyde/img-cli/internal/httpx"
+	"github.com/djyde/img-cli/internal/provider"
+	"github.com/djyde/img-cli/internal/tmpl"
 )
 
 func usagef(format string, args ...any) error { return gen.Usagef(format, args...) }

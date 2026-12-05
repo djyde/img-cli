@@ -13,9 +13,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/djyde/vibetoken-cli/internal/config"
-	"github.com/djyde/vibetoken-cli/internal/provider"
-	"github.com/djyde/vibetoken-cli/providers"
+	"github.com/djyde/img-cli/internal/config"
+	"github.com/djyde/img-cli/internal/provider"
+	"github.com/djyde/img-cli/providers"
 )
 
 // GitHub endpoints; tests point them at a local server.

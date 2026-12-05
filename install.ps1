@@ -22,7 +22,7 @@
 	# Windows PowerShell 5.1 may default to TLS 1.0, which GitHub refuses.
 	[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
-	$repo = 'djyde/vibetoken-cli'
+	$repo = 'djyde/img-cli'
 	$version = if ($env:IMG_CLI_VERSION) { $env:IMG_CLI_VERSION } else { 'latest' }
 	$dir = if ($env:IMG_CLI_INSTALL_DIR) { $env:IMG_CLI_INSTALL_DIR } else { Join-Path $env:LOCALAPPDATA 'Programs\img-cli' }
 

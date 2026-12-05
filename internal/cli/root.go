@@ -14,13 +14,13 @@ import (
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
 
-	"github.com/djyde/vibetoken-cli/internal/config"
-	"github.com/djyde/vibetoken-cli/internal/engine"
-	"github.com/djyde/vibetoken-cli/internal/httpx"
-	"github.com/djyde/vibetoken-cli/internal/output"
-	"github.com/djyde/vibetoken-cli/internal/provider"
+	"github.com/djyde/img-cli/internal/config"
+	"github.com/djyde/img-cli/internal/engine"
+	"github.com/djyde/img-cli/internal/httpx"
+	"github.com/djyde/img-cli/internal/output"
+	"github.com/djyde/img-cli/internal/provider"
 
-	_ "github.com/djyde/vibetoken-cli/internal/protocols" // built-in protocols
+	_ "github.com/djyde/img-cli/internal/protocols" // built-in protocols
 )
 
 // App holds one run of the CLI.

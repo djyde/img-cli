@@ -1,4 +1,4 @@
-module github.com/djyde/vibetoken-cli
+module github.com/djyde/img-cli
 
 go 1.27.4
 

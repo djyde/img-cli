@@ -13,7 +13,7 @@ import { highlight } from "./highlight";
 import { type Lang, langs } from "./i18n";
 
 const repo = path.resolve(process.cwd(), "..");
-const github = "https://github.com/djyde/vibetoken-cli/blob/main/";
+const github = "https://github.com/djyde/img-cli/blob/main/";
 
 // Sidebar order, in groups. The file is docs/<file>.md, or docs/<slug>.md
 // when file is not given. The home page has the empty slug and no group.

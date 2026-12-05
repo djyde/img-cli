@@ -18,10 +18,10 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 
-	"github.com/djyde/vibetoken-cli/internal/config"
-	"github.com/djyde/vibetoken-cli/internal/engine"
-	"github.com/djyde/vibetoken-cli/internal/gen"
-	"github.com/djyde/vibetoken-cli/internal/httpx"
+	"github.com/djyde/img-cli/internal/config"
+	"github.com/djyde/img-cli/internal/engine"
+	"github.com/djyde/img-cli/internal/gen"
+	"github.com/djyde/img-cli/internal/httpx"
 )
 
 // waitOpts controls how a command waits for and saves a task.

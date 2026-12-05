@@ -34,14 +34,14 @@ irm https://img-cli.dev/install.ps1 | iex
 
 ## 手动下载
 
-从 [Releases](https://github.com/djyde/vibetoken-cli/releases) 下载适合你系统的压缩包，把 `img-cli`（或 `img-cli.exe`）放到 `PATH` 中的任意目录。
+从 [Releases](https://github.com/djyde/img-cli/releases) 下载适合你系统的压缩包，把 `img-cli`（或 `img-cli.exe`）放到 `PATH` 中的任意目录。
 
 ## 从源码安装
 
 装好 Go 之后：
 
 ```sh
-go install github.com/djyde/vibetoken-cli/cmd/img-cli@latest
+go install github.com/djyde/img-cli/cmd/img-cli@latest
 ```
 
 ## 验证安装

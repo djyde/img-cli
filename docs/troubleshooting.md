@@ -64,4 +64,4 @@ Some APIs accept only public `https://` URLs for input images. Upload the file s
 
 ## Still stuck
 
-Open an issue at [GitHub](https://github.com/djyde/vibetoken-cli/issues) with the command, the output of the same command with `-v`, and `img-cli version`. Remove your API key from anything you paste.
+Open an issue at [GitHub](https://github.com/djyde/img-cli/issues) with the command, the output of the same command with `-v`, and `img-cli version`. Remove your API key from anything you paste.

@@ -7,7 +7,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/djyde/vibetoken-cli/internal/cli"
+	"github.com/djyde/img-cli/internal/cli"
 )
 
 // version is set at build time with -ldflags "-X main.version=...".

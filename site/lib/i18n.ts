@@ -2,13 +2,13 @@
 export type Lang = "en" | "zh";
 
 const ref = "https://vibetoken.cn/ref/1a64d03b-c1cd-40e4-ac6d-267f48426b76";
-export const github = "https://github.com/djyde/vibetoken-cli";
+export const github = "https://github.com/djyde/img-cli";
 export const site = "https://img-cli.dev";
 
 export const installCommands = {
   unix: "curl -fsSL https://img-cli.dev/install.sh | bash",
   windows: "irm https://img-cli.dev/install.ps1 | iex",
-  go: "go install github.com/djyde/vibetoken-cli/cmd/img-cli@latest",
+  go: "go install github.com/djyde/img-cli/cmd/img-cli@latest",
 };
 
 // Real runs of these prompts; the images in public/hero are their outputs.

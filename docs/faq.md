@@ -18,7 +18,7 @@ No. Install img-cli with the setup prompt for your AI assistant, then ask the as
 
 ## Is img-cli free?
 
-Yes, img-cli is free, and its source is on [GitHub](https://github.com/djyde/vibetoken-cli). You pay each vendor for what you generate, at their prices, from your own account.
+Yes, img-cli is free, and its source is on [GitHub](https://github.com/djyde/img-cli). You pay each vendor for what you generate, at their prices, from your own account.
 
 ## Where are my API keys stored?
 

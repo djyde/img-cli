@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/djyde/vibetoken-cli/internal/httpx"
+	"github.com/djyde/img-cli/internal/httpx"
 )
 
 // Kinds of generation.
