@@ -60,7 +60,7 @@
 .hero h1:lang(zh) { width: max-content; max-width: calc(100vw - 32px); }
 .heroLine { display: block; }
 .highlight { color: var(--accent-strong); font-style: normal; }
-.hero [class*="description"] { text-wrap: balance; }
+.hero [class*="description"] { text-wrap: balance; word-break: keep-all; }
 /* Show the whole install command in the hero, including "| bash". */
 .hero [class*="install"] { width: min(100%, 520px); }
 

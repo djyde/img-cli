@@ -58,7 +58,7 @@ export const langs = {
     otherLabel: "中文",
     meta: {
       title: "img-cli — A universal CLI for image, video, and audio",
-      description: "One CLI for images, video, and audio from any AI provider. Use it in your terminal or through Claude Code, Codex, and Cursor.",
+      description: "Let your agent generate images, video, and audio with your own API keys, from any AI provider. Works in your terminal and with Claude Code, Codex, and Cursor.",
     },
     nav: { label: "Main", docs: "Docs", plugins: "Providers", github: "GitHub", install: "Install" },
     footer: {
@@ -83,10 +83,10 @@ export const langs = {
     hero: {
       // One array item per line; *word* is highlighted.
       title: ["A universal CLI", "for *image*, *video*, and *audio* generation"],
-      description: "Give your agent the power to generate images, video, and audio. One CLI, the same commands, every provider.",
+      description: "Let your agent generate images, video, and audio with your own API keys. One CLI, the same commands for every provider.",
       primary: "Get started",
       alts: ["A paper boat on a still lake at dawn", "A ceramic teapot in a sunlit studio", "A neon-lit Tokyo alley in the rain"],
-      diagram: { label: "Your agent calls img-cli, which unifies every provider and makes images, video, and audio", providers: "Every provider", all: "All providers", agent: "Your agent", agents: "Claude Code · Codex · Cursor", outputs: "Results", own: "Add your own provider", image: "Image", video: "Video", audio: "Audio" },
+      diagram: { label: "Your agent calls img-cli, which unifies every provider and makes images, video, and audio", providers: "Your API keys", all: "All providers", agent: "Your agent", agents: "Claude Code · Codex · Cursor", outputs: "Results", own: "Add your own provider", image: "Image", video: "Video", audio: "Audio", key: "Your API key" },
     },
     providerGrid: { label: "Official providers" },
     demo: {
@@ -141,7 +141,7 @@ export const langs = {
     providersPage: {
       metaTitle: "Providers · img-cli",
       title: "Providers",
-      description: "Each provider connects img-cli to one AI service. The commands are the same for all of them.",
+      description: "Each provider connects img-cli to one AI service, with your own API key. The commands are the same for all of them.",
       install: "Install",
       website: "Website",
       key: "API key",
@@ -206,7 +206,7 @@ export const langs = {
     otherLabel: "English",
     meta: {
       title: "img-cli — 图像、视频、音频的通用 CLI",
-      description: "一个 CLI 生成图像、视频和音频，支持任意 AI provider。终端里直接用，也能让 Claude Code、Codex、Cursor 帮你调用。",
+      description: "让你的 Agent 用你自己的 API Key 生成图像、视频和音频，支持任意 AI provider。终端里直接用，也能让 Claude Code、Codex、Cursor 调用。",
     },
     nav: { label: "主导航", docs: "文档", plugins: "Provider", github: "GitHub", install: "安装" },
     footer: {
@@ -230,10 +230,10 @@ export const langs = {
     },
     hero: {
       title: ["*图像*、*视频*、*音频*生成的", "通用 CLI"],
-      description: "让你的 Agent 拥有图像、视频、音频生成能力。一个 CLI，同一套命令，统一所有 Provider。",
+      description: "让你的 Agent 用你自己的 API Key 生成图像、视频和音频。一个 CLI，所有 Provider 同一套命令。",
       primary: "开始使用",
       alts: ["黎明时静谧湖面上的纸船", "阳光下工作室里的陶瓷茶壶", "雨中霓虹闪烁的东京小巷"],
-      diagram: { label: "你的 Agent 调用 img-cli，img-cli 统一所有 Provider，生成图像、视频和音频", providers: "所有 Provider", all: "全部 Provider", agent: "你的 Agent", agents: "Claude Code · Codex · Cursor", outputs: "结果", own: "接入你自己的 Provider", image: "图像", video: "视频", audio: "音频" },
+      diagram: { label: "你的 Agent 调用 img-cli，img-cli 统一所有 Provider，生成图像、视频和音频", providers: "你的 API Key", all: "全部 Provider", agent: "你的 Agent", agents: "Claude Code · Codex · Cursor", outputs: "结果", own: "接入你自己的 Provider", image: "图像", video: "视频", audio: "音频", key: "你的 API Key" },
     },
     providerGrid: { label: "官方 provider" },
     demo: {
@@ -288,7 +288,7 @@ export const langs = {
     providersPage: {
       metaTitle: "Provider · img-cli",
       title: "Provider",
-      description: "每个 provider 接一家 AI 服务。换哪家，命令都一样。",
+      description: "每个 provider 接一家 AI 服务，用你自己的 API Key。换哪家，命令都一样。",
       install: "安装",
       website: "官网",
       key: "API key",

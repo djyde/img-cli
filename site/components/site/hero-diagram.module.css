@@ -1,7 +1,7 @@
 /* Providers -> img-cli -> results, with the agent that calls img-cli above it.
    The columns share one height so the curves, drawn per row, meet the middle
    of each card. */
-.diagram { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(48px, .55fr) minmax(320px, 1.6fr) minmax(48px, .55fr) minmax(180px, 1.1fr); width: 100%; max-width: 1080px; height: 440px; margin: var(--space-16) auto 0; padding-top: var(--space-8); text-align: left; }
+.diagram { display: grid; grid-template-columns: minmax(150px, 1.3fr) minmax(48px, .5fr) minmax(320px, 1.5fr) minmax(48px, .55fr) minmax(180px, 1.1fr); width: 100%; max-width: 1080px; height: 440px; margin: var(--space-16) auto 0; padding-top: var(--space-8); text-align: left; }
 
 .column { position: relative; min-width: 0; }
 .heading { position: absolute; top: calc(-1 * var(--space-8)); left: 0; margin: 0; color: var(--text-muted); font-size: var(--text-xs); font-weight: 500; letter-spacing: .02em; text-transform: uppercase; }
@@ -14,11 +14,11 @@
 
 .providers, .outputs { display: grid; height: 100%; margin: 0; padding: 0; list-style: none; }
 .providers { grid-auto-rows: 1fr; }
-.providers > li { align-self: center; }
+.providers > li { align-self: center; min-width: 0; }
 .outputs { grid-template-rows: repeat(3, 1fr); }
 
 .provider { display: flex; align-items: center; gap: var(--space-3); height: 44px; border: 1px solid var(--border); padding: 0 var(--space-3) 0 var(--space-2); background: var(--surface); color: var(--foreground); font-size: var(--text-sm); font-weight: 500; white-space: nowrap; }
-.provider > span:not(.logo) { overflow: hidden; text-overflow: ellipsis; }
+.provider > span:not(.logo, .key) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* Logos sit straight on the row; black-on-transparent ones are inverted. */
 .logo { display: grid; width: 26px; height: 26px; flex: none; place-items: center; overflow: hidden; color: var(--foreground); font-size: var(--text-xs); font-weight: 600; }
 .logo img { width: 100%; height: 100%; object-fit: contain; }
@@ -39,10 +39,14 @@
 .wire::after { position: absolute; left: 0; width: 1px; height: 12px; background: var(--accent-strong); content: ""; animation: down 1.2s linear infinite; }
 @keyframes down { from { top: -12px; } to { top: 100%; } }
 
+/* Each provider row carries the user's own key; requests flow out to them. */
+.key { flex: none; margin-left: auto; padding: 2px 6px; border: 1px solid var(--green-7); color: var(--accent-strong); font-family: var(--font-mono); font-size: 11px; font-weight: 400; }
+
 .lines { width: 100%; height: 100%; overflow: visible; }
 .track { fill: none; stroke: var(--border); stroke-width: 1.25; }
 .flow { fill: none; stroke: var(--accent-strong); stroke-width: 1.5; stroke-dasharray: 12 88; stroke-linecap: round; opacity: .8; animation: flow 2.4s linear infinite; }
 @keyframes flow { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+.flow[data-outward] { animation-direction: reverse; }
 
 .cli { overflow: hidden; border-radius: var(--radius-panel); border: 1px solid var(--green-7); background: #000; color: #e9e9ea; box-shadow: 0 0 0 4px var(--green-a2); }
 .cliBar { display: flex; align-items: center; gap: var(--space-2); border-bottom: 1px solid rgb(255 255 255 / .08); padding: var(--space-3) var(--space-4); font-weight: 500; }
@@ -71,7 +75,7 @@
   .lines { display: none; }
   .heading { position: static; margin-bottom: var(--space-3); }
   .all { top: 0; }
-  .providers { display: flex; flex-wrap: wrap; gap: var(--space-2); height: auto; }
+  .providers { grid-auto-rows: auto; gap: var(--space-2); height: auto; }
   .outputs { grid-template-rows: none; gap: var(--space-2); height: auto; }
   .agent, .wire { position: static; }
   .wire { display: block; margin: 0 auto; height: 24px; }

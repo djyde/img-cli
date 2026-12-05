@@ -5,7 +5,17 @@ import { Bot, Play, Plus } from "lucide-react";
 import type { Copy } from "@/lib/i18n";
 import styles from "./hero-diagram.module.css";
 
-export type DiagramProvider = { name: string; icon?: string; invertIcon?: boolean };
+export type DiagramProvider = { slug: string; name: string; icon?: string; invertIcon?: boolean };
+
+// Masked keys in each vendor's own format: the user's keys, one per provider.
+const keys: Record<string, string> = {
+  openai: "sk-proj-…4f2a",
+  google: "AIza…9c1e",
+  fal: "fal_…7b3d",
+  replicate: "r8_…2e6c",
+  openrouter: "sk-or-…8d41",
+  elevenlabs: "sk_…51af",
+};
 
 const commands = [
   ["image", "-m openai:gpt-image-2.6-flare"],
@@ -15,7 +25,7 @@ const commands = [
 
 // Curves from evenly spaced rows on one side to the middle of the other.
 // The SVG stretches to the row's height; strokes keep their width.
-function Lines({ count, from }: { count: number; from: "left" | "right" }) {
+function Lines({ count, from, outward }: { count: number; from: "left" | "right"; outward?: boolean }) {
   return (
     <svg className={styles.lines} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
       {Array.from({ length: count }, (_, i) => {
@@ -24,7 +34,7 @@ function Lines({ count, from }: { count: number; from: "left" | "right" }) {
         return (
           <g key={i}>
             <path d={d} className={styles.track} vectorEffect="non-scaling-stroke" />
-            <path d={d} className={styles.flow} vectorEffect="non-scaling-stroke" style={{ animationDelay: `${i * -0.35}s` }} />
+            <path d={d} className={styles.flow} data-outward={outward || undefined} vectorEffect="non-scaling-stroke" style={{ animationDelay: `${i * -0.35}s` }} />
           </g>
         );
       })}
@@ -45,6 +55,11 @@ export function HeroDiagram({ copy, alts, providers, ownHref, allHref }: { copy:
             <li key={p.name} className={styles.provider}>
               <span className={styles.logo}>{p.icon ? <img src={p.icon} alt="" width={26} height={26} data-invert={p.invertIcon || undefined} /> : p.name[0]}</span>
               <span>{p.name}</span>
+              {keys[p.slug] && (
+                <span className={styles.key} title={copy.key}>
+                  {keys[p.slug]}
+                </span>
+              )}
             </li>
           ))}
           <li>
@@ -59,7 +74,7 @@ export function HeroDiagram({ copy, alts, providers, ownHref, allHref }: { copy:
         </ul>
       </div>
 
-      <Lines count={providers.length + 1} from="left" />
+      <Lines count={providers.length + 1} from="left" outward />
 
       <div className={styles.core}>
         <div className={styles.agent}>

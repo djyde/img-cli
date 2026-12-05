@@ -39,7 +39,7 @@ export function Home({ lang }: { lang: Lang }) {
             description={l.hero.description}
             primaryAction={{ label: l.hero.primary, href: "#install" }}
             install={[{ label: "sh", command: installCommands.unix }]}
-            media={<HeroDiagram copy={l.hero.diagram} alts={l.hero.alts} providers={featured.map((p) => ({ name: p.title, icon: p.icon, invertIcon: p.invertIcon }))} ownHref={`${l.docsBase}writing-providers/`} allHref={`${l.home}providers/`} />}
+            media={<HeroDiagram copy={l.hero.diagram} alts={l.hero.alts} providers={featured.map((p) => ({ slug: p.slug, name: p.title, icon: p.icon, invertIcon: p.invertIcon }))} ownHref={`${l.docsBase}writing-providers/`} allHref={`${l.home}providers/`} />}
           />
 
         <section className={styles.providerSection} aria-label={l.providerGrid.label}>
