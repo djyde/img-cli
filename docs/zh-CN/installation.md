@@ -10,7 +10,7 @@ img-cli 是一个独立的二进制文件，不需要安装任何运行时。它
 curl -fsSL https://img-cli.dev/install.sh | bash
 ```
 
-脚本会选择适合你系统的版本，校验 SHA-256，然后把 `img-cli` 安装到 `~/.local/bin`。再运行一次即可升级。
+脚本会选择适合你系统的版本，校验 SHA-256，然后把 `img-cli` 安装到 `~/.local/bin`。
 
 | 变量 | 作用 |
 | - | - |
@@ -51,6 +51,19 @@ img-cli version
 ```
 
 如果 shell 找不到 `img-cli`，说明安装目录不在 `PATH` 中；安装脚本会打印出需要加到 shell 配置文件里的那一行。
+
+## 升级
+
+```sh
+img-cli upgrade --check   # 只检查版本，不下载压缩包
+img-cli upgrade           # 升级到最新稳定版
+```
+
+`upgrade` 从 GitHub Releases 查询最新稳定版，下载当前平台的压缩包，校验 SHA-256 后原地替换你运行的可执行文件。如果当前版本相同或更新，就不会下载。升级需要安装目录的写入权限。
+
+升级不会改动密钥、设置、任务记录或已安装的 provider。要更新 provider 文件，另行运行 `img-cli provider update`。
+
+如果旧版还没有 `upgrade` 命令，请重新运行安装脚本。开发构建可以用 `--check` 查看最新稳定版，`upgrade` 不会覆盖开发构建。
 
 ## 卸载
 

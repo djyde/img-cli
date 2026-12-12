@@ -98,7 +98,7 @@ Exit codes: 0 ok, 1 error, 2 usage, 3 auth, 4 not found, 5 rate limited,
 		c.GroupID = "gen"
 		root.AddCommand(c)
 	}
-	for _, c := range []*cobra.Command{a.newProviderCmd(), a.newModelsCmd(), a.newVoicesCmd(), a.newTaskCmd(), a.newBalanceCmd()} {
+	for _, c := range []*cobra.Command{a.newProviderCmd(), a.newModelsCmd(), a.newVoicesCmd(), a.newTaskCmd(), a.newBalanceCmd(), a.newUpgradeCmd()} {
 		c.GroupID = "manage"
 		root.AddCommand(c)
 	}
@@ -173,10 +173,18 @@ func (a *App) engine(name string, needKey bool) (*engine.Engine, error) {
 			return nil, err
 		}
 	}
+	c := a.httpClient()
+	c.BaseURL, c.Authorize, c.KeyHosts = base, authorizer(p.Auth, key), p.Auth.Hosts
+	cache, err := config.CacheDir(name)
+	if err != nil {
+		return nil, err
+	}
+	e.Client, e.CacheDir, e.Warn = c, cache, a.printer.Infof
+	return e, nil
+}
+
+func (a *App) httpClient() *httpx.Client {
 	c := &httpx.Client{
-		BaseURL:    base,
-		Authorize:  authorizer(p.Auth, key),
-		KeyHosts:   p.Auth.Hosts,
 		UserAgent:  config.App + "/" + a.Version,
 		HTTP:       a.HTTP,
 		MaxRetries: max(a.flagMaxRetries, 0),
@@ -189,12 +197,7 @@ func (a *App) engine(name string, needKey bool) (*engine.Engine, error) {
 	if a.flagVerbose {
 		c.Log = a.Err
 	}
-	cache, err := config.CacheDir(name)
-	if err != nil {
-		return nil, err
-	}
-	e.Client, e.CacheDir, e.Warn = c, cache, a.printer.Infof
-	return e, nil
+	return c
 }
 
 // requireKey fails unless the provider has an API key or this is a dry run.

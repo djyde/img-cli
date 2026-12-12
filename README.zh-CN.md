@@ -21,7 +21,7 @@ img-cli image -m grsai:nano-banana-2.1 "a red apple" --aspect 1:1 -o out/
 curl -fsSL https://img-cli.dev/install.sh | bash
 ```
 
-它会把 `img-cli` 安装到 `~/.local/bin`。再运行一次即可升级。可选的环境变量：
+它会把 `img-cli` 安装到 `~/.local/bin`。可选的环境变量：
 
 | 变量 | 作用 |
 | - | - |
@@ -44,6 +44,10 @@ irm https://img-cli.dev/install.ps1 | iex
 ```sh
 go install github.com/djyde/img-cli/cmd/img-cli@latest
 ```
+
+### 升级
+
+运行 `img-cli upgrade` 升级到最新稳定版。只检查版本用 `img-cli upgrade --check`。要更新已安装的 provider，另行运行 `img-cli provider update`。
 
 ## 为什么用 img-cli
 

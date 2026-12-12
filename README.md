@@ -21,7 +21,7 @@ img-cli image -m grsai:nano-banana-2.1 "a red apple" --aspect 1:1 -o out/
 curl -fsSL https://img-cli.dev/install.sh | bash
 ```
 
-This installs `img-cli` into `~/.local/bin`. Run it again to upgrade. Optional environment variables:
+This installs `img-cli` into `~/.local/bin`. Optional environment variables:
 
 | Variable | Effect |
 | - | - |
@@ -44,6 +44,10 @@ It picks the build for your CPU (x64 or ARM), checks its SHA-256, installs it to
 ```sh
 go install github.com/djyde/img-cli/cmd/img-cli@latest
 ```
+
+### Upgrade
+
+Run `img-cli upgrade` to install the latest stable release, or `img-cli upgrade --check` to check without installing. Update installed providers separately with `img-cli provider update`.
 
 ## Why img-cli
 

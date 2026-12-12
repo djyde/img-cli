@@ -34,6 +34,7 @@ img-cli image -m grsai:nano-banana-2.1 "a fox" --json
 - [voices](voices.md)：列出可传给 `--voice` 的音色
 - [task](task.md)：查看、等待和列出 task
 - [balance](balance.md)：显示账户余额
+- [upgrade](../installation.md#升级)：升级 img-cli，传 `--check` 可只检查版本
 
 ### 其他
 

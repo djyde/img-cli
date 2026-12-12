@@ -34,6 +34,7 @@ img-cli image -m grsai:nano-banana-2.1 "a fox" --json
 - [voices](voices.md): list the voices to pass to `--voice`
 - [task](task.md): check, wait for, and list tasks
 - [balance](balance.md): show account balances
+- [upgrade](../installation.md#upgrade): upgrade img-cli, or pass `--check` to check for updates
 
 ### Other
 
