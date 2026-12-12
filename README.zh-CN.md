@@ -63,7 +63,7 @@ go install github.com/djyde/img-cli/cmd/img-cli@latest
 - **概念：**[工作原理](docs/zh-CN/how-it-works.md)、[模型与参数](docs/zh-CN/models.md)、[task 与结果](docs/zh-CN/tasks.md)、[输出与退出码](docs/zh-CN/output.md)
 - **指南：**[图像](docs/zh-CN/images.md)、[视频](docs/zh-CN/video.md)、[语音](docs/zh-CN/speech.md)、[音乐](docs/zh-CN/music.md)、[AI agent](docs/zh-CN/ai-agents.md)、[脚本与 CI](docs/zh-CN/ci.md)
 - **插件：**[使用 provider](docs/zh-CN/providers.md)、[编写 provider](docs/zh-CN/writing-providers.md)、[Provider 文件参考](docs/zh-CN/provider-reference.md)
-- **命令：**[总览](docs/zh-CN/commands/overview.md)、[image](docs/zh-CN/commands/image.md)、[video](docs/zh-CN/commands/video.md)、[speech](docs/zh-CN/commands/speech.md)、[music](docs/zh-CN/commands/music.md)、[provider](docs/zh-CN/commands/provider.md)、[models](docs/zh-CN/commands/models.md)、[voices](docs/zh-CN/commands/voices.md)、[task](docs/zh-CN/commands/task.md)、[balance](docs/zh-CN/commands/balance.md)
+- **命令：**[总览](docs/zh-CN/commands/overview.md)、[image](docs/zh-CN/commands/image.md)、[upscale](docs/zh-CN/commands/image.md#upscale)、[video](docs/zh-CN/commands/video.md)、[speech](docs/zh-CN/commands/speech.md)、[music](docs/zh-CN/commands/music.md)、[provider](docs/zh-CN/commands/provider.md)、[models](docs/zh-CN/commands/models.md)、[voices](docs/zh-CN/commands/voices.md)、[task](docs/zh-CN/commands/task.md)、[balance](docs/zh-CN/commands/balance.md)
 - **资源：**[常见问题](docs/zh-CN/faq.md)、[排错](docs/zh-CN/troubleshooting.md)
 
 如果要参与开发 img-cli 本身，请看 [CONTRIBUTING.zh-CN.md](CONTRIBUTING.zh-CN.md)。

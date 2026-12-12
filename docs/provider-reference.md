@@ -107,7 +107,9 @@ Go's built-ins also work: `if`, `with`, `range`, `or`, `and`, `eq`, `print`, `le
 | `.Prompt` | string | prompt; the text to speak, for speech |
 | `.Negative` | string | `--negative` |
 | `.Aspect` | string | `--aspect`, such as `16:9` |
-| `.Size` | string | `--size` |
+| `.Size` | string | `image --size` |
+| `.Upscale` | string | `upscale --size` (default `2K`); empty for other commands |
+| `.Background` | string | `--background` |
 | `.Resolution` | string | `--resolution`, lowercase, such as `720p` |
 | `.Duration`, `.N`, `.Seed` | integer or nil | `--duration`, `--n`, `--seed` |
 | `.Audio` | boolean or nil | `--audio` |
@@ -115,7 +117,8 @@ Go's built-ins also work: `if`, `with`, `range`, `or`, `and`, `eq`, `print`, `le
 | `.Speed` | number or nil | `--speed` |
 | `.Lyrics` | string | `--lyrics`, with a `@file` already read |
 | `.Instrumental` | boolean or nil | `--instrumental` |
-| `.Refs` | list of files | `--ref` |
+| `.Refs` | list of files | `--ref` or positional images passed to `upscale` |
+| `.Mask` | file or nil | `--mask` for the first reference image |
 | `.FirstFrame`, `.LastFrame` | file or nil | `--first-frame`, `--last-frame` |
 | `.Fields` | map | the model's `fields` |
 | `.ID` | string | task id, path-escaped; in `poll` and `fetch` only |
@@ -147,7 +150,7 @@ Local files are read only when a template uses `.Base64` or `.DataURI`. Using th
 
 ### `supports`
 
-Keys are flag names with underscores: `aspect`, `size`, `resolution`, `duration`, `n`, `seed`, `negative`, `audio`, `voice`, `speed`, `format`, `lyrics`, `instrumental`, `ref`, `first_frame`, `last_frame`.
+Keys are flag names with underscores: `aspect`, `size`, `background`, `resolution`, `duration`, `n`, `seed`, `negative`, `audio`, `voice`, `speed`, `format`, `lyrics`, `instrumental`, `ref`, `mask`, `first_frame`, `last_frame`. Use `upscale` for the sizes accepted by `upscale --size`.
 
 | Value | Means |
 | - | - |
@@ -157,7 +160,7 @@ Keys are flag names with underscores: `aspect`, `size`, `resolution`, `duration`
 | `"min..max"` | an integer range |
 | number | for file flags: the most files |
 
-A flag the model does not support is refused before any request. A model without `supports` sends whatever flags its API can carry, with a warning.
+A flag the model does not support is refused before any request. A model without `supports` sends whatever flags its API can carry, with a warning. Masked edits and upscaling require explicit support: declare `ref` and either `mask = 1` or `upscale = ["2K", "4K", "8K"]` as appropriate.
 
 ## Built-in protocols
 
@@ -168,7 +171,7 @@ Use these as `api` values. The flags each one can send are fixed; any other flag
 | `openai-images` | `POST /v1/images/generations` (JSON); with `--ref`, `POST /v1/images/edits` (multipart, field `image[]`). Results from `data[].url` or `data[].b64_json`. | `--size`, `--n`, `--ref` |
 | `openai-videos` | `POST /v1/videos` (multipart with `input_reference` when there is a first frame); polls `GET /v1/videos/{id}`; downloads `video_url` or `GET /v1/videos/{id}/content`. | `--duration` (as `seconds`), `--resolution` as `WIDTHxHEIGHT` (as `size`), `--first-frame` |
 | `openai-speech` | `POST /v1/audio/speech`; the response body is the audio. | `--voice`, `--speed`, `--format` (as `response_format`) |
-| `gemini` | `POST /v1beta/models/{model}:generateContent` with `responseModalities: ["IMAGE"]`; local files as `inlineData`, URLs as `fileData`; thought images are skipped. | `--aspect`, `--size`, `--ref` |
+| `gemini` | `POST /v1beta/models/{model}:generateContent` with `IMAGE` (plus `TEXT` for masked edits and `SVG_LAYERING`); local files as `inlineData`, URLs as `fileData`; thought images are skipped. | `--aspect`, `--size`, `--ref`, `--mask`, `--background`, `--format svg`, `upscale --size` |
 
 Authentication still comes from the provider's `[auth]`, so `gemini` works with Google's `x-goog-api-key` and with gateways that use bearer tokens.
 

@@ -22,6 +22,7 @@ img-cli image -m grsai:nano-banana-2.1 "a fox" --json
 ### Generate
 
 - [image](image.md): generate images
+- [upscale](image.md#upscale): enlarge existing images without a prompt
 - [video](video.md): generate a video
 - [speech](speech.md): turn text into speech
 - [music](music.md): compose music

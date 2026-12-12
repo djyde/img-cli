@@ -38,6 +38,8 @@ type Input struct {
 
 	Aspect     string
 	Size       string
+	Upscale    string // target size for the prompt-free upscale command
+	Background string
 	Resolution string
 	Duration   *int
 	N          *int
@@ -52,6 +54,7 @@ type Input struct {
 	Instrumental *bool
 
 	Refs       []*Media
+	Mask       *Media
 	FirstFrame *Media
 	LastFrame  *Media
 
@@ -178,7 +181,11 @@ func (in *Input) AllMedia() []*Media {
 	if in.LastFrame != nil {
 		all = append(all, in.LastFrame)
 	}
-	return append(all, in.Refs...)
+	all = append(all, in.Refs...)
+	if in.Mask != nil {
+		all = append(all, in.Mask)
+	}
+	return all
 }
 
 // Task statuses.
@@ -261,6 +268,8 @@ func BuiltinNames() []string {
 const (
 	ParamAspect       = "aspect"
 	ParamSize         = "size"
+	ParamUpscale      = "upscale"
+	ParamBackground   = "background"
 	ParamResolution   = "resolution"
 	ParamDuration     = "duration"
 	ParamN            = "n"
@@ -273,9 +282,18 @@ const (
 	ParamLyrics       = "lyrics"
 	ParamInstrumental = "instrumental"
 	ParamRef          = "ref"
+	ParamMask         = "mask"
 	ParamFirstFrame   = "first_frame"
 	ParamLastFrame    = "last_frame"
 )
+
+// ParamLabel is the CLI spelling shown in model listings and errors.
+func ParamLabel(name string) string {
+	if name == ParamUpscale {
+		return "upscale --size"
+	}
+	return "--" + strings.ReplaceAll(name, "_", "-")
+}
 
 // Given lists the parameters set on in with their values, in a fixed order.
 // Media parameters report how many files were passed.
@@ -288,6 +306,8 @@ func (in *Input) Given() []ParamValue {
 	}
 	add(ParamAspect, in.Aspect != "", in.Aspect)
 	add(ParamSize, in.Size != "", in.Size)
+	add(ParamUpscale, in.Upscale != "", in.Upscale)
+	add(ParamBackground, in.Background != "", in.Background)
 	add(ParamResolution, in.Resolution != "", in.Resolution)
 	add(ParamDuration, in.Duration != nil, deref(in.Duration))
 	add(ParamN, in.N != nil, deref(in.N))
@@ -300,6 +320,7 @@ func (in *Input) Given() []ParamValue {
 	add(ParamLyrics, in.Lyrics != "", in.Lyrics)
 	add(ParamInstrumental, in.Instrumental != nil, in.Instrumental != nil && *in.Instrumental)
 	add(ParamRef, len(in.Refs) > 0, len(in.Refs))
+	add(ParamMask, in.Mask != nil, 1)
 	add(ParamFirstFrame, in.FirstFrame != nil, 1)
 	add(ParamLastFrame, in.LastFrame != nil, 1)
 	return out
@@ -312,6 +333,10 @@ func (in *Input) SetString(name, v string) {
 		in.Aspect = v
 	case ParamSize:
 		in.Size = v
+	case ParamUpscale:
+		in.Upscale = v
+	case ParamBackground:
+		in.Background = v
 	case ParamResolution:
 		in.Resolution = v
 	case ParamVoice:

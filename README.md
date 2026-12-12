@@ -63,7 +63,7 @@ The full documentation is at <https://img-cli.dev/docs/>, and in [`docs/`](docs/
 - **Concepts:** [How it works](docs/how-it-works.md), [Models and parameters](docs/models.md), [Tasks and results](docs/tasks.md), [Output and exit codes](docs/output.md)
 - **Guides:** [Images](docs/images.md), [Video](docs/video.md), [Speech](docs/speech.md), [Music](docs/music.md), [AI agents](docs/ai-agents.md), [Scripts and CI](docs/ci.md)
 - **Plugins:** [Using providers](docs/providers.md), [Writing a provider](docs/writing-providers.md), [Provider file reference](docs/provider-reference.md)
-- **Commands:** [Overview](docs/commands/overview.md), [image](docs/commands/image.md), [video](docs/commands/video.md), [speech](docs/commands/speech.md), [music](docs/commands/music.md), [provider](docs/commands/provider.md), [models](docs/commands/models.md), [voices](docs/commands/voices.md), [task](docs/commands/task.md), [balance](docs/commands/balance.md)
+- **Commands:** [Overview](docs/commands/overview.md), [image](docs/commands/image.md), [upscale](docs/commands/image.md#upscale), [video](docs/commands/video.md), [speech](docs/commands/speech.md), [music](docs/commands/music.md), [provider](docs/commands/provider.md), [models](docs/commands/models.md), [voices](docs/commands/voices.md), [task](docs/commands/task.md), [balance](docs/commands/balance.md)
 - **Resources:** [FAQ](docs/faq.md), [Troubleshooting](docs/troubleshooting.md)
 
 To work on img-cli itself, see [CONTRIBUTING.md](CONTRIBUTING.md).

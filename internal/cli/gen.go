@@ -43,8 +43,8 @@ func (w *waitOpts) register(f *pflag.FlagSet, withNoWait bool) {
 
 type genOpts struct {
 	model, prompt, negative, aspect, size, resolution, voice, format, lyrics string
-	firstFrame, lastFrame                                                    string
-	refs                                                                     []string
+	background, firstFrame, lastFrame, upscale                               string
+	refs, masks                                                              []string
 	duration, n, seed                                                        int
 	speed                                                                    float64
 	audio, instrumental                                                      bool
@@ -52,7 +52,36 @@ type genOpts struct {
 }
 
 func (a *App) newGenCmds() []*cobra.Command {
-	return []*cobra.Command{a.newGenCmd(gen.KindImage), a.newGenCmd(gen.KindVideo), a.newGenCmd(gen.KindSpeech), a.newGenCmd(gen.KindMusic)}
+	return []*cobra.Command{a.newGenCmd(gen.KindImage), a.newUpscaleCmd(), a.newGenCmd(gen.KindVideo), a.newGenCmd(gen.KindSpeech), a.newGenCmd(gen.KindMusic)}
+}
+
+func (a *App) newUpscaleCmd() *cobra.Command {
+	var o genOpts
+	cmd := &cobra.Command{
+		Use:     "upscale [image...]",
+		Short:   "Enlarge images without a prompt, preserving their aspect ratios",
+		Example: `  ` + config.App + ` upscale -m google:gemini-nano-banana-3 photo.jpg --size 4K -o out/`,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if len(args) > 0 && len(o.refs) > 0 {
+				return usagef("pass images as arguments or with --ref, not both")
+			}
+			o.refs = append(o.refs, args...)
+			if len(o.refs) == 0 {
+				return usagef("upscale requires at least one image file or URL")
+			}
+			if o.upscale == "" {
+				return usagef("--size cannot be empty")
+			}
+			return a.runGen(cmd, gen.KindImage, nil, &o)
+		},
+	}
+	f := cmd.Flags()
+	f.StringVarP(&o.model, "model", "m", "", "provider:model (required)")
+	f.StringArrayVar(&o.refs, "ref", nil, "input image: URL or file (repeatable)")
+	f.StringVar(&o.upscale, "size", "2K", "target size: 2K, 4K, or 8K")
+	o.wait.register(f, true)
+	_ = cmd.MarkFlagRequired("model")
+	return cmd
 }
 
 func (a *App) newGenCmd(kind string) *cobra.Command {
@@ -65,7 +94,8 @@ func (a *App) newGenCmd(kind string) *cobra.Command {
 	}[kind]
 	examples := map[string]string{
 		gen.KindImage: `  ` + config.App + ` image -m vibetoken:bytedance/seedream-5.0-flash "a red apple" --aspect 16:9 -o out/
-  ` + config.App + ` image -m grsai:nano-banana-2.1 "make it watercolor" --ref photo.jpg --size 2K`,
+  ` + config.App + ` image -m grsai:nano-banana-2.1 "make it watercolor" --ref photo.jpg --size 2K
+  ` + config.App + ` image -m google:gemini-nano-banana-3 "replace the mug" --ref desk.jpg --mask mug.png`,
 		gen.KindVideo: `  ` + config.App + ` video -m vibetoken:bytedance/seedance-2-t2v "a cat playing piano" --duration 5 --aspect 16:9
   ` + config.App + ` video -m laozhang:MiniMax-H3 "camera zooms out" --first-frame https://example.com/a.png --resolution 768p --duration 6`,
 		gen.KindSpeech: `  ` + config.App + ` speech -m vibetoken:minimax/speech-2.8-hd "你好" --voice English_Graceful_Lady -o hello.mp3`,
@@ -81,7 +111,7 @@ ones it does not support before anything is sent. See what a model takes:
   ` + config.App + ` models show <provider>:<model>
 
 Pass the prompt as arguments, with --prompt, or as - to read stdin. Input
-files (--ref, --first-frame, --last-frame) are URLs or local files.`,
+files can be URLs or local files.`,
 		Example: examples,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return a.runGen(cmd, kind, args, &o)
@@ -93,11 +123,14 @@ files (--ref, --first-frame, --last-frame) are URLs or local files.`,
 	switch kind {
 	case gen.KindImage:
 		f.StringVar(&o.aspect, "aspect", "", "aspect ratio W:H, such as 16:9, or auto")
-		f.StringVar(&o.size, "size", "", "image size: 1K, 2K, 4K, or WIDTHxHEIGHT")
+		f.StringVar(&o.size, "size", "", "image size: 1K, 2K, 4K, 8K, or WIDTHxHEIGHT")
+		f.StringVar(&o.background, "background", "", "image background: auto, transparent, or opaque")
+		f.StringVar(&o.format, "format", "", "image output format, such as svg")
 		f.IntVarP(&o.n, "n", "n", 0, "number of images")
 		f.IntVar(&o.seed, "seed", 0, "random seed")
 		f.StringVar(&o.negative, "negative", "", "what to leave out")
 		f.StringArrayVar(&o.refs, "ref", nil, "reference image: URL or file (repeatable)")
+		f.StringArrayVar(&o.masks, "mask", nil, "one `PNG` mask matching the first --ref: edit white, keep black")
 	case gen.KindVideo:
 		f.StringVar(&o.aspect, "aspect", "", "aspect ratio W:H, such as 16:9")
 		f.StringVar(&o.resolution, "resolution", "", "resolution: 480p, 720p, 1080p, 2k, 4k")
@@ -160,7 +193,10 @@ func (a *App) runGen(cmd *cobra.Command, kind string, args []string, o *genOpts)
 }
 
 func (a *App) buildInput(cmd *cobra.Command, kind string, args []string, o *genOpts) (*gen.Input, error) {
-	in := &gen.Input{Kind: kind, Negative: o.negative, Aspect: o.aspect, Size: o.size, Resolution: o.resolution, Voice: o.voice, Format: o.format}
+	in := &gen.Input{
+		Kind: kind, Negative: o.negative, Aspect: o.aspect, Size: o.size, Background: o.background,
+		Resolution: o.resolution, Voice: o.voice, Format: o.format, Upscale: o.upscale,
+	}
 	prompt := o.prompt
 	if prompt == "" {
 		prompt = strings.Join(args, " ")
@@ -174,7 +210,7 @@ func (a *App) buildInput(cmd *cobra.Command, kind string, args []string, o *genO
 		}
 		prompt = strings.TrimRight(string(b), "\n")
 	}
-	if strings.TrimSpace(prompt) == "" {
+	if in.Upscale == "" && strings.TrimSpace(prompt) == "" {
 		return nil, usagef("a prompt is required")
 	}
 	in.Prompt = prompt
@@ -237,10 +273,21 @@ func (a *App) buildInput(cmd *cobra.Command, kind string, args []string, o *genO
 	if in.LastFrame, err = media(o.lastFrame); err != nil {
 		return nil, err
 	}
-	for _, r := range o.refs {
-		m, err := media(r)
-		if err != nil {
+	if len(o.masks) > 0 {
+		if len(o.masks) != 1 || o.masks[0] == "" {
+			return nil, usagef("pass exactly one image with --mask")
+		}
+		if len(o.refs) == 0 {
+			return nil, usagef("--mask requires a base image with --ref")
+		}
+		if in.Mask, err = media(o.masks[0]); err != nil {
 			return nil, err
+		}
+	}
+	for _, r := range o.refs {
+		m, err := gen.NewMedia(r)
+		if err != nil {
+			return nil, usageErr(err)
 		}
 		in.Refs = append(in.Refs, m)
 	}
@@ -334,6 +381,11 @@ func (a *App) saveInline(t *gen.Task, out string) error {
 	if out == "" {
 		out = "."
 	}
+	// A named SVG selects the editable file; a directory keeps its preview too.
+	if len(t.Outputs) == 2 && t.Outputs[0].MIME == "image/svg+xml" && t.Outputs[1].MIME == "image/png" &&
+		strings.EqualFold(filepath.Ext(out), ".svg") && isOutputFile(out) {
+		t.Outputs = t.Outputs[:1]
+	}
 	for i := range t.Outputs {
 		o := &t.Outputs[i]
 		if o.Data == nil {
@@ -392,16 +444,22 @@ func saveBody(p string, resp *http.Response) error {
 	return f.Close()
 }
 
+func isOutputFile(out string) bool {
+	if filepath.Ext(out) == "" {
+		return false
+	}
+	fi, err := os.Stat(out)
+	return err != nil || !fi.IsDir()
+}
+
 // outPath is out itself when it names a file and there is one result,
 // otherwise <out>/<task>-<i><ext>.
 func outPath(out string, t *gen.Task, i, total int, extension string) (string, error) {
-	if total == 1 && filepath.Ext(out) != "" {
-		if fi, err := os.Stat(out); err != nil || !fi.IsDir() {
-			if err := os.MkdirAll(filepath.Dir(out), 0o755); err != nil {
-				return "", err
-			}
-			return out, nil
+	if total == 1 && isOutputFile(out) {
+		if err := os.MkdirAll(filepath.Dir(out), 0o755); err != nil {
+			return "", err
 		}
+		return out, nil
 	}
 	if err := os.MkdirAll(out, 0o755); err != nil {
 		return "", err

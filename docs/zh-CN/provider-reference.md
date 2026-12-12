@@ -107,7 +107,9 @@ Go 的内置函数同样可用：`if`、`with`、`range`、`or`、`and`、`eq`�
 | `.Prompt` | string | prompt；对语音而言是要朗读的文字 |
 | `.Negative` | string | `--negative` |
 | `.Aspect` | string | `--aspect`，例如 `16:9` |
-| `.Size` | string | `--size` |
+| `.Size` | string | `image --size` |
+| `.Upscale` | string | `upscale --size`（默认 `2K`）；其他命令中为空 |
+| `.Background` | string | `--background` |
 | `.Resolution` | string | `--resolution`，小写，例如 `720p` |
 | `.Duration`, `.N`, `.Seed` | 整数或 nil | `--duration`、`--n`、`--seed` |
 | `.Audio` | 布尔值或 nil | `--audio` |
@@ -115,7 +117,8 @@ Go 的内置函数同样可用：`if`、`with`、`range`、`or`、`and`、`eq`�
 | `.Speed` | 数字或 nil | `--speed` |
 | `.Lyrics` | string | `--lyrics`，`@文件` 已读成文本 |
 | `.Instrumental` | 布尔值或 nil | `--instrumental` |
-| `.Refs` | 文件列表 | `--ref` |
+| `.Refs` | 文件列表 | `--ref` 或直接传给 `upscale` 的图片 |
+| `.Mask` | 文件或 nil | `--mask`，作用于第一张参考图 |
 | `.FirstFrame`, `.LastFrame` | 文件或 nil | `--first-frame`、`--last-frame` |
 | `.Fields` | map | 模型的 `fields` |
 | `.ID` | string | task id，已做路径转义；仅用于 `poll` 和 `fetch` |
@@ -147,7 +150,7 @@ Go 的内置函数同样可用：`if`、`with`、`range`、`or`、`and`、`eq`�
 
 ### `supports`
 
-键是参数名，用下划线连接：`aspect`、`size`、`resolution`、`duration`、`n`、`seed`、`negative`、`audio`、`voice`、`speed`、`format`、`lyrics`、`instrumental`、`ref`、`first_frame`、`last_frame`。
+键是参数名，用下划线连接：`aspect`、`size`、`background`、`resolution`、`duration`、`n`、`seed`、`negative`、`audio`、`voice`、`speed`、`format`、`lyrics`、`instrumental`、`ref`、`mask`、`first_frame`、`last_frame`。用 `upscale` 声明 `upscale --size` 支持的尺寸。
 
 | 值 | 含义 |
 | - | - |
@@ -157,7 +160,7 @@ Go 的内置函数同样可用：`if`、`with`、`range`、`or`、`and`、`eq`�
 | `"min..max"` | 整数范围 |
 | 数字 | 用于文件类参数：最多的文件数 |
 
-模型不支持的参数会在发出任何请求之前被拒绝。没有 `supports` 的模型会发送其 API 能承载的任何参数，并给出警告。
+模型不支持的参数会在发出任何请求之前被拒绝。没有 `supports` 的模型会发送其 API 能承载的任何参数，并给出警告。蒙版编辑和放大需要明确声明支持：除了 `ref`，还要按需声明 `mask = 1` 或 `upscale = ["2K", "4K", "8K"]`。
 
 ## 内置协议
 
@@ -168,7 +171,7 @@ Go 的内置函数同样可用：`if`、`with`、`range`、`or`、`and`、`eq`�
 | `openai-images` | `POST /v1/images/generations`（JSON）；带 `--ref` 时为 `POST /v1/images/edits`（multipart，字段 `image[]`）。结果取自 `data[].url` 或 `data[].b64_json`。 | `--size`、`--n`、`--ref` |
 | `openai-videos` | `POST /v1/videos`（有首帧时为带 `input_reference` 的 multipart）；轮询 `GET /v1/videos/{id}`；下载 `video_url` 或 `GET /v1/videos/{id}/content`。 | `--duration`（作为 `seconds`）、`WIDTHxHEIGHT` 形式的 `--resolution`（作为 `size`）、`--first-frame` |
 | `openai-speech` | `POST /v1/audio/speech`；响应体就是音频。 | `--voice`、`--speed`、`--format`（作为 `response_format`） |
-| `gemini` | `POST /v1beta/models/{model}:generateContent`，带 `responseModalities: ["IMAGE"]`；本地文件作为 `inlineData`，URL 作为 `fileData`；跳过思考过程中的图像。 | `--aspect`、`--size`、`--ref` |
+| `gemini` | `POST /v1beta/models/{model}:generateContent`，请求 `IMAGE`（蒙版编辑和 `SVG_LAYERING` 还请求 `TEXT`）；本地文件作为 `inlineData`，URL 作为 `fileData`；跳过思考过程中的图像。 | `--aspect`、`--size`、`--ref`、`--mask`、`--background`、`--format svg`、`upscale --size` |
 
 认证仍然来自 provider 的 `[auth]`，所以 `gemini` 既能用 Google 的 `x-goog-api-key`，也能用使用 bearer token 的网关。
 

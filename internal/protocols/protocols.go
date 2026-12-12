@@ -16,6 +16,7 @@ import (
 	"mime/multipart"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -278,25 +279,68 @@ func (openAISpeech) Poll(_ context.Context, _ *httpx.Client, t *gen.Task) (*gen.
 type gemini struct{}
 
 func (gemini) Params() []string {
-	return []string{gen.ParamAspect, gen.ParamSize, gen.ParamRef}
+	return []string{gen.ParamAspect, gen.ParamSize, gen.ParamBackground, gen.ParamFormat, gen.ParamRef, gen.ParamMask, gen.ParamUpscale}
 }
 
 func (gemini) Submit(ctx context.Context, c *httpx.Client, in *gen.Input) (*gen.Task, error) {
-	parts := []any{map[string]any{"text": in.Prompt}}
-	for _, r := range in.Refs {
+	svg := strings.EqualFold(in.Format, "svg")
+	if in.Format != "" && !svg {
+		return nil, gen.Usagef("gemini only supports --format svg")
+	}
+	if in.Mask != nil {
+		if err := checkGeminiMask(in); err != nil {
+			return nil, err
+		}
+	}
+	var parts []any
+	if in.Mask == nil && in.Upscale == "" {
+		parts = append(parts, map[string]any{"text": in.Prompt})
+	}
+	for i, r := range in.AllMedia() {
+		if svg && !slices.Contains([]string{"image/png", "image/jpeg", "image/webp"}, r.MIME()) {
+			return nil, gen.Usagef("--format svg requires PNG, JPEG, or WebP reference images, got %s", r.MIME())
+		}
+		if in.Upscale != "" {
+			if err := checkGeminiUpscale(r, in.Upscale); err != nil {
+				return nil, err
+			}
+		}
+		part := map[string]any{}
 		if r.Local() {
 			data, err := r.Base64()
 			if err != nil {
 				return nil, err
 			}
-			parts = append(parts, map[string]any{"inlineData": map[string]any{"mimeType": r.MIME(), "data": data}})
+			part["inlineData"] = map[string]any{"mimeType": r.MIME(), "data": data}
 		} else {
-			parts = append(parts, map[string]any{"fileData": map[string]any{"mimeType": r.MIME(), "fileUri": r.URL}})
+			part["fileData"] = map[string]any{"mimeType": r.MIME(), "fileUri": r.URL}
 		}
+		if in.Mask != nil {
+			switch {
+			case i == 0:
+				part["imageMetadata"] = map[string]string{"referenceType": "BASE_IMAGE"}
+			case r == in.Mask:
+				part["imageMetadata"] = map[string]string{"referenceType": "MASK"}
+			}
+		}
+		parts = append(parts, part)
 	}
-	imageConfig := map[string]any{"aspectRatio": in.Aspect, "imageSize": in.Size}
-	jsonBody(imageConfig) // drop empty values
+	if in.Mask != nil {
+		parts = append(parts, map[string]any{"text": in.Prompt})
+	}
+	imageConfig := map[string]any{"aspectRatio": in.Aspect, "imageSize": in.Size, "background": strings.ToUpper(in.Background)}
 	config := map[string]any{"responseModalities": []string{"IMAGE"}}
+	if in.Upscale != "" {
+		imageConfig["task"] = "UPSCALE"
+		imageConfig["imageSize"] = in.Upscale
+	}
+	if svg {
+		imageConfig["task"] = "SVG_LAYERING"
+	}
+	if svg || in.Mask != nil {
+		config["responseModalities"] = []string{"TEXT", "IMAGE"}
+	}
+	jsonBody(imageConfig) // drop empty values
 	if len(imageConfig) > 0 {
 		config["imageConfig"] = imageConfig
 	}
@@ -317,12 +361,27 @@ func (gemini) Submit(ctx context.Context, c *httpx.Client, in *gen.Input) (*gen.
 		if tmpl.First(p, "thought") == true {
 			continue
 		}
-		if o, ok := engine.DecodeInline(tmpl.Str(p, "inlineData.data")); ok {
+		if o, ok := engine.DecodeInline(tmpl.Str(p, "inlineData.data")); ok && len(o.Data) > 0 {
 			if m := tmpl.Str(p, "inlineData.mimeType"); m != "" {
 				o.MIME = m
 			}
 			outs = append(outs, o)
 		}
+	}
+	if in.Upscale != "" && len(outs) > 0 && len(outs) != len(in.Refs) {
+		return &gen.Task{
+			Status:  gen.StatusFailed,
+			Outputs: outs,
+			Error:   fmt.Sprintf("expected %d upscaled images, received %d", len(in.Refs), len(outs)),
+		}, nil
+	}
+	// The requested file comes first. Gemini may return only a preview if SVG assembly fails.
+	if svg && len(outs) > 0 {
+		i := slices.IndexFunc(outs, func(o gen.Output) bool { return o.MIME == "image/svg+xml" })
+		if i < 0 {
+			return done(nil, "the response has a preview but no layered SVG"), nil
+		}
+		outs[0], outs[i] = outs[i], outs[0]
 	}
 	why := tmpl.Str(v, "promptFeedback")
 	if why == "" {
