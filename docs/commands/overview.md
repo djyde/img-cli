@@ -22,6 +22,7 @@ img-cli image -m grsai:nano-banana-2.1 "a fox" --json
 ### Generate
 
 - [image](image.md): generate images
+- [upscale](image.md#upscale): enlarge existing images without a prompt
 - [video](video.md): generate a video
 - [speech](speech.md): turn text into speech
 - [music](music.md): compose music
@@ -33,6 +34,7 @@ img-cli image -m grsai:nano-banana-2.1 "a fox" --json
 - [voices](voices.md): list the voices to pass to `--voice`
 - [task](task.md): check, wait for, and list tasks
 - [balance](balance.md): show account balances
+- [upgrade](../installation.md#upgrade): upgrade img-cli, or pass `--check` to check for updates
 
 ### Other
 

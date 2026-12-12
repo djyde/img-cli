@@ -9,7 +9,7 @@ A provider is a plugin that connects img-cli to one vendor. This page covers ins
 | Name | Vendor | Notes |
 | - | - | - |
 | `vibetoken` | [VibeToken](https://vibetoken.cn/ref/1a64d03b-c1cd-40e4-ac6d-267f48426b76) | Image, video, and speech. Models and their parameters come from the API. Prices in CNY. |
-| `routerbase` | [RouterBase](https://routerbase.com) | VibeToken's international service. Same models, separate accounts, prices in USD. Needs `vibetoken` installed too. |
+| `routerbase` | [RouterBase](https://routerbase.com) | VibeToken's international service with its own catalog and accounts. Prices in USD. Needs `vibetoken` installed too. |
 | `grsai` | [Grsai](https://grsai.ai) | Nano Banana image models. Has a mainland China host. |
 | `laozhang` | [LaoZhang API](https://docs.laozhang.ai) | Gemini, GPT Image, Muse video, and MiniMax H3. |
 | `aihubmix` | [AIHubMix](https://aihubmix.com) | Image and video models from many labs. Models and their parameters come from the API. Prices in USD. Turn on async tasks in the console first. |
@@ -23,9 +23,9 @@ A provider is a plugin that connects img-cli to one vendor. This page covers ins
 | `replicate` | [Replicate](https://replicate.com/collections/official) | Official models from many labs: FLUX, Nano Banana, Seedream, Ideogram, Recraft; Veo, Kling, Seedance, Wan, Hailuo; MiniMax, ElevenLabs, and Gemini speech; Lyria, MiniMax, and Stable Audio music. Key from `REPLICATE_API_TOKEN`. |
 | `luma` | [Luma AI](https://lumalabs.ai/api) | Ray 2 video (text, first and last frame) and Photon images. Input files must be public URLs. |
 | `openrouter` | [OpenRouter](https://openrouter.ai) | Gemini, GPT Image, Seedream, FLUX and more images; Veo, Seedance, Wan video; ElevenLabs, Gemini and other speech. Prices in USD. |
-| `fal` | [fal.ai](https://fal.ai) | 53 curated models on fal's queue: Nano Banana, FLUX, Seedream, Qwen Image, Ideogram, Recraft; Veo 3.1, Kling, Seedance, Wan, MiniMax H3, PixVerse; ElevenLabs, MiniMax, and Gemini speech; MiniMax, Lyria, Stable Audio, and ElevenLabs music. Model ids are fal endpoint ids, such as `fal:fal-ai/veo3.1`. |
+| `fal` | [fal.ai](https://fal.ai) | 54 curated models on fal's queue: Nano Banana, FLUX, Seedream, Qwen Image, Ideogram, Recraft; Veo 3.1, Kling, Seedance, Wan, MiniMax H3, PixVerse; ElevenLabs, MiniMax, and Gemini speech; MiniMax, Lyria, Stable Audio, and ElevenLabs music. `fal:google/nano-banana-3` selects the endpoint for generation, edits, SVG, layers or upscaling automatically. |
 | `bfl` | [Black Forest Labs](https://bfl.ai) | FLUX 3.1, FLUX 3, FLUX.2, Kontext, FLUX1.1 pro/ultra, and Fill images; FLUX 3 video with audio. Regional hosts `eu` and `us`. Costs in credits. |
-| `runway` | [Runway](https://docs.dev.runwayml.com) | Gen-4.5 and Gen-4 video and images, plus Veo, Kling, Seedance, GPT Image, Gemini and more hosted by Runway; ElevenLabs speech, sound effects (as `music`), and music. Ratios are pixel sizes, such as `--aspect 1280:720`. Costs in credits. |
+| `runway` | [Runway](https://docs.dev.runwayml.com) | Gen-4.5 and Gen-4 video and images, plus Veo, Kling, Seedance, GPT Image, Gemini and more hosted by Runway; ElevenLabs speech, sound effects (as `music`), and music. Use `--aspect 16:9 --size 2K` for Nano Banana 3. Other models use pixel sizes such as `--aspect 1280:720`. Costs in credits. |
 | `cartesia` | [Cartesia](https://cartesia.ai) | Sonic text to speech in 44 languages. `--voice` takes any voice id from the Voice Library. |
 | `azure` | [Azure OpenAI](https://learn.microsoft.com/azure/foundry/openai/) | GPT Image, text to speech, and Sora 2 on your own resource. Set its endpoint with `img-cli provider host azure https://<resource>.openai.azure.com/openai`. Model ids are deployment names. |
 | `stability` | [Stability AI](https://docs.stability.ai) | Stable Image Ultra and Core, Stable Diffusion 3.5 with image to image, and Stable Audio 3.0 and 2.5. `--ref` takes local files only. |

@@ -60,7 +60,7 @@ func (e *Engine) Validate(m *provider.Model, in *gen.Input) error {
 	if p, ok := gen.Builtin(m.API); ok {
 		for _, g := range given {
 			if !slices.Contains(p.Params(), g.Name) {
-				return usagef("%s:%s (API %s) cannot send %s", e.Provider.Name, m.ID, m.API, flag(g.Name))
+				return usagef("%s:%s (API %s) cannot send %s", e.Provider.Name, m.ID, m.API, gen.ParamLabel(g.Name))
 			}
 		}
 	} else if a := e.Provider.APIs[m.API]; a != nil && a.Media == "url" {
@@ -71,6 +71,10 @@ func (e *Engine) Validate(m *provider.Model, in *gen.Input) error {
 		}
 	}
 	if m.Supports == nil {
+		// An unchecked template could silently turn an edit into a normal generation.
+		if in.Mask != nil || in.Upscale != "" || in.Layers != 0 || in.Background != "" || (in.Kind == gen.KindImage && in.Format != "") {
+			return usagef("%s:%s does not declare support for these image options", e.Provider.Name, m.ID)
+		}
 		if len(given) > 0 {
 			e.warnf("%s:%s does not declare its parameters; sending them unchecked", e.Provider.Name, m.ID)
 		}
@@ -79,7 +83,7 @@ func (e *Engine) Validate(m *provider.Model, in *gen.Input) error {
 	for _, g := range given {
 		decl, ok := m.Supports[g.Name]
 		if !ok || decl == false {
-			return usagef("%s:%s does not support %s%s", e.Provider.Name, m.ID, flag(g.Name), supportedHint(m))
+			return usagef("%s:%s does not support %s%s", e.Provider.Name, m.ID, gen.ParamLabel(g.Name), supportedHint(m))
 		}
 		if err := checkValue(g, decl); err != nil {
 			return usagef("%s:%s: %s", e.Provider.Name, m.ID, err)
@@ -96,8 +100,6 @@ func (e *Engine) Validate(m *provider.Model, in *gen.Input) error {
 	return nil
 }
 
-func flag(param string) string { return "--" + strings.ReplaceAll(param, "_", "-") }
-
 func article(s string) string {
 	if strings.ContainsRune("aeiou", rune(s[0])) {
 		return "an " + s
@@ -109,7 +111,7 @@ func supportedHint(m *provider.Model) string {
 	var names []string
 	for k, v := range m.Supports {
 		if v != false {
-			names = append(names, flag(k))
+			names = append(names, gen.ParamLabel(k))
 		}
 	}
 	if len(names) == 0 {
@@ -132,7 +134,7 @@ func checkValue(g gen.ParamValue, decl any) error {
 			allowed[i] = tmpl.Text(v)
 		}
 		if !slices.ContainsFunc(allowed, func(a string) bool { return strings.EqualFold(a, text) }) {
-			return fmt.Errorf("%s %s is not supported; use one of: %s", flag(g.Name), text, strings.Join(allowed, ", "))
+			return fmt.Errorf("%s %s is not supported; use one of: %s", gen.ParamLabel(g.Name), text, strings.Join(allowed, ", "))
 		}
 	case string:
 		if lo, hi, ok := strings.Cut(d, ".."); ok {
@@ -140,24 +142,24 @@ func checkValue(g gen.ParamValue, decl any) error {
 			l, err2 := strconv.ParseFloat(lo, 64)
 			h, err3 := strconv.ParseFloat(hi, 64)
 			if err1 != nil || err2 != nil || err3 != nil {
-				return fmt.Errorf("%s %s: bad range %q in the provider file", flag(g.Name), text, d)
+				return fmt.Errorf("%s %s: bad range %q in the provider file", gen.ParamLabel(g.Name), text, d)
 			}
 			if n < l || n > h {
-				return fmt.Errorf("%s must be from %s to %s, got %s", flag(g.Name), lo, hi, text)
+				return fmt.Errorf("%s must be from %s to %s, got %s", gen.ParamLabel(g.Name), lo, hi, text)
 			}
 			return nil
 		}
 		if text != d {
-			return fmt.Errorf("%s %s is not supported; use %s", flag(g.Name), text, d)
+			return fmt.Errorf("%s %s is not supported; use %s", gen.ParamLabel(g.Name), text, d)
 		}
 	default:
 		max, err := strconv.ParseFloat(tmpl.Text(decl), 64)
 		if err != nil {
-			return fmt.Errorf("%s: bad supports value %v in the provider file", flag(g.Name), decl)
+			return fmt.Errorf("%s: bad supports value %v in the provider file", gen.ParamLabel(g.Name), decl)
 		}
 		n, _ := strconv.ParseFloat(text, 64)
 		if n > max {
-			return fmt.Errorf("%s takes at most %s files, got %s", flag(g.Name), tmpl.Text(decl), text)
+			return fmt.Errorf("%s takes at most %s files, got %s", gen.ParamLabel(g.Name), tmpl.Text(decl), text)
 		}
 	}
 	return nil
@@ -470,8 +472,8 @@ func (e *Engine) read(a *provider.API, resp *httpx.Response, t *gen.Task, submit
 
 func outputs(v any, r provider.Result) []gen.Output {
 	var out []gen.Output
-	if r.Outputs != "" {
-		for _, u := range tmpl.Extract(v, r.Outputs) {
+	for _, path := range r.Outputs {
+		for _, u := range tmpl.Extract(v, path) {
 			if s := tmpl.Text(u); s != "" {
 				out = append(out, gen.Output{URL: s, Auth: r.OutputsAuth})
 			}

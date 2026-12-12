@@ -26,9 +26,13 @@ Pass the prompt as arguments, with `--prompt`, or as `-` to read stdin.
 | `-m`, `--model` | `provider:model`, or a model of the default provider (required) |
 | `-p`, `--prompt` | Prompt, or `-` for stdin |
 | `--aspect` | Aspect ratio `W:H`, such as `16:9`, or `auto` |
-| `--size` | `1K`, `2K`, `4K`, or `WIDTHxHEIGHT` |
+| `--size` | `1K`, `2K`, `4K`, `8K`, or `WIDTHxHEIGHT` |
+| `--background` | `auto`, `transparent`, or `opaque` |
+| `--format` | Image output format, such as `svg` |
+| `--layers` | Split one `--ref` into 3 to 6 raster layers, background first. The prompt is optional. |
 | `-n`, `--n` | Number of images |
 | `--ref` | Reference image: URL or file; repeatable |
+| `--mask` | One black-and-white PNG matching the first `--ref`. White marks the area to edit. |
 | `--seed` | Random seed |
 | `--negative` | What to leave out |
 | `-o`, `--out` | Save results into this directory, or to this file when there is one result |
@@ -37,6 +41,16 @@ Pass the prompt as arguments, with `--prompt`, or as `-` to read stdin.
 | `--poll-interval` | Time between status checks (default: the provider's, or 3s) |
 
 Plus the [global flags](overview.md#global-flags). A model accepts only some of these; `img-cli models show <provider:model>` lists which.
+
+## upscale
+
+Enlarge existing images without a prompt. The model preserves each aspect ratio.
+
+```sh
+img-cli upscale -m google:gemini-nano-banana-3 photo.jpg cover.png --size 4K -o out/
+```
+
+Pass files or URLs as arguments, or repeat `--ref` instead. `--size` selects the target tier (`2K` by default, `4K`, or `8K`). The output and wait flags above also apply. `models show` lists the supported tiers under `upscale --size`.
 
 ## See also
 

@@ -18,7 +18,7 @@ key_url = "https://platform.stability.ai/dashboard/api-keys"
 # blurred by moderation, which is reported as a failure. Ultra takes one --ref
 # as the starting image, with a fixed strength from the model's fields
 # (0 keeps the image, 1 ignores it); Core takes no image. Images come back
-# as PNG, the vendor default, since the image command has no --format.
+# as PNG, the vendor default.
 [apis.stable-image]
 submit = "POST /v2beta/stable-image/generate/{{.Fields.endpoint}}"
 multipart = true

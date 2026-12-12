@@ -21,7 +21,7 @@ img-cli image -m grsai:nano-banana-2.1 "a red apple" --aspect 1:1 -o out/
 curl -fsSL https://img-cli.dev/install.sh | bash
 ```
 
-This installs `img-cli` into `~/.local/bin`. Run it again to upgrade. Optional environment variables:
+This installs `img-cli` into `~/.local/bin`. Optional environment variables:
 
 | Variable | Effect |
 | - | - |
@@ -45,6 +45,10 @@ It picks the build for your CPU (x64 or ARM), checks its SHA-256, installs it to
 go install github.com/djyde/img-cli/cmd/img-cli@latest
 ```
 
+### Upgrade
+
+Run `img-cli upgrade` to install the latest stable release, or `img-cli upgrade --check` to check without installing. Update installed providers separately with `img-cli provider update`.
+
 ## Why img-cli
 
 - **Your own API keys.** img-cli calls each vendor's API with the key from your account there, and you pay the vendor directly. Keys are stored where img-cli runs, in a config file only you can read.
@@ -63,7 +67,7 @@ The full documentation is at <https://img-cli.dev/docs/>, and in [`docs/`](docs/
 - **Concepts:** [How it works](docs/how-it-works.md), [Models and parameters](docs/models.md), [Tasks and results](docs/tasks.md), [Output and exit codes](docs/output.md)
 - **Guides:** [Images](docs/images.md), [Video](docs/video.md), [Speech](docs/speech.md), [Music](docs/music.md), [AI agents](docs/ai-agents.md), [Scripts and CI](docs/ci.md)
 - **Plugins:** [Using providers](docs/providers.md), [Writing a provider](docs/writing-providers.md), [Provider file reference](docs/provider-reference.md)
-- **Commands:** [Overview](docs/commands/overview.md), [image](docs/commands/image.md), [video](docs/commands/video.md), [speech](docs/commands/speech.md), [music](docs/commands/music.md), [provider](docs/commands/provider.md), [models](docs/commands/models.md), [voices](docs/commands/voices.md), [task](docs/commands/task.md), [balance](docs/commands/balance.md)
+- **Commands:** [Overview](docs/commands/overview.md), [image](docs/commands/image.md), [upscale](docs/commands/image.md#upscale), [video](docs/commands/video.md), [speech](docs/commands/speech.md), [music](docs/commands/music.md), [provider](docs/commands/provider.md), [models](docs/commands/models.md), [voices](docs/commands/voices.md), [task](docs/commands/task.md), [balance](docs/commands/balance.md)
 - **Resources:** [FAQ](docs/faq.md), [Troubleshooting](docs/troubleshooting.md)
 
 To work on img-cli itself, see [CONTRIBUTING.md](CONTRIBUTING.md).

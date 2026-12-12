@@ -9,7 +9,7 @@ provider 是把 img-cli 连接到某一家厂商的插件。本页介绍如何�
 | 名称 | 厂商 | 说明 |
 | - | - | - |
 | `vibetoken` | [VibeToken](https://vibetoken.cn/ref/1a64d03b-c1cd-40e4-ac6d-267f48426b76) | 图像、视频和语音。模型及其参数从 API 获取。以 CNY 计价。 |
-| `routerbase` | [RouterBase](https://routerbase.com) | VibeToken 的国际版服务。模型相同，账号独立，以 USD 计价。需要同时安装 `vibetoken`。 |
+| `routerbase` | [RouterBase](https://routerbase.com) | VibeToken 的国际版服务。模型目录和账号独立，以 USD 计价。需要同时安装 `vibetoken`。 |
 | `grsai` | [Grsai](https://grsai.ai) | Nano Banana 图像模型。有中国大陆 host。 |
 | `laozhang` | [LaoZhang API](https://docs.laozhang.ai) | Gemini、GPT Image、Muse 视频和 MiniMax H3。 |
 | `aihubmix` | [AIHubMix](https://aihubmix.com) | 聚合多家图像和视频模型，模型及其参数来自 API，美元计费。需先在控制台开启异步任务。 |
@@ -23,9 +23,9 @@ provider 是把 img-cli 连接到某一家厂商的插件。本页介绍如何�
 | `replicate` | [Replicate](https://replicate.com/collections/official) | 多家厂商的官方模型：FLUX、Nano Banana、Seedream、Ideogram、Recraft；Veo、Kling、Seedance、Wan、海螺；MiniMax、ElevenLabs、Gemini 语音；Lyria、MiniMax、Stable Audio 音乐。密钥读取 `REPLICATE_API_TOKEN`。 |
 | `luma` | [Luma AI](https://lumalabs.ai/api) | Ray 2 视频（文生视频、首尾帧）和 Photon 图片。输入文件须为公开 URL。 |
 | `openrouter` | [OpenRouter](https://openrouter.ai) | Gemini、GPT Image、Seedream、FLUX 等图片；Veo、Seedance、Wan 视频；ElevenLabs、Gemini 等语音。按美元计费。 |
-| `fal` | [fal.ai](https://fal.ai) | fal 队列上精选的 53 个模型：Nano Banana、FLUX、Seedream、Qwen Image、Ideogram、Recraft；Veo 3.1、Kling、Seedance、Wan、MiniMax H3、PixVerse；ElevenLabs、MiniMax、Gemini 语音；MiniMax、Lyria、Stable Audio、ElevenLabs 音乐。模型 id 即 fal 端点 id，如 `fal:fal-ai/veo3.1`。 |
+| `fal` | [fal.ai](https://fal.ai) | fal 队列上精选的 54 个模型：Nano Banana、FLUX、Seedream、Qwen Image、Ideogram、Recraft；Veo 3.1、Kling、Seedance、Wan、MiniMax H3、PixVerse；ElevenLabs、MiniMax、Gemini 语音；MiniMax、Lyria、Stable Audio、ElevenLabs 音乐。`fal:google/nano-banana-3` 会自动选择生成、编辑、SVG、拆层或放大端点。 |
 | `bfl` | [Black Forest Labs](https://bfl.ai) | FLUX 3.1、FLUX 3、FLUX.2、Kontext、FLUX1.1 pro/ultra 和 Fill 图像；带音频的 FLUX 3 视频。区域 host `eu` 和 `us`。费用以积分计。 |
-| `runway` | [Runway](https://docs.dev.runwayml.com) | Gen-4.5、Gen-4 视频与图像，以及 Runway 托管的 Veo、Kling、Seedance、GPT Image、Gemini 等；ElevenLabs 语音、音效（归入 `music`）和音乐。比例用像素值，如 `--aspect 1280:720`。费用以积分计。 |
+| `runway` | [Runway](https://docs.dev.runwayml.com) | Gen-4.5、Gen-4 视频与图像，以及 Runway 托管的 Veo、Kling、Seedance、GPT Image、Gemini 等；ElevenLabs 语音、音效（归入 `music`）和音乐。Nano Banana 3 用 `--aspect 16:9 --size 2K`，其他模型用像素值，如 `--aspect 1280:720`。费用以积分计。 |
 | `cartesia` | [Cartesia](https://cartesia.ai) | Sonic 语音合成，支持 44 种语言。`--voice` 可用语音库中的任意语音 ID。 |
 | `azure` | [Azure OpenAI](https://learn.microsoft.com/azure/foundry/openai/) | 在你自己的资源上使用 GPT Image、语音合成和 Sora 2。用 `img-cli provider host azure https://<resource>.openai.azure.com/openai` 设置接入地址。模型 ID 即部署名称。 |
 | `stability` | [Stability AI](https://docs.stability.ai) | Stable Image Ultra 与 Core、支持图生图的 Stable Diffusion 3.5、Stable Audio 3.0 与 2.5。`--ref` 仅支持本地文件。 |

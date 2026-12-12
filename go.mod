@@ -8,6 +8,7 @@ require (
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.0.9
 	github.com/tailscale/hujson v0.0.0-20261128205455-cb690bbf4833
+	golang.org/x/mod v0.44.0
 	golang.org/x/term v0.48.0
 )
 

@@ -48,6 +48,40 @@ done = ["COMPLETED"]
 outputs = "images[].url"
 error = "detail"
 
+# Keep one model id for Nano Banana 3. Each operation has its own queue endpoint.
+[apis.nano3]
+submit = "POST /{{.Model}}{{if .Upscale}}/upsample{{else if .Layers}}/layer-decomposition{{else if .Format}}/svg-layering{{else if .Refs}}/edit{{end}}"
+poll = "GET {{.RawID}}"
+fetch = "GET {{.Response.response_url}}"
+body = '''
+{{if and .Format (or .N .Mask .Background)}}{{fail "SVG generation cannot use --n, --mask or --background on fal"}}{{end}}
+{{if and .Mask (ne .Mask.MIME "image/png")}}{{fail "--mask requires a PNG image"}}{{end}}
+{{if and .Mask (or .Aspect (eq .Size "4K" "8K"))}}{{fail "omit --aspect and use at most 2K for a mask edit"}}{{end}}
+{
+  "prompt": {{json .Prompt}},
+  "resolution": {{json (or .Upscale .Size)}},
+  "aspect_ratio": {{json .Aspect}},
+  "seed": {{json .Seed}},
+  {{if .Layers}}
+  "num_layers": {{.Layers}},
+  {{with index .Refs 0}}"image_url": {{json (or .URL .DataURI)}},{{end}}
+  {{else}}
+  {{with .Refs}}"image_urls": [{{range .}}{{json (or .URL .DataURI)}},{{end}}],{{end}}
+  {{with .Mask}}"mask_url": {{json (or .URL .DataURI)}},{{end}}
+  "num_images": {{json .N}},
+  "background": {{json .Background}},
+  {{if eq .Background "transparent"}}"output_format": "png",{{end}}
+  {{end}}
+}
+'''
+
+[apis.nano3.result]
+id = "status_url"
+status = "status"
+done = ["COMPLETED"]
+outputs = ["images[].url", "layers[].url", "svg.url", "preview_image.url"]
+error = "detail"
+
 # Images with fal's image_size presets. --size takes a preset as is; without
 # it, --aspect picks the matching preset.
 [apis.image-size]
@@ -214,6 +248,22 @@ outputs = "audio.url"
 error = "detail"
 
 # ---- Images ----
+
+[[models]]
+id = "google/nano-banana-3"
+kind = "image"
+api = "nano3"
+[models.supports]
+aspect = ["auto", "21:9", "16:9", "3:2", "4:3", "5:4", "1:1", "4:5", "3:4", "2:3", "9:16", "4:1", "1:4", "8:1", "1:8"]
+size = ["1K", "2K", "4K", "8K"]
+n = "1..4"
+seed = true
+ref = 14
+mask = 1
+background = ["auto", "transparent", "opaque"]
+format = ["svg"]
+layers = "3..6"
+upscale = ["2K", "4K", "8K"]
 
 [[models]]
 id = "google/nano-banana-2.1"

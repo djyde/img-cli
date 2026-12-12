@@ -26,7 +26,7 @@ body = '''
   // One input goes in image, which every model with inputs accepts.
   {{with .Refs}}{{if eq (len .) 1}}{{range .}}"image": {{json (or .URL .DataURI)}},{{end}}{{else}}"images": [{{range .}}{{json (or .URL .DataURI)}},{{end}}],{{end}}{{end}}
   "aspect_ratio": {{json .Aspect}},
-  // Gemini and Grok take 1K/2K/4K as resolution and have no size.
+  // Gemini and Grok take resolution tiers rather than pixel sizes.
   {{json (default "size" .Fields.size)}}: {{json .Size}},
   "n": {{json .N}},
   "seed": {{json .Seed}},

@@ -47,6 +47,54 @@ outputs = "output[]"
 error = "failure"
 cost = "cost.credits"
 
+# Nano Banana 3 routes upscale and layer requests to dedicated model ids.
+[apis.nano3]
+submit = "POST /v1/{{if .Upscale}}image_upscale{{else}}text_to_image{{end}}"
+poll = "GET /v1/tasks/{{.ID}}"
+poll_every = "5s"
+headers = { "X-Runway-Version" = "2024-11-06" }
+body = '''
+{
+  {{if .Upscale}}
+  {{if ne (len .Refs) 1}}{{fail "Runway upscales one image per request"}}{{end}}
+  "model": "nano_banana_3_upscale",
+  "resolution": {{json (lower .Upscale)}},
+  {{with index .Refs 0}}"imageUri": {{json (or .URL .DataURI)}},{{end}}
+  {{else}}
+  {{with .Refs}}"referenceImages": [{{range .}}{"uri": {{json (or .URL .DataURI)}}},{{end}}],{{end}}
+  {{if .Layers}}
+  {{if or .Aspect .Size}}{{fail "Runway layers use the source dimensions; omit --aspect and --size"}}{{end}}
+  "model": "nano_banana_3_layers",
+  "promptText": {{json .LayerPrompt}},
+  {{else}}
+  "model": {{json .Model}},
+  "promptText": {{json .Prompt}},
+  {{if .Format}}
+  {{if or .Mask .N .Background (eq .Size "4K" "8K")}}{{fail "Runway SVG requires 1K or 2K and no --mask, --n or --background"}}{{end}}
+  "outputFormat": "svg",
+  {{end}}
+  {{if .Mask}}
+  {{if or (ne (len .Refs) 1) .Aspect (and .Size (ne .Size "1K"))}}{{fail "Runway mask edits require one --ref and render at 1K; omit --aspect"}}{{end}}
+  "maskUri": {{json (or .Mask.URL .Mask.DataURI)}},
+  {{else}}
+  "ratio": {{json (index .Fields (print (or .Size "1K") "/" (or .Aspect "1:1")))}},
+  {{end}}
+  {{if ne .Background "auto"}}"background": {{json .Background}},{{end}}
+  "outputCount": {{json .N}},
+  {{end}}
+  {{end}}
+}
+'''
+
+[apis.nano3.result]
+id = "id"
+status = "status"
+done = ["SUCCEEDED"]
+failed = ["FAILED", "CANCELLED"]
+outputs = "output[]"
+error = "failure"
+cost = "cost.credits"
+
 # Video. Text to video, or image to video when there is a first or last
 # frame: one frame is sent as a plain promptImage, two as positioned items.
 [apis.video]
@@ -320,6 +368,79 @@ kind = "image"
 api = "image"
 fields = { ratio = "1024:1024" }
 supports = { aspect = ["1024:1024", "1184:896", "896:1184", "1376:768", "768:1376", "1248:832", "832:1248", "1568:672", "2048:2048", "2304:1728", "1728:2304", "2848:1600", "1600:2848", "2496:1664", "1664:2496", "3136:1344"], n = "1..4", ref = 10 }
+
+[[models]]
+id = "nano_banana_3"
+kind = "image"
+api = "nano3"
+[models.supports]
+aspect = ["1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9", "1:4", "4:1", "1:8", "8:1"]
+size = ["1K", "2K", "4K", "8K"]
+n = "1..4"
+ref = 14
+mask = 1
+background = ["auto", "transparent", "opaque"]
+format = ["svg"]
+layers = "3..6"
+upscale = ["2K", "4K", "8K"]
+# Runway requires exact pixel pairs, including the rounded values at each tier.
+[models.fields]
+"1K/1:1" = "1024:1024"
+"1K/2:3" = "832:1248"
+"1K/3:2" = "1248:832"
+"1K/3:4" = "864:1152"
+"1K/4:3" = "1152:864"
+"1K/4:5" = "895:1120"
+"1K/5:4" = "1120:895"
+"1K/9:16" = "756:1344"
+"1K/16:9" = "1344:756"
+"1K/21:9" = "1493:640"
+"1K/1:4" = "512:2048"
+"1K/4:1" = "2048:512"
+"1K/1:8" = "352:2816"
+"1K/8:1" = "2816:352"
+"2K/1:1" = "2048:2048"
+"2K/2:3" = "1664:2496"
+"2K/3:2" = "2496:1664"
+"2K/3:4" = "1752:2336"
+"2K/4:3" = "2336:1752"
+"2K/4:5" = "1817:2272"
+"2K/5:4" = "2272:1817"
+"2K/9:16" = "1530:2720"
+"2K/16:9" = "2720:1530"
+"2K/21:9" = "3061:1312"
+"2K/1:4" = "1024:4096"
+"2K/4:1" = "4096:1024"
+"2K/1:8" = "704:5632"
+"2K/8:1" = "5632:704"
+"4K/1:1" = "4096:4096"
+"4K/2:3" = "3328:4992"
+"4K/3:2" = "4992:3328"
+"4K/3:4" = "3504:4672"
+"4K/4:3" = "4672:3504"
+"4K/4:5" = "3634:4544"
+"4K/5:4" = "4544:3634"
+"4K/9:16" = "3060:5440"
+"4K/16:9" = "5440:3060"
+"4K/21:9" = "6122:2624"
+"4K/1:4" = "2048:8192"
+"4K/4:1" = "8192:2048"
+"4K/1:8" = "1408:11264"
+"4K/8:1" = "11264:1408"
+"8K/1:1" = "8192:8192"
+"8K/2:3" = "6656:9984"
+"8K/3:2" = "9984:6656"
+"8K/3:4" = "7008:9344"
+"8K/4:3" = "9344:7008"
+"8K/4:5" = "7268:9088"
+"8K/5:4" = "9088:7268"
+"8K/9:16" = "6120:10880"
+"8K/16:9" = "10880:6120"
+"8K/21:9" = "12244:5248"
+"8K/1:4" = "4096:16384"
+"8K/4:1" = "16384:4096"
+"8K/1:8" = "2816:22528"
+"8K/8:1" = "22528:2816"
 
 [[models]]
 id = "nano_banana_2.1"

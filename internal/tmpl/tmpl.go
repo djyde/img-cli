@@ -11,6 +11,7 @@ package tmpl
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/url"
 	"reflect"
@@ -18,6 +19,8 @@ import (
 	"text/template"
 
 	"github.com/tailscale/hujson"
+
+	"github.com/djyde/img-cli/internal/gen"
 )
 
 var funcs = template.FuncMap{
@@ -27,11 +30,12 @@ var funcs = template.FuncMap{
 	"default":  defaultValue,
 	"urlquery": url.QueryEscape,
 	"mul":      mul,
+	"fail":     func(msg string) (string, error) { return "", gen.Usagef("%s", msg) },
 }
 
 // Funcs lists the template functions, for documentation and tests.
 func Funcs() []string {
-	return []string{"json", "upper", "lower", "default", "urlquery", "mul"}
+	return []string{"json", "upper", "lower", "default", "urlquery", "mul", "fail"}
 }
 
 // toJSON encodes v as JSON. nil, nil pointers, and empty strings become null.
@@ -111,6 +115,9 @@ func execute(name, src string, data any) ([]byte, error) {
 	}
 	var buf bytes.Buffer
 	if err := t.Execute(&buf, data); err != nil {
+		if usage, ok := errors.AsType[*gen.UsageError](err); ok {
+			return nil, usage
+		}
 		return nil, fmt.Errorf("template %s: %w", name, err)
 	}
 	return buf.Bytes(), nil

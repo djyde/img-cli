@@ -5,6 +5,8 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"image"
+	"image/png"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -18,11 +20,12 @@ import (
 // fakeVendor is a made-up vendor API: an async task API with its own field
 // names, and a Gemini-compatible endpoint for the built-in protocol.
 type fakeVendor struct {
-	mu       sync.Mutex
-	bodies   []map[string]any
-	pollPath []string
-	polls    int
-	mediaHdr string
+	mu          sync.Mutex
+	bodies      []map[string]any
+	pollPath    []string
+	polls       int
+	mediaHdr    string
+	geminiParts string
 }
 
 func (f *fakeVendor) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -77,9 +80,10 @@ func (f *fakeVendor) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		io.WriteString(w, `{"voices":[{"voice_id":"v1","name":"Ann"},{"voice_id":"v2","name":"Bo"}],"cloned":[{"voice_id":"c1"}]}`)
 	case r.Method == http.MethodPost && r.URL.Path == "/v1beta/models/gem:generateContent":
-		io.WriteString(w, `{"candidates":[{"content":{"parts":[
-			{"thought":true,"inlineData":{"mimeType":"image/png","data":"eA=="}},
-			{"inlineData":{"mimeType":"image/png","data":"aGk="}}]}}]}`)
+		var body map[string]any
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		f.bodies = append(f.bodies, body)
+		io.WriteString(w, `{"candidates":[{"content":{"parts":[`+f.geminiParts+`]}}]}`)
 	default:
 		w.WriteHeader(http.StatusNotFound)
 	}
@@ -123,6 +127,7 @@ supports = { aspect = ["1:1", "16:9"], ref = 1 }
 id = "gem"
 kind = "image"
 api = "gemini"
+supports = { ref = 14, size = ["1K", "2K", "4K", "8K"], mask = 1, layers = "3..6", upscale = ["2K", "4K", "8K"], background = true, format = ["svg"] }
 
 [apis.music]
 submit = "POST /music"
@@ -340,14 +345,207 @@ func TestUnsupportedParamsAreRejectedBeforeSending(t *testing.T) {
 }
 
 func TestBuiltinGeminiSavesInlineImage(t *testing.T) {
-	_, dir := setup(t)
+	f, dir := setup(t)
+	f.geminiParts = `{"thought":true,"inlineData":{"mimeType":"image/png","data":"eA=="}},
+		{"inlineData":{"mimeType":"image/png","data":"aGk="}}`
 	outFile := filepath.Join(dir, "cat.png")
-	code, _, stderr := run(t, "image", "-m", "fake:gem", "a cat", "-o", outFile)
+	code, _, stderr := run(t, "image", "-m", "fake:gem", "a cat", "--background", "transparent", "-o", outFile)
 	if code != 0 {
 		t.Fatalf("exit %d\n%s", code, stderr)
 	}
+	got, _ := json.Marshal(f.bodies[0]["generationConfig"])
+	if want := `{"imageConfig":{"background":"TRANSPARENT"},"responseModalities":["IMAGE"]}`; string(got) != want {
+		t.Errorf("generationConfig = %s, want %s", got, want)
+	}
 	if b, _ := os.ReadFile(outFile); string(b) != "hi" { // the thought image is skipped
 		t.Errorf("saved %q", b)
+	}
+}
+
+func TestGeminiLayeredSVG(t *testing.T) {
+	f, dir := setup(t)
+	f.geminiParts = `{"text":"Your poster"},
+		{"inlineData":{"mimeType":"image/png","data":"UE5H"}},
+		{"inlineData":{"mimeType":"image/svg+xml","data":"PHN2Zy8+"}}`
+	out := filepath.Join(dir, "out")
+	code, _, stderr := run(t, "image", "-m", "fake:gem", "poster", "--format", "svg", "--size", "2K", "-o", out)
+	if code != 0 {
+		t.Fatalf("exit %d\n%s", code, stderr)
+	}
+	got, _ := json.Marshal(f.bodies[0]["generationConfig"])
+	if want := `{"imageConfig":{"imageSize":"2K","task":"SVG_LAYERING"},"responseModalities":["TEXT","IMAGE"]}`; string(got) != want {
+		t.Errorf("generationConfig = %s, want %s", got, want)
+	}
+	files, _ := os.ReadDir(out)
+	if len(files) != 2 {
+		t.Fatalf("expected an SVG and a preview, got %v", files)
+	}
+	for i, want := range []struct{ suffix, data string }{{"-1.svg", "<svg/>"}, {"-2.png", "PNG"}} {
+		name := files[i].Name()
+		b, _ := os.ReadFile(filepath.Join(out, name))
+		if !strings.HasSuffix(name, want.suffix) || string(b) != want.data {
+			t.Errorf("%s = %q", name, b)
+		}
+	}
+	named := filepath.Join(dir, "poster.svg")
+	code, _, stderr = run(t, "image", "-m", "fake:gem", "poster", "--format", "svg", "-o", named)
+	if b, _ := os.ReadFile(named); code != 0 || string(b) != "<svg/>" {
+		t.Fatalf("exit %d, saved %q\n%s", code, b, stderr)
+	}
+}
+
+func TestGeminiPreviewAloneIsNotAnSVG(t *testing.T) {
+	f, dir := setup(t)
+	f.geminiParts = `{"inlineData":{"mimeType":"image/png","data":"UE5H"}}`
+	out := filepath.Join(dir, "poster.svg")
+	code, _, stderr := run(t, "image", "-m", "fake:gem", "poster", "--format", "svg", "-o", out)
+	if code != ExitGenerationFailed || !strings.Contains(stderr, "no layered SVG") {
+		t.Fatalf("exit %d\n%s", code, stderr)
+	}
+	if _, err := os.Stat(out); !os.IsNotExist(err) {
+		t.Error("saved a preview as SVG")
+	}
+}
+
+func TestGeminiLayers(t *testing.T) {
+	f, dir := setup(t)
+	f.geminiParts = `{"thought":true,"inlineData":{"data":"eA=="}},
+		{"inlineData":{"mimeType":"image/jpeg","data":"YQ=="}},
+		{"inlineData":{"mimeType":"image/png","data":"Yg=="}},
+		{"inlineData":{"mimeType":"image/png","data":"Yw=="}}`
+	code, _, stderr := run(t, "image", "-m", "fake:gem", "--ref", "https://x/poster.jpg", "--layers", "3", "isolate the title", "-o", dir)
+	if code != 0 {
+		t.Fatalf("exit %d\n%s", code, stderr)
+	}
+	got, _ := json.Marshal(f.bodies[0]["generationConfig"])
+	if string(got) != `{"responseModalities":["TEXT","IMAGE"],"thinkingConfig":{"thinkingLevel":"HIGH"}}` {
+		t.Errorf("layer config = %s", got)
+	}
+	parts, _ := json.Marshal(f.bodies[0]["contents"])
+	for _, want := range []string{"https://x/poster.jpg", "3 separate full-canvas layers", "isolate the title"} {
+		if !strings.Contains(string(parts), want) {
+			t.Errorf("missing %q in %s", want, parts)
+		}
+	}
+	for suffix, want := range map[string]string{"-1.jpg": "a", "-2.png": "b", "-3.png": "c"} {
+		files, _ := filepath.Glob(filepath.Join(dir, "*"+suffix))
+		if len(files) != 1 {
+			t.Fatalf("expected one %s layer, got %v", suffix, files)
+		}
+		if b, _ := os.ReadFile(files[0]); string(b) != want {
+			t.Errorf("%s = %q", files[0], b)
+		}
+	}
+}
+
+func TestGeminiMaskRoles(t *testing.T) {
+	f, dir := setup(t)
+	f.geminiParts = `{"inlineData":{"mimeType":"image/png","data":"UE5H"}}`
+	code, _, stderr := run(t, "image", "-m", "fake:gem", "paint it red", "--ref", "https://x/base.jpg",
+		"--ref", "https://x/style.png", "--mask", "https://x/mask.png", "-o", dir)
+	if code != 0 {
+		t.Fatalf("exit %d\n%s", code, stderr)
+	}
+	got, _ := json.Marshal(f.bodies[0]["contents"])
+	want := `[{"parts":[` +
+		`{"fileData":{"fileUri":"https://x/base.jpg","mimeType":"image/jpeg"},"imageMetadata":{"referenceType":"BASE_IMAGE"}},` +
+		`{"fileData":{"fileUri":"https://x/style.png","mimeType":"image/png"}},` +
+		`{"fileData":{"fileUri":"https://x/mask.png","mimeType":"image/png"},"imageMetadata":{"referenceType":"MASK"}},` +
+		`{"text":"paint it red"}],"role":"user"}]`
+	if string(got) != want {
+		t.Errorf("contents = %s, want %s", got, want)
+	}
+	config, _ := json.Marshal(f.bodies[0]["generationConfig"])
+	if string(config) != `{"responseModalities":["TEXT","IMAGE"]}` {
+		t.Errorf("unexpected mask config: %s", config)
+	}
+}
+
+func TestGeminiUpscale(t *testing.T) {
+	f, dir := setup(t)
+	f.geminiParts = `{"inlineData":{"mimeType":"image/jpeg","data":"YQ=="}},
+		{"inlineData":{"mimeType":"image/png","data":"Yg=="}}`
+	code, _, stderr := run(t, "upscale", "-m", "fake:gem", "https://x/a.jpg", "https://x/b.png", "--size", "4k", "-o", dir)
+	if code != 0 {
+		t.Fatalf("exit %d\n%s", code, stderr)
+	}
+	got, _ := json.Marshal(f.bodies[0])
+	want := `{"contents":[{"parts":[{"fileData":{"fileUri":"https://x/a.jpg","mimeType":"image/jpeg"}},` +
+		`{"fileData":{"fileUri":"https://x/b.png","mimeType":"image/png"}}],"role":"user"}],` +
+		`"generationConfig":{"imageConfig":{"imageSize":"4K","task":"UPSCALE"},"responseModalities":["IMAGE"]}}`
+	if string(got) != want {
+		t.Errorf("body = %s, want %s", got, want)
+	}
+	for suffix, data := range map[string]string{"-1.jpg": "a", "-2.png": "b"} {
+		files, _ := filepath.Glob(filepath.Join(dir, "*"+suffix))
+		if len(files) != 1 {
+			t.Fatalf("expected one %s file, got %v", suffix, files)
+		}
+		if b, _ := os.ReadFile(files[0]); string(b) != data {
+			t.Errorf("%s = %q", files[0], b)
+		}
+	}
+}
+
+func TestGeminiIncompleteUpscale(t *testing.T) {
+	f, dir := setup(t)
+	f.geminiParts = `{"inlineData":{"mimeType":"image/png","data":"YQ=="}}`
+	code, _, stderr := run(t, "upscale", "-m", "fake:gem", "--ref", "https://x/a.jpg", "--ref", "https://x/b.png", "-o", dir)
+	if code != ExitGenerationFailed || !strings.Contains(stderr, "expected 2 upscaled images, received 1") {
+		t.Fatalf("exit %d\n%s", code, stderr)
+	}
+	if files, _ := filepath.Glob(filepath.Join(dir, "*.png")); len(files) != 1 {
+		t.Errorf("expected the available result to be saved, got %v", files)
+	}
+}
+
+func TestGeminiEditValidation(t *testing.T) {
+	f, dir := setup(t)
+	writePNG := func(name string, w, h int, last byte) string {
+		img := image.NewGray(image.Rect(0, 0, w, h))
+		img.Pix[len(img.Pix)-1] = last
+		var buf bytes.Buffer
+		if err := png.Encode(&buf, img); err != nil {
+			t.Fatal(err)
+		}
+		path := filepath.Join(dir, name+".png")
+		if err := os.WriteFile(path, buf.Bytes(), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		return path
+	}
+	base := writePNG("base", 640, 512, 0)
+	mask := writePNG("mask", 640, 512, 128)
+	wrong := writePNG("wrong", 512, 640, 255)
+	for _, args := range [][]string{
+		{"image", "--layers", "3"},
+		{"image", "--layers", "4", "--ref", base, "--ref", mask},
+		{"image", "--layers", "2", "--ref", base},
+		{"image", "--layers", "7", "--ref", base},
+		{"image", "--layers", "3", "--ref", base, "--mask", mask},
+		{"image", "--layers", "3", "--ref", base, "-n", "3"},
+		{"image", "--layers", "3", "--ref", base, "--background", "transparent"},
+		{"image", "--layers", "3", "--ref", base, "--format", "svg"},
+		{"image", "edit", "--mask", mask},
+		{"image", "edit", "--ref", base, "--mask", mask, "--mask", mask},
+		{"image", "edit", "--ref", base, "--mask", base},
+		{"image", "edit", "--ref", base, "--mask", wrong},
+		{"image", "edit", "--ref", base, "--mask", "https://x/mask.jpg"},
+		{"image", "edit", "--ref", base, "--mask", mask, "--format", "svg"},
+		{"image", "edit", "--ref", base, "--mask", mask, "--size", "4K"},
+		{"upscale", base, "--ref", mask},
+		{"upscale"}, {"upscale", base, "--size", "1K"}, {"upscale", base, "--size", "8K"},
+		{"upscale", base, "--aspect", "1:1"}, {"upscale", base, "--prompt", "edit"},
+	} {
+		if code, _, stderr := run(t, append(args, "-m", "fake:gem")...); code != ExitUsage {
+			t.Errorf("%v: exit %d\n%s", args, code, stderr)
+		}
+	}
+	if len(f.bodies) != 0 {
+		t.Errorf("sent %d invalid requests", len(f.bodies))
+	}
+	if code, _, stderr := run(t, "image", "-m", "fake:gem", "edit", "--ref", base, "--mask", mask, "--dry-run"); code != 0 {
+		t.Fatalf("valid mask: exit %d\n%s", code, stderr)
 	}
 }
 
@@ -402,6 +600,10 @@ func TestOfficialProvidersRender(t *testing.T) {
 		{"speech", "-m", "elevenlabs:eleven_v4", "p", "--voice", "v1", "--format", "WAV_44100", "--speed", "1.1"},
 		{"music", "-m", "elevenlabs:music_v2_5", "p", "--duration", "30", "--instrumental", "--format", "mp3_44100_128"},
 		{"speech", "-m", "openai:gpt-4o-mini-tts", "p", "--voice", "coral", "--speed", "1.25", "--format", "wav"},
+		{"image", "-m", "google:gemini-nano-banana-3", "p", "--aspect", "8:1", "--size", "8K", "--ref", "https://x/a.png", "--background", "transparent"},
+		{"image", "-m", "google:gemini-nano-banana-3", "p", "--format", "svg"},
+		{"image", "-m", "google:gemini-nano-banana-3", "p", "--ref", "https://x/a.png", "--mask", "https://x/mask.png"},
+		{"upscale", "-m", "google:gemini-nano-banana-3", "--ref", "https://x/a.png", "--size", "8K"},
 		{"image", "-m", "google:gemini-nano-banana-2.1", "p", "--aspect", "16:9", "--size", "2K", "--ref", "https://x/a.png"},
 		{"video", "-m", "google:gemini-omni-1.2-flash", "p", "--aspect", "9:16", "--resolution", "720p", "--duration", "8", "--first-frame", "https://x/a.jpg"},
 		{"video", "-m", "xai:grok-imagine-video-1.5", "p", "--duration", "10", "--aspect", "16:9", "--resolution", "1080p"},

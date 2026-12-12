@@ -48,6 +48,7 @@ poll = "GET /v1/predictions/{{.ID}}"
 body = '''
 {
   "input": {
+    {{with .Background}}"transparent_background": {{eq . "transparent"}},{{end}}
     {{json (default "prompt" .Fields.prompt)}}: {{json .Prompt}},
     {{json (default "aspect_ratio" .Fields.aspect)}}: {{json .Aspect}},
     {{json (default "resolution" .Fields.size)}}: {{json .Size}},
@@ -184,6 +185,12 @@ outputs = "output"
 error = "error"
 
 # ---------------------------------------------------------------- image
+
+[[models]]
+id = "google/nano-banana-3"
+kind = "image"
+api = "image"
+supports = { aspect = ["1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9"], size = ["1K", "2K", "4K", "8K"], ref = 14, background = ["transparent", "opaque"] }
 
 [[models]]
 id = "google/nano-banana-2.1"

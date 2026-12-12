@@ -458,7 +458,7 @@ func (a *App) newModelsCmd() *cobra.Command {
 			sort.Strings(keys)
 			var table [][]string
 			for _, k := range keys {
-				table = append(table, []string{"--" + strings.ReplaceAll(k, "_", "-"), describe(m.Supports[k])})
+				table = append(table, []string{gen.ParamLabel(k), describe(m.Supports[k])})
 			}
 			fmt.Fprintln(a.Out)
 			a.printer.Table([]string{"FLAG", "VALUES"}, table)
@@ -512,6 +512,9 @@ func describe(v any) string {
 			return strings.Replace(x, "..", " to ", 1)
 		}
 		return x
+	}
+	if tmpl.Text(v) == "1" {
+		return "1 file"
 	}
 	return "up to " + tmpl.Text(v) + " files"
 }
