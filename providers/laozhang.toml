@@ -52,6 +52,20 @@ api = "hailuo"
 supports = { aspect = ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16", "adaptive"], resolution = ["768p", "2k"], duration = "4..15", first_frame = true, last_frame = true, ref = 9 }
 
 [[models]]
+id = "gemini-nano-banana-3"
+kind = "image"
+api = "gemini"
+fields = { upscale = "single" }
+[models.supports]
+aspect = ["1:1", "1:4", "1:8", "2:3", "3:2", "3:4", "4:1", "4:3", "4:5", "5:4", "8:1", "9:16", "16:9", "21:9"]
+size = ["1K", "2K", "4K", "8K"]
+background = ["auto", "transparent", "opaque"]
+format = ["svg"]
+ref = 14
+layers = "3..6"
+upscale = ["2K", "4K", "8K"]
+
+[[models]]
 id = "gemini-nano-banana-2.1"
 kind = "image"
 api = "gemini"

@@ -29,6 +29,7 @@ Pass the prompt as arguments, with `--prompt`, or as `-` to read stdin.
 | `--size` | `1K`, `2K`, `4K`, `8K`, or `WIDTHxHEIGHT` |
 | `--background` | `auto`, `transparent`, or `opaque` |
 | `--format` | Image output format, such as `svg` |
+| `--layers` | Split one `--ref` into 3 to 6 raster layers, background first. The prompt is optional. |
 | `-n`, `--n` | Number of images |
 | `--ref` | Reference image: URL or file; repeatable |
 | `--mask` | One black-and-white PNG matching the first `--ref`. White marks the area to edit. |

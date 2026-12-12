@@ -45,7 +45,7 @@ type genOpts struct {
 	model, prompt, negative, aspect, size, resolution, voice, format, lyrics string
 	background, firstFrame, lastFrame, upscale                               string
 	refs, masks                                                              []string
-	duration, n, seed                                                        int
+	duration, n, seed, layers                                                int
 	speed                                                                    float64
 	audio, instrumental                                                      bool
 	wait                                                                     waitOpts
@@ -126,6 +126,7 @@ files can be URLs or local files.`,
 		f.StringVar(&o.size, "size", "", "image size: 1K, 2K, 4K, 8K, or WIDTHxHEIGHT")
 		f.StringVar(&o.background, "background", "", "image background: auto, transparent, or opaque")
 		f.StringVar(&o.format, "format", "", "image output format, such as svg")
+		f.IntVar(&o.layers, "layers", 0, "split one --ref into 3 to 6 layers, background first (optional prompt)")
 		f.IntVarP(&o.n, "n", "n", 0, "number of images")
 		f.IntVar(&o.seed, "seed", 0, "random seed")
 		f.StringVar(&o.negative, "negative", "", "what to leave out")
@@ -186,6 +187,7 @@ func (a *App) runGen(cmd *cobra.Command, kind string, args []string, o *genOpts)
 		return err
 	}
 	t.ID, t.Created, t.Host = config.NewTaskID(), time.Now().UTC(), a.cfg.Hosts[prov]
+	t.Layers = in.Layers
 	if !t.Done() {
 		a.printer.Infof("submitted %s task %s (remote id %s)", kind, t.ID, t.RemoteID)
 	}
@@ -210,7 +212,15 @@ func (a *App) buildInput(cmd *cobra.Command, kind string, args []string, o *genO
 		}
 		prompt = strings.TrimRight(string(b), "\n")
 	}
-	if in.Upscale == "" && strings.TrimSpace(prompt) == "" {
+	if cmd.Flags().Changed("layers") {
+		if o.layers <= 0 || len(o.refs) != 1 {
+			return nil, usagef("--layers requires a positive count and exactly one --ref")
+		}
+		if len(o.masks) > 0 || o.format != "" || cmd.Flags().Changed("n") || (o.background != "" && !strings.EqualFold(o.background, "auto")) {
+			return nil, usagef("--layers cannot be combined with --mask, --format, --n or a forced background")
+		}
+		in.Layers = o.layers
+	} else if in.Upscale == "" && strings.TrimSpace(prompt) == "" {
 		return nil, usagef("a prompt is required")
 	}
 	in.Prompt = prompt
@@ -309,10 +319,16 @@ func (a *App) finish(ctx context.Context, e *engine.Engine, t *gen.Task, w *wait
 			return err
 		}
 	}
-	if t.Status == gen.StatusSucceeded && w.out != "" {
+	// A later task get -o can still download the layers of an incomplete split.
+	if t.Done() && w.out != "" && (t.Status == gen.StatusSucceeded || t.Layers > 0) {
 		if err := a.download(ctx, e, t, w.out); err != nil {
 			return err
 		}
+		_ = config.SaveTask(t)
+	}
+	if t.Status == gen.StatusSucceeded && t.Layers > 0 && len(t.Outputs) != t.Layers {
+		t.Status = gen.StatusFailed
+		t.Error = fmt.Sprintf("expected %d layers, received %d", t.Layers, len(t.Outputs))
 		_ = config.SaveTask(t)
 	}
 	if err := a.printTask(t); err != nil {
@@ -369,22 +385,17 @@ func (a *App) waitErr(ctx context.Context, t *gen.Task, err error) error {
 // saveInline writes results that came back as data, which the task record
 // cannot hold, to files.
 func (a *App) saveInline(t *gen.Task, out string) error {
-	n := 0
-	for i := range t.Outputs {
-		if t.Outputs[i].Data != nil {
-			n++
-		}
-	}
-	if n == 0 {
-		return nil
-	}
 	if out == "" {
 		out = "."
 	}
 	// A named SVG selects the editable file; a directory keeps its preview too.
-	if len(t.Outputs) == 2 && t.Outputs[0].MIME == "image/svg+xml" && t.Outputs[1].MIME == "image/png" &&
-		strings.EqualFold(filepath.Ext(out), ".svg") && isOutputFile(out) {
-		t.Outputs = t.Outputs[:1]
+	if len(t.Outputs) == 2 && strings.EqualFold(filepath.Ext(out), ".svg") && isOutputFile(out) {
+		for i, o := range t.Outputs {
+			if o.MIME == "image/svg+xml" || strings.EqualFold(ext(o.MIME, o.URL), ".svg") {
+				t.Outputs = t.Outputs[i : i+1]
+				break
+			}
+		}
 	}
 	for i := range t.Outputs {
 		o := &t.Outputs[i]

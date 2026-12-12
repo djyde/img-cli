@@ -98,6 +98,7 @@ background = ["auto", "transparent", "opaque"]
 format = ["svg"]
 ref = 14
 mask = 1
+layers = "3..6"
 upscale = ["2K", "4K", "8K"]
 
 [[models]]

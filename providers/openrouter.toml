@@ -45,13 +45,14 @@ outputs_base64 = "choices[].message.images[].image_url.url"
 error = "error.message"
 cost = "usage.cost"
 
-# Image-only models, which OpenRouter serves only on its Image API.
+# The Image API also exposes Nano Banana 3's background setting.
 [apis.images]
 submit = "POST /v1/images"
 body = '''
 {
   "model": {{json .Model}},
   "prompt": {{json .Prompt}},
+  "background": {{json .Background}},
   "aspect_ratio": {{json .Aspect}},
   "resolution": {{json .Size}},
   "n": {{json .N}},
@@ -114,6 +115,12 @@ body = '''
 [apis.speech.result]
 outputs_body = true
 error = "error.message"
+
+[[models]]
+id = "google/gemini-nano-banana-3"
+kind = "image"
+api = "images"
+supports = { aspect = ["1:1", "1:4", "1:8", "2:3", "3:2", "3:4", "4:1", "4:3", "4:5", "5:4", "8:1", "9:16", "16:9", "21:9"], size = ["1K", "2K", "4K", "8K"], ref = 14, background = ["auto", "transparent", "opaque"] }
 
 [[models]]
 id = "google/gemini-nano-banana-2.1"

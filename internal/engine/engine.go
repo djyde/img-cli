@@ -72,8 +72,8 @@ func (e *Engine) Validate(m *provider.Model, in *gen.Input) error {
 	}
 	if m.Supports == nil {
 		// An unchecked template could silently turn an edit into a normal generation.
-		if in.Mask != nil || in.Upscale != "" {
-			return usagef("%s:%s does not declare support for masked edits or upscaling", e.Provider.Name, m.ID)
+		if in.Mask != nil || in.Upscale != "" || in.Layers != 0 || in.Background != "" || (in.Kind == gen.KindImage && in.Format != "") {
+			return usagef("%s:%s does not declare support for these image options", e.Provider.Name, m.ID)
 		}
 		if len(given) > 0 {
 			e.warnf("%s:%s does not declare its parameters; sending them unchecked", e.Provider.Name, m.ID)
@@ -472,8 +472,8 @@ func (e *Engine) read(a *provider.API, resp *httpx.Response, t *gen.Task, submit
 
 func outputs(v any, r provider.Result) []gen.Output {
 	var out []gen.Output
-	if r.Outputs != "" {
-		for _, u := range tmpl.Extract(v, r.Outputs) {
+	for _, path := range r.Outputs {
+		for _, u := range tmpl.Extract(v, path) {
 			if s := tmpl.Text(u); s != "" {
 				out = append(out, gen.Output{URL: s, Auth: r.OutputsAuth})
 			}

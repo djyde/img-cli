@@ -67,7 +67,7 @@ cn = "https://grsai.dakka.com.cn"
 | `status` | 提交和轮询响应 | 状态值。 |
 | `done` | | 表示成功的状态值。 |
 | `failed` | | 表示失败的状态值。其他任何值都表示仍在运行。 |
-| `outputs` | | 结果 URL 的路径。 |
+| `outputs` | | 结果 URL 的路径，也可以按输出顺序列出多个路径，如 `["svg.url", "preview_image.url"]`。 |
 | `outputs_auth` | | 下载结果 URL 需要 API key 时设为 `true`。key 仍然只发往 `base_url` 的主机和 `[auth] hosts`。 |
 | `outputs_base64` | | 结果数据的路径，格式为 base64 或 `data:` URI。 |
 | `outputs_body` | | 响应体本身就是结果文件（例如音频）时设为 `true`。只能用于没有 `poll` 的 API。如果响应是 JSON 或文本，视为失败，错误信息取 `error`。 |
@@ -95,6 +95,7 @@ cn = "https://grsai.dakka.com.cn"
 | `default` | `{{default "x" .V}}` 的结果是 `.V`；`.V` 为空时是 `"x"`。 |
 | `urlquery` | 按查询字符串转义。 |
 | `mul` | 数字相乘：`{{mul .Duration 1000}}` 把秒换成毫秒。未设置的值保持为空。 |
+| `fail` | 在发送请求前停止并报告用法错误，例如 `{{if not .Refs}}{{fail "pass --ref"}}{{end}}`。 |
 
 Go 的内置函数同样可用：`if`、`with`、`range`、`or`、`and`、`eq`、`print`、`len`、`index`。
 
@@ -109,6 +110,8 @@ Go 的内置函数同样可用：`if`、`with`、`range`、`or`、`and`、`eq`�
 | `.Aspect` | string | `--aspect`，例如 `16:9` |
 | `.Size` | string | `image --size` |
 | `.Upscale` | string | `upscale --size`（默认 `2K`）；其他命令中为空 |
+| `.Layers` | int | `--layers` 指定的总层数（含背景），未指定时为零 |
+| `.LayerPrompt` | string | 包含总层数和用户提示词的拆层指令，供通过文本控制拆层的 API 使用 |
 | `.Background` | string | `--background` |
 | `.Resolution` | string | `--resolution`，小写，例如 `720p` |
 | `.Duration`, `.N`, `.Seed` | 整数或 nil | `--duration`、`--n`、`--seed` |
@@ -150,7 +153,7 @@ Go 的内置函数同样可用：`if`、`with`、`range`、`or`、`and`、`eq`�
 
 ### `supports`
 
-键是参数名，用下划线连接：`aspect`、`size`、`background`、`resolution`、`duration`、`n`、`seed`、`negative`、`audio`、`voice`、`speed`、`format`、`lyrics`、`instrumental`、`ref`、`mask`、`first_frame`、`last_frame`。用 `upscale` 声明 `upscale --size` 支持的尺寸。
+键是参数名，用下划线连接：`aspect`、`size`、`background`、`layers`、`resolution`、`duration`、`n`、`seed`、`negative`、`audio`、`voice`、`speed`、`format`、`lyrics`、`instrumental`、`ref`、`mask`、`first_frame`、`last_frame`。用 `upscale` 声明 `upscale --size` 支持的尺寸。
 
 | 值 | 含义 |
 | - | - |
@@ -160,7 +163,7 @@ Go 的内置函数同样可用：`if`、`with`、`range`、`or`、`and`、`eq`�
 | `"min..max"` | 整数范围 |
 | 数字 | 用于文件类参数：最多的文件数 |
 
-模型不支持的参数会在发出任何请求之前被拒绝。没有 `supports` 的模型会发送其 API 能承载的任何参数，并给出警告。蒙版编辑和放大需要明确声明支持：除了 `ref`，还要按需声明 `mask = 1` 或 `upscale = ["2K", "4K", "8K"]`。
+CLI 会在提交前拒绝模型不支持的参数。图像的 `background`、`format`、`mask`、`layers` 和 `upscale` 需要明确声明支持。后三者还要声明 `ref`，例如 `supports = { ref = 14, mask = 1, layers = "3..6", upscale = ["2K", "4K", "8K"] }`。对于其他参数，没有 `supports` 的模型会发送其 API 能承载的参数，并给出警告。
 
 ## 内置协议
 
@@ -171,7 +174,7 @@ Go 的内置函数同样可用：`if`、`with`、`range`、`or`、`and`、`eq`�
 | `openai-images` | `POST /v1/images/generations`（JSON）；带 `--ref` 时为 `POST /v1/images/edits`（multipart，字段 `image[]`）。结果取自 `data[].url` 或 `data[].b64_json`。 | `--size`、`--n`、`--ref` |
 | `openai-videos` | `POST /v1/videos`（有首帧时为带 `input_reference` 的 multipart）；轮询 `GET /v1/videos/{id}`；下载 `video_url` 或 `GET /v1/videos/{id}/content`。 | `--duration`（作为 `seconds`）、`WIDTHxHEIGHT` 形式的 `--resolution`（作为 `size`）、`--first-frame` |
 | `openai-speech` | `POST /v1/audio/speech`；响应体就是音频。 | `--voice`、`--speed`、`--format`（作为 `response_format`） |
-| `gemini` | `POST /v1beta/models/{model}:generateContent`，请求 `IMAGE`（蒙版编辑和 `SVG_LAYERING` 还请求 `TEXT`）；本地文件作为 `inlineData`，URL 作为 `fileData`；跳过思考过程中的图像。 | `--aspect`、`--size`、`--ref`、`--mask`、`--background`、`--format svg`、`upscale --size` |
+| `gemini` | `POST /v1beta/models/{model}:generateContent`，请求 `IMAGE`（蒙版编辑、拆层和 `SVG_LAYERING` 还请求 `TEXT`）；本地文件作为 `inlineData`，URL 作为 `fileData`；跳过思考过程中的图像。每次只能放大一张图的网关可设置 `fields = { upscale = "single" }`。 | `--aspect`、`--size`、`--ref`、`--mask`、`--background`、`--format svg`、`--layers`、`upscale --size` |
 
 认证仍然来自 provider 的 `[auth]`，所以 `gemini` 既能用 Google 的 `x-goog-api-key`，也能用使用 bearer token 的网关。
 

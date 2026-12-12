@@ -17,9 +17,19 @@ submit = "POST /v1/{{.Kind}}s/generations"
 poll = "GET /v1/{{.Kind}}s/generations/{{.ID}}"
 idempotency = "Idempotency-Key"   # duplicate submits are dropped, so retries are safe
 body = '''
+{{if and .Fields.requires_ref (not .Refs)}}{{fail "this model requires --ref"}}{{end}}
 {
   "model": {{json .Model}},
+  // The edit schema requires a prompt, but upscale ignores it and uses only the first image.
+  {{if .Upscale}}
+  {{if ne (len .Refs) 1}}{{fail "this provider upscales one image per request"}}{{end}}
+  "task": "upscale", "prompt": "Upscale", "size": {{json .Upscale}},
+  {{else}}
   "prompt": {{json .Prompt}},
+  "size": {{json .Size}},
+  "background": {{json .Background}},
+  {{if eq .Format "svg"}}"task": "svg_layering",{{end}}
+  {{end}}
   "negative_prompt": {{json .Negative}},
   {{if or .FirstFrame .Refs}}"image_urls": [
     {{with .FirstFrame}}{{json (or .URL .DataURI)}},{{end}}
@@ -29,7 +39,6 @@ body = '''
   // Models name some fields differently; catalog.detail reports the name.
   {{json (default "aspect_ratio" .Fields.aspect)}}: {{json .Aspect}},
   {{json (default "generate_audio" .Fields.audio)}}: {{json .Audio}},
-  "size": {{json .Size}},
   "resolution": {{json .Resolution}},
   "duration": {{json .Duration}},
   "n": {{json .N}},
@@ -62,6 +71,11 @@ template = '''
   "supports": {
     {{with or $f.aspect_ratio $f.ratio}}"aspect": {{json .rules.values}},{{end}}
     {{with $f.size}}"size": {{json .rules.values}},{{end}}
+    {{with $f.background.rules.values}}"background": {{json .}},{{end}}
+    {{range $f.task.rules.values}}
+      {{if eq . "svg_layering"}}"format": ["svg"],{{end}}
+      {{if eq . "upscale"}}"upscale": ["2K", "4K", "8K"],{{end}}
+    {{end}}
     {{with $f.resolution}}"resolution": {{json .rules.values}},{{end}}
     {{with $f.duration}}{{with .rules}}"duration": {{if .values}}{{json .values}}{{else}}"{{.min}}..{{.max}}"{{end}},{{end}}{{end}}
     {{if $f.n}}"n": true,{{end}}
@@ -74,6 +88,7 @@ template = '''
     {{with $f.response_format}}"format": {{json .rules.values}},{{end}}
   },
   "fields": {
+    {{if and $f.image_urls (eq (print $.task) "edit") (eq (print $f.image_urls.optional) "false")}}"requires_ref": "yes",{{end}}
     {{if $f.ratio}}"aspect": "ratio",{{end}}
     {{if $f.end_image}}"last_frame": "end_image",{{end}}
     {{if $f.audio}}"audio": "audio",{{else if $f.sound}}"audio": "sound",{{end}}

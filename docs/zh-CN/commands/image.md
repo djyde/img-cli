@@ -29,6 +29,7 @@ prompt 可以作为参数传入，也可以用 `--prompt` 传入，或者传 `-`
 | `--size` | `1K`、`2K`、`4K`、`8K` 或 `WIDTHxHEIGHT` |
 | `--background` | `auto`、`transparent` 或 `opaque` |
 | `--format` | 图像输出格式，例如 `svg` |
+| `--layers` | 将一张 `--ref` 拆成 3 到 6 层位图，第一层是背景。prompt 可省略。 |
 | `-n`, `--n` | 图片数量 |
 | `--ref` | 参考图：URL 或文件；可重复 |
 | `--mask` | 一张与第一张 `--ref` 尺寸相同的黑白 PNG，白色标记要编辑的区域 |

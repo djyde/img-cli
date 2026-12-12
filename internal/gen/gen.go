@@ -38,6 +38,7 @@ type Input struct {
 
 	Aspect     string
 	Size       string
+	Layers     int
 	Upscale    string // target size for the prompt-free upscale command
 	Background string
 	Resolution string
@@ -68,6 +69,11 @@ type Input struct {
 	RawID string
 	// Response is the decoded poll response, in fetch templates.
 	Response any
+}
+
+// LayerPrompt is for APIs that request decomposition through text rather than a count field.
+func (in *Input) LayerPrompt() string {
+	return strings.TrimSpace(fmt.Sprintf("Decompose this image into exactly %d separate full-canvas layers. Return the clean, inpainted background first, then each foreground group on a transparent PNG at its original position and scale. Do not crop or recenter.\n%s", in.Layers, in.Prompt))
 }
 
 // Media is an input file: a remote URL or a local file. Its data is read
@@ -204,6 +210,7 @@ type Task struct {
 	API      string    `json:"api"`
 	RemoteID string    `json:"remote_id,omitempty"`
 	Status   string    `json:"status"`
+	Layers   int       `json:"layers,omitempty"` // requested count, also checked after task wait
 	Outputs  []Output  `json:"outputs,omitempty"`
 	Cost     *Cost     `json:"cost,omitempty"`
 	Error    string    `json:"error,omitempty"`
@@ -268,6 +275,7 @@ func BuiltinNames() []string {
 const (
 	ParamAspect       = "aspect"
 	ParamSize         = "size"
+	ParamLayers       = "layers"
 	ParamUpscale      = "upscale"
 	ParamBackground   = "background"
 	ParamResolution   = "resolution"
@@ -306,6 +314,7 @@ func (in *Input) Given() []ParamValue {
 	}
 	add(ParamAspect, in.Aspect != "", in.Aspect)
 	add(ParamSize, in.Size != "", in.Size)
+	add(ParamLayers, in.Layers != 0, in.Layers)
 	add(ParamUpscale, in.Upscale != "", in.Upscale)
 	add(ParamBackground, in.Background != "", in.Background)
 	add(ParamResolution, in.Resolution != "", in.Resolution)

@@ -127,7 +127,7 @@ supports = { aspect = ["1:1", "16:9"], ref = 1 }
 id = "gem"
 kind = "image"
 api = "gemini"
-supports = { ref = 14, size = ["1K", "2K", "4K", "8K"], mask = 1, upscale = ["2K", "4K", "8K"], background = true, format = ["svg"] }
+supports = { ref = 14, size = ["1K", "2K", "4K", "8K"], mask = 1, layers = "3..6", upscale = ["2K", "4K", "8K"], background = true, format = ["svg"] }
 
 [apis.music]
 submit = "POST /music"
@@ -407,6 +407,37 @@ func TestGeminiPreviewAloneIsNotAnSVG(t *testing.T) {
 	}
 }
 
+func TestGeminiLayers(t *testing.T) {
+	f, dir := setup(t)
+	f.geminiParts = `{"thought":true,"inlineData":{"data":"eA=="}},
+		{"inlineData":{"mimeType":"image/jpeg","data":"YQ=="}},
+		{"inlineData":{"mimeType":"image/png","data":"Yg=="}},
+		{"inlineData":{"mimeType":"image/png","data":"Yw=="}}`
+	code, _, stderr := run(t, "image", "-m", "fake:gem", "--ref", "https://x/poster.jpg", "--layers", "3", "isolate the title", "-o", dir)
+	if code != 0 {
+		t.Fatalf("exit %d\n%s", code, stderr)
+	}
+	got, _ := json.Marshal(f.bodies[0]["generationConfig"])
+	if string(got) != `{"responseModalities":["TEXT","IMAGE"],"thinkingConfig":{"thinkingLevel":"HIGH"}}` {
+		t.Errorf("layer config = %s", got)
+	}
+	parts, _ := json.Marshal(f.bodies[0]["contents"])
+	for _, want := range []string{"https://x/poster.jpg", "3 separate full-canvas layers", "isolate the title"} {
+		if !strings.Contains(string(parts), want) {
+			t.Errorf("missing %q in %s", want, parts)
+		}
+	}
+	for suffix, want := range map[string]string{"-1.jpg": "a", "-2.png": "b", "-3.png": "c"} {
+		files, _ := filepath.Glob(filepath.Join(dir, "*"+suffix))
+		if len(files) != 1 {
+			t.Fatalf("expected one %s layer, got %v", suffix, files)
+		}
+		if b, _ := os.ReadFile(files[0]); string(b) != want {
+			t.Errorf("%s = %q", files[0], b)
+		}
+	}
+}
+
 func TestGeminiMaskRoles(t *testing.T) {
 	f, dir := setup(t)
 	f.geminiParts = `{"inlineData":{"mimeType":"image/png","data":"UE5H"}}`
@@ -487,6 +518,14 @@ func TestGeminiEditValidation(t *testing.T) {
 	mask := writePNG("mask", 640, 512, 128)
 	wrong := writePNG("wrong", 512, 640, 255)
 	for _, args := range [][]string{
+		{"image", "--layers", "3"},
+		{"image", "--layers", "4", "--ref", base, "--ref", mask},
+		{"image", "--layers", "2", "--ref", base},
+		{"image", "--layers", "7", "--ref", base},
+		{"image", "--layers", "3", "--ref", base, "--mask", mask},
+		{"image", "--layers", "3", "--ref", base, "-n", "3"},
+		{"image", "--layers", "3", "--ref", base, "--background", "transparent"},
+		{"image", "--layers", "3", "--ref", base, "--format", "svg"},
 		{"image", "edit", "--mask", mask},
 		{"image", "edit", "--ref", base, "--mask", mask, "--mask", mask},
 		{"image", "edit", "--ref", base, "--mask", base},

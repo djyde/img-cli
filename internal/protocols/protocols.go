@@ -279,7 +279,7 @@ func (openAISpeech) Poll(_ context.Context, _ *httpx.Client, t *gen.Task) (*gen.
 type gemini struct{}
 
 func (gemini) Params() []string {
-	return []string{gen.ParamAspect, gen.ParamSize, gen.ParamBackground, gen.ParamFormat, gen.ParamRef, gen.ParamMask, gen.ParamUpscale}
+	return []string{gen.ParamAspect, gen.ParamSize, gen.ParamBackground, gen.ParamFormat, gen.ParamRef, gen.ParamMask, gen.ParamUpscale, gen.ParamLayers}
 }
 
 func (gemini) Submit(ctx context.Context, c *httpx.Client, in *gen.Input) (*gen.Task, error) {
@@ -292,8 +292,11 @@ func (gemini) Submit(ctx context.Context, c *httpx.Client, in *gen.Input) (*gen.
 			return nil, err
 		}
 	}
+	if in.Upscale != "" && in.Fields["upscale"] == "single" && len(in.Refs) != 1 {
+		return nil, gen.Usagef("this provider upscales one image per request")
+	}
 	var parts []any
-	if in.Mask == nil && in.Upscale == "" {
+	if in.Mask == nil && in.Upscale == "" && in.Layers == 0 {
 		parts = append(parts, map[string]any{"text": in.Prompt})
 	}
 	for i, r := range in.AllMedia() {
@@ -330,6 +333,10 @@ func (gemini) Submit(ctx context.Context, c *httpx.Client, in *gen.Input) (*gen.
 	}
 	imageConfig := map[string]any{"aspectRatio": in.Aspect, "imageSize": in.Size, "background": strings.ToUpper(in.Background)}
 	config := map[string]any{"responseModalities": []string{"IMAGE"}}
+	if in.Layers > 0 {
+		parts = append(parts, map[string]any{"text": in.LayerPrompt()})
+		config["thinkingConfig"] = map[string]string{"thinkingLevel": "HIGH"}
+	}
 	if in.Upscale != "" {
 		imageConfig["task"] = "UPSCALE"
 		imageConfig["imageSize"] = in.Upscale
@@ -337,7 +344,7 @@ func (gemini) Submit(ctx context.Context, c *httpx.Client, in *gen.Input) (*gen.
 	if svg {
 		imageConfig["task"] = "SVG_LAYERING"
 	}
-	if svg || in.Mask != nil {
+	if svg || in.Mask != nil || in.Layers > 0 {
 		config["responseModalities"] = []string{"TEXT", "IMAGE"}
 	}
 	jsonBody(imageConfig) // drop empty values

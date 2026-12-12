@@ -67,7 +67,7 @@ Where values are in the responses. Paths are dot-separated keys; `[]` steps into
 | `status` | submit and poll responses | Status value. |
 | `done` | | Status values that mean success. |
 | `failed` | | Status values that mean failure. Any other value means still running. |
-| `outputs` | | Path to result URLs. |
+| `outputs` | | A path to result URLs or a list of paths in output order, such as `["svg.url", "preview_image.url"]`. |
 | `outputs_auth` | | `true` when downloading result URLs needs the API key. The key is still sent only to `base_url`'s host and `[auth] hosts`. |
 | `outputs_base64` | | Path to result data, as base64 or `data:` URIs. |
 | `outputs_body` | | `true` when the response body is the file itself, such as audio. Only for an API without `poll`. A JSON or text response is a failure, with `error` as the message. |
@@ -95,6 +95,7 @@ Templates are Go [`text/template`](https://pkg.go.dev/text/template).
 | `default` | `{{default "x" .V}}` is `.V`, or `"x"` when `.V` is empty. |
 | `urlquery` | Escape for a query string. |
 | `mul` | Multiply numbers: `{{mul .Duration 1000}}` turns seconds into milliseconds. An unset value stays empty. |
+| `fail` | Stop before sending the request and report a usage error, as in `{{if not .Refs}}{{fail "pass --ref"}}{{end}}`. |
 
 Go's built-ins also work: `if`, `with`, `range`, `or`, `and`, `eq`, `print`, `len`, `index`.
 
@@ -109,6 +110,8 @@ Go's built-ins also work: `if`, `with`, `range`, `or`, `and`, `eq`, `print`, `le
 | `.Aspect` | string | `--aspect`, such as `16:9` |
 | `.Size` | string | `image --size` |
 | `.Upscale` | string | `upscale --size` (default `2K`); empty for other commands |
+| `.Layers` | int | `--layers` count, including the background; zero when unset |
+| `.LayerPrompt` | string | Decomposition instructions including the count and user prompt, for APIs that take a text instruction |
 | `.Background` | string | `--background` |
 | `.Resolution` | string | `--resolution`, lowercase, such as `720p` |
 | `.Duration`, `.N`, `.Seed` | integer or nil | `--duration`, `--n`, `--seed` |
@@ -150,7 +153,7 @@ Local files are read only when a template uses `.Base64` or `.DataURI`. Using th
 
 ### `supports`
 
-Keys are flag names with underscores: `aspect`, `size`, `background`, `resolution`, `duration`, `n`, `seed`, `negative`, `audio`, `voice`, `speed`, `format`, `lyrics`, `instrumental`, `ref`, `mask`, `first_frame`, `last_frame`. Use `upscale` for the sizes accepted by `upscale --size`.
+Keys are flag names with underscores: `aspect`, `size`, `background`, `layers`, `resolution`, `duration`, `n`, `seed`, `negative`, `audio`, `voice`, `speed`, `format`, `lyrics`, `instrumental`, `ref`, `mask`, `first_frame`, `last_frame`. Use `upscale` for the sizes accepted by `upscale --size`.
 
 | Value | Means |
 | - | - |
@@ -160,7 +163,7 @@ Keys are flag names with underscores: `aspect`, `size`, `background`, `resolutio
 | `"min..max"` | an integer range |
 | number | for file flags: the most files |
 
-A flag the model does not support is refused before any request. A model without `supports` sends whatever flags its API can carry, with a warning. Masked edits and upscaling require explicit support: declare `ref` and either `mask = 1` or `upscale = ["2K", "4K", "8K"]` as appropriate.
+The CLI rejects unsupported flags before submission. Image `background`, `format`, `mask`, `layers` and `upscale` require explicit support. For the last three, also declare `ref`, for example `supports = { ref = 14, mask = 1, layers = "3..6", upscale = ["2K", "4K", "8K"] }`. For other flags, a model without `supports` sends whatever its API can carry, with a warning.
 
 ## Built-in protocols
 
@@ -171,7 +174,7 @@ Use these as `api` values. The flags each one can send are fixed; any other flag
 | `openai-images` | `POST /v1/images/generations` (JSON); with `--ref`, `POST /v1/images/edits` (multipart, field `image[]`). Results from `data[].url` or `data[].b64_json`. | `--size`, `--n`, `--ref` |
 | `openai-videos` | `POST /v1/videos` (multipart with `input_reference` when there is a first frame); polls `GET /v1/videos/{id}`; downloads `video_url` or `GET /v1/videos/{id}/content`. | `--duration` (as `seconds`), `--resolution` as `WIDTHxHEIGHT` (as `size`), `--first-frame` |
 | `openai-speech` | `POST /v1/audio/speech`; the response body is the audio. | `--voice`, `--speed`, `--format` (as `response_format`) |
-| `gemini` | `POST /v1beta/models/{model}:generateContent` with `IMAGE` (plus `TEXT` for masked edits and `SVG_LAYERING`); local files as `inlineData`, URLs as `fileData`; thought images are skipped. | `--aspect`, `--size`, `--ref`, `--mask`, `--background`, `--format svg`, `upscale --size` |
+| `gemini` | `POST /v1beta/models/{model}:generateContent` with `IMAGE` (plus `TEXT` for masked edits, layer decomposition and `SVG_LAYERING`); local files as `inlineData`, URLs as `fileData`; thought images are skipped. Set `fields = { upscale = "single" }` for gateways that upscale only one image at a time. | `--aspect`, `--size`, `--ref`, `--mask`, `--background`, `--format svg`, `--layers`, `upscale --size` |
 
 Authentication still comes from the provider's `[auth]`, so `gemini` works with Google's `x-goog-api-key` and with gateways that use bearer tokens.
 
