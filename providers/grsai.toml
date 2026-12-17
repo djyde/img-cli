@@ -1,7 +1,7 @@
 schema = 1
 name = "grsai"
 title = "Grsai"
-description = "Nano Banana image models, with a mainland China host."
+description = "Nano Banana and GPT Image models, Wan, MiniMax H3 and Agnes video, with a mainland China host."
 homepage = "https://grsai.ai"
 author = "img-cli"
 base_url = "https://grsaiapi.com"
@@ -38,6 +38,76 @@ outputs = "results[].url"
 error = "error"
 cost = "usage.credits"
 
+# GPT Image on the same endpoint. aspectRatio carries the shape: a ratio for
+# the 1K models (gpt-image-2, 2.5, 2.6), which take --aspect, and WIDTHxHEIGHT
+# for vip, flare and sunburst, which take --size such as 2048x1152: sides
+# multiples of 16, up to 3840 px, 655,360 to 8,294,400 pixels in total, and an
+# aspect ratio within 3:1. --format is png, gif (2.6 models) or svg
+# (gpt-image-2.6 only).
+[apis.gpt-image]
+submit = "POST /v1/api/generate"
+poll = "GET /v1/api/result?id={{urlquery .RawID}}"
+body = '''
+{
+  "model": {{json .Model}},
+  "prompt": {{json .Prompt}},
+  {{with .Refs}}"images": [{{range .}}{{json (or .URL .Base64)}},{{end}}],{{end}}
+  "aspectRatio": {{json (or .Size .Aspect)}},
+  "outputFormat": {{json .Format}},
+  "replyType": "async",
+}
+'''
+
+[apis.gpt-image.result]
+id = "id"
+status = "status"
+done = ["succeeded"]
+failed = ["failed", "violation"]
+outputs = "results[].url"
+error = "error"
+cost = "usage.credits"
+
+# Video on the same endpoint. aspectRatio, resolution and duration are
+# required, so they default to the model's fields.aspect and
+# fields.resolution, and 5 s. --ref and --ref-audio cannot be combined with
+# --first-frame or --last-frame. Reference videos are mp4; Grsai checks their
+# and the audio's length. minimax-h3 takes an orientation instead of a ratio,
+# and needs both frames when it gets either.
+[apis.video]
+submit = "POST /v1/api/generate"
+poll = "GET /v1/api/result?id={{urlquery .RawID}}"
+poll_every = "10s"
+body = '''
+{
+  "model": {{json .Model}},
+  "prompt": {{json .Prompt}},
+  {{if .Fields.orientation}}"aspectRatio": {{if eq .Aspect "9:16"}}"portrait"{{else}}"landscape"{{end}},
+  {{else}}"aspectRatio": {{json (default .Fields.aspect .Aspect)}},{{end}}
+  {{if and (or .FirstFrame .LastFrame) (or .Refs .RefAudios)}}{{fail "grsai: --first-frame and --last-frame cannot be combined with --ref or --ref-audio"}}{{end}}
+  {{with .Refs}}"images": [{{range .}}{{json (or .URL .Base64)}},{{end}}],{{end}}
+  {{with .RefAudios}}"audios": [{{range .}}{{json (or .URL .Base64)}},{{end}}],{{end}}
+  {{with .RefVideos}}"videos": [{{range .}}{"url": {{json (or .URL .Base64)}}},{{end}}],{{end}}
+  {{with .FirstFrame}}"firstFrame": {{json (or .URL .Base64)}},{{end}}
+  {{with .LastFrame}}"lastFrame": {{json (or .URL .Base64)}},{{end}}
+  "resolution": {{json (default .Fields.resolution .Resolution)}},
+  "duration": {{json (or .Duration 5)}},
+  "audio": {{json .Audio}},
+  "seed": {{json .Seed}},
+  "replyType": "async",
+}
+'''
+
+[apis.video.result]
+id = "id"
+status = "status"
+done = ["succeeded"]
+failed = ["failed", "violation"]
+outputs = "results[].url"
+error = "error"
+cost = "usage.credits"
+
+# Nano Banana. The -cl and -vip models are pricier, more stable channels
+# fixed at the sizes they list.
 [[models]]
 id = "nano-banana-3"
 kind = "image"
@@ -51,7 +121,141 @@ api = "generate"
 supports = { aspect = ["auto", "1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "5:4", "4:5", "21:9", "1:4", "4:1", "1:8", "8:1"], size = ["1K", "2K", "4K"], ref = 14 }
 
 [[models]]
+id = "nano-banana-2"
+kind = "image"
+api = "generate"
+supports = { aspect = ["auto", "1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "5:4", "4:5", "21:9", "1:4", "4:1", "1:8", "8:1"], size = ["1K", "2K", "4K"], ref = 14 }
+
+[[models]]
 id = "nano-banana-pro"
 kind = "image"
 api = "generate"
 supports = { aspect = ["auto", "1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "5:4", "4:5", "21:9"], size = ["1K", "2K", "4K"], ref = 14 }
+
+[[models]]
+id = "nano-banana-pro-vip"
+kind = "image"
+api = "generate"
+supports = { aspect = ["auto", "1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "5:4", "4:5", "21:9"], size = ["1K", "2K"], ref = 14 }
+
+[[models]]
+id = "nano-banana-pro-4k-vip"
+kind = "image"
+api = "generate"
+supports = { aspect = ["auto", "1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "5:4", "4:5", "21:9"], size = ["4K"], ref = 14 }
+
+[[models]]
+id = "nano-banana-pro-cl"
+kind = "image"
+api = "generate"
+supports = { aspect = ["auto", "1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "5:4", "4:5", "21:9"], size = ["1K"], ref = 14 }
+
+[[models]]
+id = "nano-banana-2-cl"
+kind = "image"
+api = "generate"
+supports = { aspect = ["auto", "1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "5:4", "4:5", "21:9"], size = ["1K"], ref = 14 }
+
+[[models]]
+id = "nano-banana-2-2k-cl"
+kind = "image"
+api = "generate"
+supports = { aspect = ["auto", "1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "5:4", "4:5", "21:9"], size = ["2K"], ref = 14 }
+
+[[models]]
+id = "nano-banana-2-4k-cl"
+kind = "image"
+api = "generate"
+supports = { aspect = ["auto", "1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "5:4", "4:5", "21:9"], size = ["4K"], ref = 14 }
+
+[[models]]
+id = "nano-banana-2-lite"
+kind = "image"
+api = "generate"
+supports = { aspect = ["auto", "1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "5:4", "4:5", "21:9"], ref = 14 }
+
+[[models]]
+id = "nano-banana-fast"
+kind = "image"
+api = "generate"
+supports = { aspect = ["auto", "1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "5:4", "4:5", "21:9"], ref = 14 }
+
+# GPT Image
+[[models]]
+id = "gpt-image-2.6"
+kind = "image"
+api = "gpt-image"
+supports = { aspect = ["auto", "1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "5:4", "4:5", "21:9", "9:21", "1:2", "2:1"], format = ["png", "gif", "svg"], ref = 16 }
+
+[[models]]
+id = "gpt-image-2.5"
+kind = "image"
+api = "gpt-image"
+supports = { aspect = ["auto", "1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "5:4", "4:5", "21:9", "9:21", "1:2", "2:1"], ref = 16 }
+
+[[models]]
+id = "gpt-image-2"
+kind = "image"
+api = "gpt-image"
+supports = { aspect = ["auto", "1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "5:4", "4:5", "21:9", "9:21", "1:2", "2:1"], ref = 16 }
+
+[[models]]
+id = "gpt-image-2.6-sunburst"
+kind = "image"
+api = "gpt-image"
+supports = { size = true, format = ["png", "gif"], ref = 16 }
+
+[[models]]
+id = "gpt-image-2.6-flare"
+kind = "image"
+api = "gpt-image"
+supports = { size = true, format = ["png", "gif"], ref = 16 }
+
+[[models]]
+id = "gpt-image-2.5-sunburst"
+kind = "image"
+api = "gpt-image"
+supports = { size = true, ref = 16 }
+
+[[models]]
+id = "gpt-image-2.5-flare"
+kind = "image"
+api = "gpt-image"
+supports = { size = true, ref = 16 }
+
+[[models]]
+id = "gpt-image-2-vip"
+kind = "image"
+api = "gpt-image"
+supports = { size = true, ref = 16 }
+
+# Video
+[[models]]
+id = "wan-3.0"
+kind = "video"
+api = "video"
+fields = { aspect = "adaptive", resolution = "720p" }
+supports = { aspect = ["adaptive", "16:9", "9:16", "21:9", "4:3", "1:1", "3:4"], resolution = ["480p", "720p", "1080p"], duration = "2..30", audio = true, seed = true, ref = 10, ref_audio = 5, ref_video = 5, first_frame = true, last_frame = true }
+
+[[models]]
+id = "happywan"
+kind = "video"
+api = "video"
+fields = { aspect = "adaptive", resolution = "720p" }
+supports = { aspect = ["adaptive", "16:9", "9:16", "21:9", "4:3", "1:1", "3:4"], resolution = ["480p", "720p", "1080p"], duration = "2..45", audio = true, seed = true, ref = 50, ref_audio = 10, ref_video = 10, first_frame = true, last_frame = true }
+
+# Grsai does not document a limit on reference videos.
+[[models]]
+id = "agnes-video-2.5"
+kind = "video"
+api = "video"
+fields = { aspect = "16:9", resolution = "720p" }
+supports = { aspect = ["16:9", "9:16", "21:9", "4:3", "1:1", "3:4"], resolution = ["720p", "1080p", "2k"], duration = "4..12", seed = true, ref = 5, ref_audio = 3, ref_video = true, first_frame = true, last_frame = true }
+
+# Up to 10 s at 1080p.
+[[models]]
+id = "minimax-h3"
+kind = "video"
+api = "video"
+fields = { orientation = "true", resolution = "768p" }
+supports = { aspect = ["16:9", "9:16"], resolution = ["480p", "768p", "1080p"], duration = "1..15", seed = true, ref = 9, ref_audio = 3, first_frame = true, last_frame = true }

@@ -121,6 +121,7 @@ Go 的内置函数同样可用：`if`、`with`、`range`、`or`、`and`、`eq`�
 | `.Lyrics` | string | `--lyrics`，`@文件` 已读成文本 |
 | `.Instrumental` | 布尔值或 nil | `--instrumental` |
 | `.Refs` | 文件列表 | `--ref` 或直接传给 `upscale` 的图片 |
+| `.RefVideos`, `.RefAudios` | 文件列表 | `--ref-video`、`--ref-audio`；类型明显不符的文件会被拒绝 |
 | `.Mask` | 文件或 nil | `--mask`，作用于第一张参考图 |
 | `.FirstFrame`, `.LastFrame` | 文件或 nil | `--first-frame`、`--last-frame` |
 | `.Fields` | map | 模型的 `fields` |
@@ -153,7 +154,7 @@ Go 的内置函数同样可用：`if`、`with`、`range`、`or`、`and`、`eq`�
 
 ### `supports`
 
-键是参数名，用下划线连接：`aspect`、`size`、`background`、`layers`、`resolution`、`duration`、`n`、`seed`、`negative`、`audio`、`voice`、`speed`、`format`、`lyrics`、`instrumental`、`ref`、`mask`、`first_frame`、`last_frame`。用 `upscale` 声明 `upscale --size` 支持的尺寸。
+键是参数名，用下划线连接：`aspect`、`size`、`background`、`layers`、`resolution`、`duration`、`n`、`seed`、`negative`、`audio`、`voice`、`speed`、`format`、`lyrics`、`instrumental`、`ref`、`ref_video`、`ref_audio`、`mask`、`first_frame`、`last_frame`。用 `upscale` 声明 `upscale --size` 支持的尺寸。
 
 | 值 | 含义 |
 | - | - |

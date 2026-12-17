@@ -55,6 +55,8 @@ type Input struct {
 	Instrumental *bool
 
 	Refs       []*Media
+	RefVideos  []*Media
+	RefAudios  []*Media
 	Mask       *Media
 	FirstFrame *Media
 	LastFrame  *Media
@@ -74,6 +76,18 @@ type Input struct {
 // LayerPrompt is for APIs that request decomposition through text rather than a count field.
 func (in *Input) LayerPrompt() string {
 	return strings.TrimSpace(fmt.Sprintf("Decompose this image into exactly %d separate full-canvas layers. Return the clean, inpainted background first, then each foreground group on a transparent PNG at its original position and scale. Do not crop or recenter.\n%s", in.Layers, in.Prompt))
+}
+
+// Go's built-in table has no audio or video types, and system tables differ,
+// so a file's type does not depend on the machine.
+func init() {
+	for ext, t := range map[string]string{
+		".mp4": "video/mp4", ".mov": "video/quicktime", ".webm": "video/webm",
+		".mp3": "audio/mpeg", ".wav": "audio/wav", ".m4a": "audio/mp4", ".aac": "audio/aac",
+		".ogg": "audio/ogg", ".flac": "audio/flac",
+	} {
+		_ = mime.AddExtensionType(ext, t)
+	}
 }
 
 // Media is an input file: a remote URL or a local file. Its data is read
@@ -188,6 +202,8 @@ func (in *Input) AllMedia() []*Media {
 		all = append(all, in.LastFrame)
 	}
 	all = append(all, in.Refs...)
+	all = append(all, in.RefVideos...)
+	all = append(all, in.RefAudios...)
 	if in.Mask != nil {
 		all = append(all, in.Mask)
 	}
@@ -290,6 +306,8 @@ const (
 	ParamLyrics       = "lyrics"
 	ParamInstrumental = "instrumental"
 	ParamRef          = "ref"
+	ParamRefVideo     = "ref_video"
+	ParamRefAudio     = "ref_audio"
 	ParamMask         = "mask"
 	ParamFirstFrame   = "first_frame"
 	ParamLastFrame    = "last_frame"
@@ -329,6 +347,8 @@ func (in *Input) Given() []ParamValue {
 	add(ParamLyrics, in.Lyrics != "", in.Lyrics)
 	add(ParamInstrumental, in.Instrumental != nil, in.Instrumental != nil && *in.Instrumental)
 	add(ParamRef, len(in.Refs) > 0, len(in.Refs))
+	add(ParamRefVideo, len(in.RefVideos) > 0, len(in.RefVideos))
+	add(ParamRefAudio, len(in.RefAudios) > 0, len(in.RefAudios))
 	add(ParamMask, in.Mask != nil, 1)
 	add(ParamFirstFrame, in.FirstFrame != nil, 1)
 	add(ParamLastFrame, in.LastFrame != nil, 1)

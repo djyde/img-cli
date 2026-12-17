@@ -32,6 +32,8 @@ Pass the prompt as arguments, with `--prompt`, or as `-` to read stdin.
 | `--first-frame` | First frame image: URL or file |
 | `--last-frame` | Last frame image: URL or file |
 | `--ref` | Reference image: URL or file; repeatable |
+| `--ref-video` | Reference video: URL or file; repeatable |
+| `--ref-audio` | Reference audio: URL or file; repeatable |
 | `--seed` | Random seed |
 | `--negative` | What to leave out |
 | `-o`, `--out` | Save results into this directory, or to this file when there is one result |

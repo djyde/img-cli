@@ -121,6 +121,7 @@ Go's built-ins also work: `if`, `with`, `range`, `or`, `and`, `eq`, `print`, `le
 | `.Lyrics` | string | `--lyrics`, with a `@file` already read |
 | `.Instrumental` | boolean or nil | `--instrumental` |
 | `.Refs` | list of files | `--ref` or positional images passed to `upscale` |
+| `.RefVideos`, `.RefAudios` | list of files | `--ref-video`, `--ref-audio`; a file whose type is clearly another kind is refused |
 | `.Mask` | file or nil | `--mask` for the first reference image |
 | `.FirstFrame`, `.LastFrame` | file or nil | `--first-frame`, `--last-frame` |
 | `.Fields` | map | the model's `fields` |
@@ -153,7 +154,7 @@ Local files are read only when a template uses `.Base64` or `.DataURI`. Using th
 
 ### `supports`
 
-Keys are flag names with underscores: `aspect`, `size`, `background`, `layers`, `resolution`, `duration`, `n`, `seed`, `negative`, `audio`, `voice`, `speed`, `format`, `lyrics`, `instrumental`, `ref`, `mask`, `first_frame`, `last_frame`. Use `upscale` for the sizes accepted by `upscale --size`.
+Keys are flag names with underscores: `aspect`, `size`, `background`, `layers`, `resolution`, `duration`, `n`, `seed`, `negative`, `audio`, `voice`, `speed`, `format`, `lyrics`, `instrumental`, `ref`, `ref_video`, `ref_audio`, `mask`, `first_frame`, `last_frame`. Use `upscale` for the sizes accepted by `upscale --size`.
 
 | Value | Means |
 | - | - |

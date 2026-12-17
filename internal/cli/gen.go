@@ -44,7 +44,7 @@ func (w *waitOpts) register(f *pflag.FlagSet, withNoWait bool) {
 type genOpts struct {
 	model, prompt, negative, aspect, size, resolution, voice, format, lyrics string
 	background, firstFrame, lastFrame, upscale                               string
-	refs, masks                                                              []string
+	refs, refVideos, refAudios, masks                                        []string
 	duration, n, seed, layers                                                int
 	speed                                                                    float64
 	audio, instrumental                                                      bool
@@ -142,6 +142,8 @@ files can be URLs or local files.`,
 		f.StringVar(&o.firstFrame, "first-frame", "", "first frame image: URL or file")
 		f.StringVar(&o.lastFrame, "last-frame", "", "last frame image: URL or file")
 		f.StringArrayVar(&o.refs, "ref", nil, "reference image: URL or file (repeatable)")
+		f.StringArrayVar(&o.refVideos, "ref-video", nil, "reference video: URL or file (repeatable)")
+		f.StringArrayVar(&o.refAudios, "ref-audio", nil, "reference audio: URL or file (repeatable)")
 	case gen.KindSpeech:
 		f.StringVar(&o.voice, "voice", "", "voice id")
 		f.Float64Var(&o.speed, "speed", 0, "speaking speed, such as 1.2")
@@ -300,6 +302,23 @@ func (a *App) buildInput(cmd *cobra.Command, kind string, args []string, o *genO
 			return nil, usageErr(err)
 		}
 		in.Refs = append(in.Refs, m)
+	}
+	for _, r := range []struct {
+		flag, kind string
+		refs       []string
+		dst        *[]*gen.Media
+	}{{"--ref-video", "video", o.refVideos, &in.RefVideos}, {"--ref-audio", "audio", o.refAudios, &in.RefAudios}} {
+		for _, ref := range r.refs {
+			m, err := gen.NewMedia(ref)
+			if err != nil {
+				return nil, usageErr(err)
+			}
+			// Catch a swapped flag; a file of unknown type is left to the vendor.
+			if t, _, _ := strings.Cut(m.MIME(), "/"); (t == "image" || t == "video" || t == "audio") && t != r.kind {
+				return nil, usagef("%s takes %s files, but %s is %s", r.flag, r.kind, ref, m.MIME())
+			}
+			*r.dst = append(*r.dst, m)
+		}
 	}
 	return in, nil
 }

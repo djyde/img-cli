@@ -10,7 +10,7 @@ provider 是把 img-cli 连接到某一家厂商的插件。本页介绍如何�
 | - | - | - |
 | `vibetoken` | [VibeToken](https://vibetoken.cn/ref/1a64d03b-c1cd-40e4-ac6d-267f48426b76) | 图像、视频和语音。模型及其参数从 API 获取。以 CNY 计价。 |
 | `routerbase` | [RouterBase](https://routerbase.com) | VibeToken 的国际版服务。模型目录和账号独立，以 USD 计价。需要同时安装 `vibetoken`。 |
-| `grsai` | [Grsai](https://grsai.ai) | Nano Banana 图像模型。有中国大陆 host。 |
+| `grsai` | [Grsai](https://grsai.ai) | Nano Banana、GPT Image 图像模型；Wan、MiniMax H3、Agnes 视频模型。有中国大陆 host。 |
 | `laozhang` | [LaoZhang API](https://docs.laozhang.ai) | Gemini、GPT Image、Muse 视频和 MiniMax H3。 |
 | `aihubmix` | [AIHubMix](https://aihubmix.com) | 聚合多家图像和视频模型，模型及其参数来自 API，美元计费。需先在控制台开启异步任务。 |
 | `elevenlabs` | [ElevenLabs](https://elevenlabs.io) | 语音合成和音乐。`img-cli voices elevenlabs` 列出账号里的音色，不传 `--voice` 时为 George。`--format` 用 ElevenLabs 的格式，如 `mp3_44100_128` 或 `wav_44100`。 |

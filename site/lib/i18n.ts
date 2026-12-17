@@ -151,7 +151,7 @@ export const langs = {
       details: {
         vibetoken: { body: "Image, video, and speech models from many labs. Billed in CNY.", kinds: ["image", "video", "speech"] },
         routerbase: { body: "VibeToken outside China. Billed in USD.", kinds: ["image", "video", "speech"] },
-        grsai: { body: "Nano Banana image models. Has a mainland China host.", kinds: ["image"] },
+        grsai: { body: "Nano Banana and GPT Image, plus Wan, MiniMax H3 and Agnes video. Has a mainland China host.", kinds: ["image", "video"] },
         laozhang: { body: "Gemini, GPT Image, and MiniMax video in one account.", kinds: ["image", "video"] },
         aihubmix: { body: "Image and video models from many labs. Billed in USD.", kinds: ["image", "video"] },
         elevenlabs: { body: "Text to speech with your own voices, and music.", kinds: ["speech", "music"] },
@@ -315,7 +315,7 @@ export const langs = {
       details: {
         vibetoken: { body: "聚合多家图像、视频和语音模型，人民币计费。", kinds: ["image", "video", "speech"] },
         routerbase: { body: "VibeToken 海外版，美元计费。", kinds: ["image", "video", "speech"] },
-        grsai: { body: "Nano Banana 图像模型，有国内节点。", kinds: ["image"] },
+        grsai: { body: "Nano Banana、GPT Image 图像，以及 Wan、MiniMax H3、Agnes 视频，有国内节点。", kinds: ["image", "video"] },
         laozhang: { body: "一个账号用 Gemini、GPT Image 和 MiniMax 视频。", kinds: ["image", "video"] },
         aihubmix: { body: "聚合多家图像和视频模型，美元计费。", kinds: ["image", "video"] },
         elevenlabs: { body: "语音合成，可用自己的音色，还能生成音乐。", kinds: ["speech", "music"] },

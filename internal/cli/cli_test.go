@@ -634,6 +634,47 @@ func TestOfficialProvidersRender(t *testing.T) {
 	}
 }
 
+// Grsai sends GPT Image pixel sizes in aspectRatio, and fills the fields its
+// video API requires; minimax-h3 takes an orientation instead of a ratio.
+// Reference videos and audio are checked by count and file type.
+func TestGrsaiRequests(t *testing.T) {
+	t.Setenv("IMG_CLI_CONFIG_DIR", t.TempDir())
+	for _, name := range []string{"grsai", "laozhang"} {
+		if code, _, stderr := run(t, "provider", "add", name); code != 0 {
+			t.Fatal(stderr)
+		}
+	}
+	for _, tc := range []struct{ args, body string }{
+		{"image -m grsai:gpt-image-2.6-flare p --size 2048x1152 --format gif", `{"aspectRatio":"2048x1152","model":"gpt-image-2.6-flare","outputFormat":"gif","prompt":"p","replyType":"async"}`},
+		{"image -m grsai:gpt-image-2 p --aspect 9:21", `{"aspectRatio":"9:21","model":"gpt-image-2","prompt":"p","replyType":"async"}`},
+		{"video -m grsai:wan-3.0 p --audio=false", `{"aspectRatio":"adaptive","audio":false,"duration":5,"model":"wan-3.0","prompt":"p","replyType":"async","resolution":"720p"}`},
+		{"video -m grsai:minimax-h3 p --aspect 9:16 --duration 10", `{"aspectRatio":"portrait","duration":10,"model":"minimax-h3","prompt":"p","replyType":"async","resolution":"768p"}`},
+		{"video -m grsai:minimax-h3 p", `{"aspectRatio":"landscape","duration":5,"model":"minimax-h3","prompt":"p","replyType":"async","resolution":"768p"}`},
+		{"video -m grsai:happywan p --ref https://x/a.png --ref-video https://x/v.mp4 --ref-audio https://x/1.mp3 --ref-audio https://x/2.wav", `{"aspectRatio":"adaptive","audios":["https://x/1.mp3","https://x/2.wav"],"duration":5,"images":["https://x/a.png"],"model":"happywan","prompt":"p","replyType":"async","resolution":"720p","videos":[{"url":"https://x/v.mp4"}]}`},
+	} {
+		code, stdout, stderr := run(t, append(strings.Fields(tc.args), "--dry-run")...)
+		var req struct{ Body map[string]any }
+		if code != 0 || json.Unmarshal([]byte(stdout), &req) != nil {
+			t.Fatalf("%s: exit %d\n%s%s", tc.args, code, stdout, stderr)
+		}
+		if body, _ := json.Marshal(req.Body); string(body) != tc.body {
+			t.Errorf("%s: body %s, want %s", tc.args, body, tc.body)
+		}
+	}
+	for _, args := range []string{
+		"video -m grsai:minimax-h3 p --ref-video https://x/v.mp4",
+		"video -m grsai:minimax-h3 p --ref-audio https://x/1.mp3 --ref-audio https://x/2.mp3 --ref-audio https://x/3.mp3 --ref-audio https://x/4.mp3",
+		"video -m grsai:wan-3.0 p --ref-video https://x/a.png",
+		"video -m grsai:wan-3.0 p --ref-audio https://x/v.mp4",
+		"video -m grsai:wan-3.0 p --first-frame https://x/f.png --ref-audio https://x/1.mp3",
+		"video -m laozhang:MiniMax-H3 p --ref-audio https://x/1.mp3",
+	} {
+		if code, _, stderr := run(t, append(strings.Fields(args), "--dry-run")...); code != ExitUsage {
+			t.Errorf("%s: exit %d, want usage error\n%s", args, code, stderr)
+		}
+	}
+}
+
 // A provider shared on GitHub installs pinned to a commit, only after its key
 // hosts are confirmed, and never sends the key to a host it did not declare.
 func TestProviderFromGitHub(t *testing.T) {

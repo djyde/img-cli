@@ -21,7 +21,11 @@ img-cli video -m laozhang:MiniMax-H3 "camera zooms out" --first-frame start.png 
 img-cli video -m vibetoken:kuaishou/kling-v4-i2v "the flower blooms" --first-frame bud.png --last-frame flower.png -o out/
 ```
 
-Models that take reference images for style or characters use `--ref`, repeated for more.
+Models that take reference images for style or characters use `--ref`, repeated for more. Some also follow the motion of a reference video or the sound of reference audio:
+
+```sh
+img-cli video -m grsai:wan-3.0 "the dancer moves to the beat" --ref dancer.png --ref-video moves.mp4 --ref-audio beat.mp3 -o out/
+```
 
 ## Submit now, collect later
 
@@ -42,6 +46,7 @@ Closing the terminal or pressing Ctrl-C doesn't stop the task; `task wait` picks
 | `--audio` | Generate a soundtrack; `--audio=false` turns it off |
 | `--first-frame`, `--last-frame` | Image, URL or file |
 | `--ref` | Reference image; repeat for more |
+| `--ref-video`, `--ref-audio` | Reference video or audio, URL or file; repeat for more |
 | `--seed`, `--negative` | As for images |
 
 Each model supports some of these, often with its own list of values; check with `img-cli models show <provider:model>`. The full list is in the [command reference](commands/video.md).
