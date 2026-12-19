@@ -172,7 +172,7 @@ Use these as `api` values. The flags each one can send are fixed; any other flag
 
 | Protocol | Requests | Flags |
 | - | - | - |
-| `openai-images` | `POST /v1/images/generations` (JSON); with `--ref`, `POST /v1/images/edits` (multipart, field `image[]`). Results from `data[].url` or `data[].b64_json`. | `--size`, `--n`, `--ref` |
+| `openai-images` | `POST /v1/images/generations` (JSON); with `--ref`, `POST /v1/images/edits` (multipart, field `image[]`). Results from `data[].url` or `data[].b64_json`. `--aspect` is sent as `aspect_ratio`, an extension some gateways accept; set `fields = { size = "resolution" }` to send `--size` under another name. | `--aspect`, `--size`, `--n`, `--ref` |
 | `openai-videos` | `POST /v1/videos` (multipart with `input_reference` when there is a first frame); polls `GET /v1/videos/{id}`; downloads `video_url` or `GET /v1/videos/{id}/content`. | `--duration` (as `seconds`), `--resolution` as `WIDTHxHEIGHT` (as `size`), `--first-frame` |
 | `openai-speech` | `POST /v1/audio/speech`; the response body is the audio. | `--voice`, `--speed`, `--format` (as `response_format`) |
 | `gemini` | `POST /v1beta/models/{model}:generateContent` with `IMAGE` (plus `TEXT` for masked edits, layer decomposition and `SVG_LAYERING`); local files as `inlineData`, URLs as `fileData`; thought images are skipped. Set `fields = { upscale = "single" }` for gateways that upscale only one image at a time. | `--aspect`, `--size`, `--ref`, `--mask`, `--background`, `--format svg`, `--layers`, `upscale --size` |

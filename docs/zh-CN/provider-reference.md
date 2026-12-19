@@ -172,7 +172,7 @@ CLI 会在提交前拒绝模型不支持的参数。图像的 `background`、`fo
 
 | 协议 | 请求 | 参数 |
 | - | - | - |
-| `openai-images` | `POST /v1/images/generations`（JSON）；带 `--ref` 时为 `POST /v1/images/edits`（multipart，字段 `image[]`）。结果取自 `data[].url` 或 `data[].b64_json`。 | `--size`、`--n`、`--ref` |
+| `openai-images` | `POST /v1/images/generations`（JSON）；带 `--ref` 时为 `POST /v1/images/edits`（multipart，字段 `image[]`）。结果取自 `data[].url` 或 `data[].b64_json`。`--aspect` 作为 `aspect_ratio` 发送，这是部分网关支持的扩展字段；设置 `fields = { size = "resolution" }` 可以把 `--size` 换成别的字段名发送。 | `--aspect`、`--size`、`--n`、`--ref` |
 | `openai-videos` | `POST /v1/videos`（有首帧时为带 `input_reference` 的 multipart）；轮询 `GET /v1/videos/{id}`；下载 `video_url` 或 `GET /v1/videos/{id}/content`。 | `--duration`（作为 `seconds`）、`WIDTHxHEIGHT` 形式的 `--resolution`（作为 `size`）、`--first-frame` |
 | `openai-speech` | `POST /v1/audio/speech`；响应体就是音频。 | `--voice`、`--speed`、`--format`（作为 `response_format`） |
 | `gemini` | `POST /v1beta/models/{model}:generateContent`，请求 `IMAGE`（蒙版编辑、拆层和 `SVG_LAYERING` 还请求 `TEXT`）；本地文件作为 `inlineData`，URL 作为 `fileData`；跳过思考过程中的图像。每次只能放大一张图的网关可设置 `fields = { upscale = "single" }`。 | `--aspect`、`--size`、`--ref`、`--mask`、`--background`、`--format svg`、`--layers`、`upscale --size` |

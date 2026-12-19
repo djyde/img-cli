@@ -651,6 +651,9 @@ func TestGrsaiRequests(t *testing.T) {
 		{"video -m grsai:minimax-h3 p --aspect 9:16 --duration 10", `{"aspectRatio":"portrait","duration":10,"model":"minimax-h3","prompt":"p","replyType":"async","resolution":"768p"}`},
 		{"video -m grsai:minimax-h3 p", `{"aspectRatio":"landscape","duration":5,"model":"minimax-h3","prompt":"p","replyType":"async","resolution":"768p"}`},
 		{"video -m grsai:happywan p --ref https://x/a.png --ref-video https://x/v.mp4 --ref-audio https://x/1.mp3 --ref-audio https://x/2.wav", `{"aspectRatio":"adaptive","audios":["https://x/1.mp3","https://x/2.wav"],"duration":5,"images":["https://x/a.png"],"model":"happywan","prompt":"p","replyType":"async","resolution":"720p","videos":[{"url":"https://x/v.mp4"}]}`},
+		{"image -m laozhang:grok-imagine-image-2.0 p --aspect 19.5:9 --size 2K --n 3", `{"aspect_ratio":"19.5:9","model":"grok-imagine-image-2.0","n":3,"prompt":"p","resolution":"2k"}`},
+		{"image -m laozhang:gpt-image-2.6-web p --size 2048x1152", `{"model":"gpt-image-2.6-web","prompt":"p","size":"2048x1152"}`},
+		{"image -m laozhang:seedream-5-0-260128 p --size 3K --n 4", `{"model":"seedream-5-0-260128","prompt":"p","response_format":"url","sequential_image_generation":"auto","sequential_image_generation_options":{"max_images":4},"size":"3K","watermark":false}`},
 	} {
 		code, stdout, stderr := run(t, append(strings.Fields(tc.args), "--dry-run")...)
 		var req struct{ Body map[string]any }

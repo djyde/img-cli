@@ -117,19 +117,25 @@ func done(outputs []gen.Output, errMsg string) *gen.Task {
 }
 
 // openAIImages is POST /v1/images/generations, or /v1/images/edits as a
-// multipart upload when there are reference images. Synchronous.
+// multipart upload when there are reference images. Synchronous. --aspect is
+// the aspect_ratio extension that gateways such as xAI's accept, and a model
+// can rename the size field with fields.size, such as "resolution".
 type openAIImages struct{}
 
 func (openAIImages) Params() []string {
-	return []string{gen.ParamSize, gen.ParamN, gen.ParamRef}
+	return []string{gen.ParamAspect, gen.ParamSize, gen.ParamN, gen.ParamRef}
 }
 
 func (openAIImages) Submit(ctx context.Context, c *httpx.Client, in *gen.Input) (*gen.Task, error) {
 	req := httpx.Request{Method: http.MethodPost, Path: "/v1/images/generations"}
+	size := in.Fields["size"]
+	if size == "" {
+		size = "size"
+	}
 	if len(in.Refs) == 0 {
-		req.Body = jsonBody(map[string]any{"model": in.Model, "prompt": in.Prompt, "n": intOrNil(in.N), "size": in.Size})
+		req.Body = jsonBody(map[string]any{"model": in.Model, "prompt": in.Prompt, "n": intOrNil(in.N), "aspect_ratio": in.Aspect, size: in.Size})
 	} else {
-		parts := []part{{field: "model", value: in.Model}, {field: "prompt", value: in.Prompt}, {field: "size", value: in.Size}}
+		parts := []part{{field: "model", value: in.Model}, {field: "prompt", value: in.Prompt}, {field: "aspect_ratio", value: in.Aspect}, {field: size, value: in.Size}}
 		if in.N != nil {
 			parts = append(parts, part{field: "n", value: strconv.Itoa(*in.N)})
 		}

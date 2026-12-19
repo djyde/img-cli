@@ -1,7 +1,7 @@
 schema = 1
 name = "laozhang"
 title = "LaoZhang API"
-description = "Gemini, GPT Image, and MiniMax video in one account."
+description = "Nano Banana, GPT Image, FLUX 3, Seedream, and Grok Imagine images, and MiniMax and Muse video, in one account."
 homepage = "https://docs.laozhang.ai"
 author = "img-cli"
 base_url = "https://api.laozhang.ai"
@@ -16,7 +16,50 @@ type = "bearer"
 env = "LAOZHANG_API_KEY"
 key_url = "https://api.laozhang.ai/token"
 
-# MiniMax H3 is the only non-standard API; the other models use built-in ones.
+# Seedream generates and edits with one JSON request; --ref images go in
+# "image" as URLs or data URIs. --size is a tier (1K, 1.5K, 2K; 3K on 5.0, 4K
+# on 4.5 and 4.0) or WIDTHxHEIGHT; there is no aspect ratio field, so with a
+# tier describe the shape in the prompt. --n turns on group generation on 5.0,
+# 4.5 and 4.0, where the model decides how many images to make, up to n.
+# Watermarks are off.
+[apis.seedream]
+submit = "POST /v1/images/generations"
+body = '''
+{
+  "model": {{json .Model}},
+  "prompt": {{json .Prompt}},
+  {{with .Refs}}"image": [{{range .}}{{json (or .URL .DataURI)}},{{end}}],{{end}}
+  "size": {{json .Size}},
+  "background": {{json .Background}},
+  {{with .N}}"sequential_image_generation": "auto", "sequential_image_generation_options": {"max_images": {{json .}}},{{end}}
+  "response_format": "url",
+  "watermark": false,
+}
+'''
+
+[apis.seedream.result]
+outputs = "data[].url"
+error = "error.message"
+
+# FLUX 3 also edits on /generations, with --ref images in "images". The
+# resolution is in the model name: flux-3-image is 1K, then -1.5k, -2k, -4k.
+[apis.flux3]
+submit = "POST /v1/images/generations"
+body = '''
+{
+  "model": {{json .Model}},
+  "prompt": {{json .Prompt}},
+  {{with .Refs}}"images": [{{range .}}{{json (or .URL .DataURI)}},{{end}}],{{end}}
+  "aspect_ratio": {{json .Aspect}},
+  "seed": {{json .Seed}},
+}
+'''
+
+[apis.flux3.result]
+outputs = "data[].url"
+outputs_base64 = "data[].b64_json"
+error = "error.message"
+
 [apis.hailuo]
 submit = "POST /hailuo/v2/video_generation"
 poll = "GET /hailuo/v2/query/video_generation/{{.ID}}"
@@ -52,6 +95,13 @@ api = "hailuo"
 supports = { aspect = ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16", "adaptive"], resolution = ["768p", "2k"], duration = "4..15", first_frame = true, last_frame = true, ref = 9 }
 
 [[models]]
+id = "muse-video"
+kind = "video"
+api = "openai-videos"
+supports = { duration = ["5", "8", "10"], first_frame = true }
+
+# Nano Banana
+[[models]]
 id = "gemini-nano-banana-3"
 kind = "image"
 api = "gemini"
@@ -72,11 +122,27 @@ api = "gemini"
 supports = { aspect = ["1:1", "1:4", "1:8", "2:3", "3:2", "3:4", "4:1", "4:3", "4:5", "5:4", "8:1", "9:16", "16:9", "21:9"], size = ["1K", "2K", "4K"], ref = 14 }
 
 [[models]]
+id = "gemini-3.1-flash-image"
+kind = "image"
+api = "gemini"
+supports = { aspect = ["1:1", "1:4", "1:8", "2:3", "3:2", "3:4", "4:1", "4:3", "4:5", "5:4", "8:1", "9:16", "16:9", "21:9"], size = ["512", "1K", "2K", "4K"], ref = 14 }
+
+[[models]]
+id = "gemini-3.1-flash-lite-image"
+kind = "image"
+api = "gemini"
+supports = { aspect = ["1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9"], size = ["1K"], ref = 14 }
+
+[[models]]
 id = "gemini-3-pro-image"
 kind = "image"
 api = "gemini"
 supports = { aspect = ["1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9"], size = ["1K", "2K", "4K"], ref = 14 }
 
+# GPT Image. -vip models cost a fixed price per image, -web models are faster
+# but natively about 2K, and the names without a suffix are billed by tokens
+# with an OpenAI Official group key (other groups route them to VIP). --size
+# is WIDTHxHEIGHT: sides up to 3840 px and 655,360 to 8,294,400 pixels.
 [[models]]
 id = "gpt-image-2.6-flare-vip"
 kind = "image"
@@ -84,7 +150,126 @@ api = "openai-images"
 supports = { size = true, ref = 16 }
 
 [[models]]
-id = "muse-video"
-kind = "video"
-api = "openai-videos"
-supports = { duration = ["5", "8", "10"], first_frame = true }
+id = "gpt-image-2.6-sunburst-vip"
+kind = "image"
+api = "openai-images"
+supports = { size = true, ref = 16 }
+
+[[models]]
+id = "gpt-image-2.6-web"
+kind = "image"
+api = "openai-images"
+supports = { size = true, ref = 16 }
+
+[[models]]
+id = "gpt-image-2.6-flare"
+kind = "image"
+api = "openai-images"
+supports = { size = true, ref = 16 }
+
+[[models]]
+id = "gpt-image-2.6-sunburst"
+kind = "image"
+api = "openai-images"
+supports = { size = true, ref = 16 }
+
+[[models]]
+id = "gpt-image-2.5-flare-vip"
+kind = "image"
+api = "openai-images"
+supports = { size = true, ref = 16 }
+
+[[models]]
+id = "gpt-image-2.5-sunburst-vip"
+kind = "image"
+api = "openai-images"
+supports = { size = true, ref = 16 }
+
+[[models]]
+id = "gpt-image-2.5-web"
+kind = "image"
+api = "openai-images"
+supports = { size = true, ref = 16 }
+
+[[models]]
+id = "gpt-image-2.5-flare"
+kind = "image"
+api = "openai-images"
+supports = { size = true, ref = 16 }
+
+[[models]]
+id = "gpt-image-2.5-sunburst"
+kind = "image"
+api = "openai-images"
+supports = { size = true, ref = 16 }
+
+# FLUX 3
+[[models]]
+id = "flux-3-image"
+kind = "image"
+api = "flux3"
+supports = { aspect = ["auto", "21:9", "2:1", "16:9", "3:2", "7:5", "4:3", "5:4", "1:1", "4:5", "3:4", "5:7", "2:3", "9:16", "1:2", "9:21"], seed = true, ref = 10 }
+
+[[models]]
+id = "flux-3-image-1.5k"
+kind = "image"
+api = "flux3"
+supports = { aspect = ["auto", "21:9", "2:1", "16:9", "3:2", "7:5", "4:3", "5:4", "1:1", "4:5", "3:4", "5:7", "2:3", "9:16", "1:2", "9:21"], seed = true, ref = 10 }
+
+[[models]]
+id = "flux-3-image-2k"
+kind = "image"
+api = "flux3"
+supports = { aspect = ["auto", "21:9", "2:1", "16:9", "3:2", "7:5", "4:3", "5:4", "1:1", "4:5", "3:4", "5:7", "2:3", "9:16", "1:2", "9:21"], seed = true, ref = 10 }
+
+[[models]]
+id = "flux-3-image-4k"
+kind = "image"
+api = "flux3"
+supports = { aspect = ["auto", "21:9", "2:1", "16:9", "3:2", "7:5", "4:3", "5:4", "1:1", "4:5", "3:4", "5:7", "2:3", "9:16", "1:2", "9:21"], seed = true, ref = 10 }
+
+# Seedream
+[[models]]
+id = "seedream-5-5-261028"
+kind = "image"
+api = "seedream"
+supports = { size = true, background = ["auto", "transparent", "opaque"], ref = 10 }
+
+[[models]]
+id = "seedream-5-0-flash-260915"
+kind = "image"
+api = "seedream"
+supports = { size = true, ref = 10 }
+
+[[models]]
+id = "seedream-5-0-pro-260628"
+kind = "image"
+api = "seedream"
+supports = { size = true, ref = 10 }
+
+[[models]]
+id = "seedream-5-0-260128"
+kind = "image"
+api = "seedream"
+supports = { size = true, n = "1..15", ref = 10 }
+
+[[models]]
+id = "seedream-4-5-251128"
+kind = "image"
+api = "seedream"
+supports = { size = true, n = "1..15", ref = 10 }
+
+[[models]]
+id = "seedream-4-0-250828"
+kind = "image"
+api = "seedream"
+supports = { size = true, n = "1..15", ref = 10 }
+
+# Grok Imagine. Generation is JSON and editing is a multipart upload, as in
+# the OpenAI Images API, with --size sent as resolution. Up to three --ref.
+[[models]]
+id = "grok-imagine-image-2.0"
+kind = "image"
+api = "openai-images"
+fields = { size = "resolution" }
+supports = { aspect = ["1:1", "16:9", "4:3", "3:2", "2:1", "19.5:9", "20:9", "21:9", "5:2", "9:16", "3:4", "2:3", "1:2", "9:19.5", "9:20"], size = ["1k", "2k"], n = "1..10", ref = 3 }

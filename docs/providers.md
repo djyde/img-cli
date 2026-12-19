@@ -11,7 +11,7 @@ A provider is a plugin that connects img-cli to one vendor. This page covers ins
 | `vibetoken` | [VibeToken](https://vibetoken.cn/ref/1a64d03b-c1cd-40e4-ac6d-267f48426b76) | Image, video, and speech. Models and their parameters come from the API. Prices in CNY. |
 | `routerbase` | [RouterBase](https://routerbase.com) | VibeToken's international service with its own catalog and accounts. Prices in USD. Needs `vibetoken` installed too. |
 | `grsai` | [Grsai](https://grsai.ai) | Nano Banana and GPT Image models; Wan, MiniMax H3 and Agnes video. Has a mainland China host. |
-| `laozhang` | [LaoZhang API](https://docs.laozhang.ai) | Gemini, GPT Image, Muse video, and MiniMax H3. |
+| `laozhang` | [LaoZhang API](https://docs.laozhang.ai) | Nano Banana, GPT Image, FLUX 3, Seedream, and Grok Imagine images; Muse and MiniMax H3 video. |
 | `aihubmix` | [AIHubMix](https://aihubmix.com) | Image and video models from many labs. Models and their parameters come from the API. Prices in USD. Turn on async tasks in the console first. |
 | `elevenlabs` | [ElevenLabs](https://elevenlabs.io) | Text to speech and music. `img-cli voices elevenlabs` lists the voices of your account; without `--voice` the voice is George. `--format` takes ElevenLabs formats such as `mp3_44100_128` or `wav_44100`. |
 | `openai` | [OpenAI](https://developers.openai.com/api/docs) | GPT Image 2.6/2.5 generation and editing (up to 16 reference images) and text to speech. OpenAI shut down its Sora video API in September 2026. |
